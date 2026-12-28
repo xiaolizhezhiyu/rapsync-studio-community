@@ -3,10 +3,12 @@
 </p>
 
 <p align="center">
-  <strong>v6.1.4</strong> &nbsp; · &nbsp; Windows x64 / Web &nbsp; · &nbsp; <a href="LICENSE">MIT</a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Windows-x64.zip"><img src="docs/showcase/windows.svg" width="161" alt="下载 Windows x64 免安装版"></a>&nbsp;
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Web.zip"><img src="docs/showcase/web.svg" width="111" alt="下载单文件网页版"></a>
 </p>
+
 <p align="center">
-  <a href="#快速开始"><strong>快速开始&nbsp;›</strong></a>　<a href="#制作指南">制作指南&nbsp;›</a>　<a href="docs/testing.md">运行测试&nbsp;›</a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v6.1.4"><strong>v6.1.4 正式版</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a> &nbsp;·&nbsp; <a href="LICENSE">MIT</a>
 </p>
 
 <br>
@@ -14,11 +16,16 @@
 <h2 align="center">录下主唱，再和自己合唱。</h2>
 <p align="center">
   循环录一句，挑出最喜欢的那一遍。<br>
-  叠上和声，留几个空拍给 Ad-lib。
+  按住 Ctrl 拖到另一轨，原片段留在原位。
 </p>
 
 <p align="center">
-  <a href="docs/showcase/timeline.png"><img src="docs/showcase/timeline.png" width="100%" alt="合拍多轨录音台，七条轨道展示伴奏、主唱、和声、Ad-lib 与左右叠唱的片段编排"></a>
+  <a href="docs/showcase/timeline.png">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/timeline.png">
+      <img src="docs/showcase/timeline.gif" width="100%" alt="跨轨复制演示。将绿色主唱片段拖到和声轨，吸附到相同时间，再点撤回复原。">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -27,27 +34,70 @@
 
 <br>
 
+<h2 align="center">想要的音色，自己拧出来。</h2>
+<p align="center">
+  从 26 组人声预设里挑一个起点。<br>
+  先调中频，再试试压缩和混响。
+</p>
+
+<p align="center">
+  <a href="docs/showcase/effects.png">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/effects.png">
+      <img src="docs/showcase/effects.gif" width="100%" alt="效果器工作台演示。拖动中频旋钮，观察均衡曲线变化，再切换到压缩器和空间混响。">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/tune44.md">逐音修整</a>　 ·　 <a href="docs/voice60.md">声音档案</a>　 ·　 <a href="docs/lab45.md">说唱特效</a>
+</p>
+
+<br>
+
 <h2 align="center">主唱近一点，和声远一点。</h2>
 <p align="center">
-  从 26 组人声预设里选一种音色。<br>
-  逐轨搭配效果器，切换 A/B 听差别。
+  推起和声，向左挪一点声像。<br>
+  点一下「独听」，只听这一轨的细节。
 </p>
 
 <p align="center">
-  <a href="docs/showcase/effects.png"><img src="docs/showcase/effects.png" width="49%" alt="效果器工作台，和声轨使用轻空灵预设，展示均衡曲线、效果器与 A/B 切换"></a>&nbsp;<a href="docs/showcase/mastering.png"><img src="docs/showcase/mastering.png" width="49%" alt="总线与智能母带，分别控制主唱、叠唱、Ad-lib 和伴奏，并比较母带响度与真峰值"></a>
+  <a href="docs/showcase/mixer.png">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/mixer.png">
+      <img src="docs/showcase/console.gif" width="100%" alt="调音台演示。推高和声轨音量，左右调整声像，开启独听后恢复全部声部。">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="docs/workstation50.md">效果器工作台</a> &nbsp;·&nbsp; <a href="docs/showcase/mixer.png">查看调音台</a> &nbsp;·&nbsp; <a href="docs/mix40.md">总线与母带</a>
+  <a href="docs/float46.md">独立调音台</a> &nbsp;·&nbsp; <a href="docs/showcase/mastering.png">查看母带界面</a> &nbsp;·&nbsp; <a href="docs/mix40.md">总线与导出</a>
 </p>
 
-<p align="center"><sub>社区版实机截图，使用合成测试数据。点图放大。</sub></p>
+<p align="center"><sub>以上动图录自社区版，使用合成测试数据。点图可查看静态大图。</sub></p>
 
 <p align="center"><img src="docs/showcase/signal.svg" width="72%" alt=""></p>
 
 ## 快速开始
 
-**录音和混音都在本机完成，无需账号。** 首次打开有主唱、和声和 Ad-lib 三条空轨。点「导入本地歌曲」载入伴奏，或点「进入录音台」直接开录。
+**下载后解压即可使用，无需注册，也无需安装开发工具。** 桌面版和网页版的录音、剪辑与混音都在本机完成。
+
+| 下载版本 | 打开方式 |
+| :--- | :--- |
+| [Windows x64 免安装版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Windows-x64.zip) | 解压后双击 `合拍.exe`。需要 WebView2 Runtime。 |
+| [单文件网页版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Web.zip) | 解压后用 Edge 或 Chrome 打开 `合拍.html`。 |
+
+Windows 版暂未做数字签名。可以通过 [SHA-256 校验文件](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/SHA256SUMS.txt) 核对下载包。其他版本见[发行记录](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases)。
+
+### 录第一段人声
+
+1. **选一首伴奏。** 点「导入本地歌曲」选择自己的音频。想先清唱，直接进入录音台，主唱、和声和 Ad-lib 三条空轨已经备好。
+2. **戴上耳机，录一句。** 选择麦克风和耳机，先做一次延迟校准。试录后回听，确认人声落在拍点上。
+3. **给副歌多一层声音。** 在录音台切到和声轨，框选副歌循环录制。在效果器工作台试听「轻空灵」或「贴耳气声」。
+4. **保存，再导出。** 「保存项目」保留可继续编辑的轨道。要分享成品，选择导出混音。要继续在其他软件制作，选择导出分轨。
+
+<details>
+<summary><strong>从源码构建</strong>　网页版与 Windows 桌面版</summary>
 
 准备 Python 3.11+ 和 Node.js 22+。克隆仓库后，在项目根目录运行以下命令。
 
@@ -58,8 +108,7 @@ python tools/build.py
 
 用 Edge 或 Chrome 打开 `desktop/build/6.1.4/合拍.html`。安装依赖后，网页构建可离线完成。
 
-<details>
-<summary><strong>Windows 桌面版</strong>　使用 WebView2 和原生 WASAPI</summary>
+**Windows 桌面版**
 
 准备 WebView2 Runtime、Visual Studio C++ x64 构建工具、Windows SDK 和 .NET Framework 4.x 的 64 位 C# 编译器。完成上方的依赖安装后，在 PowerShell 中运行以下命令。
 
@@ -78,13 +127,13 @@ python tools/build.py --desktop
 <details>
 <summary><strong>浏览器录音</strong>　无法获得麦克风权限时</summary>
 
-如果浏览器限制本地文件使用麦克风，可在项目根目录运行以下命令。
+先检查系统和浏览器的麦克风权限。若本地文件仍受限，可以改用桌面版。如果电脑上有 Python，也可在解压后含有 `合拍.html` 的文件夹中运行以下命令。
 
 ```sh
-python -m http.server 8765 --bind 127.0.0.1 --directory desktop/build/6.1.4
+python -m http.server 8765 --bind 127.0.0.1
 ```
 
-访问 [本机预览](http://127.0.0.1:8765/)，打开「合拍.html」，在浏览器中允许访问麦克风。
+访问 [本机预览](http://127.0.0.1:8765/)，打开「合拍.html」并允许使用麦克风。用完后在终端按 Ctrl+C 结束预览。
 
 </details>
 
