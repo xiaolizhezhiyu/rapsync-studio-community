@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 88" fill="none">
+  <title>合拍 RapSync</title>
+  <defs>
+    <linearGradient id="signal" gradientUnits="userSpaceOnUse" x1="539" y1="44" x2="970" y2="44"><stop stop-color="#a7db46"/><stop offset=".32" stop-color="#55cfc0"/><stop offset=".67" stop-color="#8488ee" stop-opacity=".68"/><stop offset="1" stop-color="#868ee8" stop-opacity="0"/></linearGradient>
+    <path id="channel" stroke="url(#signal)" stroke-width="2.2" stroke-linecap="round" d="M540 33v22 M544.25 39v10 M548.5 41v6 M552.75 40v8 M557 37v14 M561.25 36v16 M565.5 38v12 M569.75 35v18 M574 28v32 M578.25 25v38 M582.5 30v28 M586.75 29v30 M591 23v42 M595.25 28v32 M599.5 37v14 M603.75 39v10 M608 37v14 M612.25 36v16 M616.5 39v10 M620.75 41v6 M625 41v6 M629.25 40v8 M633.5 38v12 M637.75 37v14 M642 32v24 M646.25 27v34 M650.5 33v22 M654.75 39v10 M659 39v10 M663.25 37v14 M667.5 37v14 M671.75 39v10 M676 39v10 M680.25 34v20 M684.5 31v26 M688.75 34v20 M693 34v20 M697.25 25v38 M701.5 24v40 M705.75 35v18 M710 40v8 M714.25 41v6 M718.5 40v8 M722.75 41v6 M727 41v6 M731.25 40v8 M735.5 39v10 M739.75 39v10 M744 40v8 M748.25 38v12 M752.5 31v26 M756.75 32v24 M761 38v12 M765.25 40v8 M769.5 37v14 M773.75 36v16 M778 38v12 M782.25 39v10 M786.5 36v16 M790.75 36v16 M795 38v12 M799.25 39v10 M803.5 35v18 M807.75 29v30 M812 33v22 M816.25 39v10 M820.5 40v8 M824.75 40v8 M829 41v6 M833.25 42v4 M837.5 42v4 M841.75 42v4 M846 41v6 M850.25 41v6 M854.5 41v6 M858.75 37v14 M863 34v20 M867.25 37v14 M871.5 40v8 M875.75 39v10 M880 39v10 M884.25 40v8 M888.5 40v8 M892.75 38v12 M897 37v14 M901.25 39v10 M905.5 41v6 M909.75 40v8 M914 38v12 M918.25 37v14 M922.5 40v8 M926.75 40v8 M931 40v8 M935.25 41v6 M939.5 42v4 M943.75 42v4 M948 42v4 M952.25 42v4 M956.5 43v2 M960.75 43v2 M965 42v4 M969.25 39v10"/>
+  </defs>
+  <use href="#channel"/>
+  <use href="#channel" transform="translate(1000 0) scale(-1 1)"/>
+  <rect x="470" y="14" width="60" height="60" rx="17" fill="#15171d" stroke="#808797" stroke-opacity=".23"/>
+  <path transform="translate(479.75 29.75) scale(.75)" fill="#c2fc52" d="M1 27 7 12h7L8 27zm9 7L23 3h7L17 34zm10 3L34 1h7L27 37zm11-5L42 7h7L38 32zm11-6 5-13h6l-5 13z"/>
+</svg>
