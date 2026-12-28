@@ -1,0 +1,47 @@
+#panel:has(#producer42){width:min(1020px,96vw);max-height:94dvh}
+#panel:has(#producer42) #panelContent{overflow:auto;min-height:0;padding-top:12px;scrollbar-width:thin}
+#producer42{min-width:0;display:flex;flex-direction:column;gap:16px;font-size:13px;line-height:1.5}
+#producer42>header,#producer42>footer,.p42Line,.p42Tabs,.p42Map,.p42Tags{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#producer42>header,#producer42>footer{position:static;background:none;min-height:0;height:auto;padding:0;justify-content:space-between;border:none}
+#producer42>footer{padding-top:12px;border-top:1px solid var(--line);color:#abb2bf;font-size:12px}
+#producer42>footer span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#producer42 [hidden]{display:none!important}
+#producer42 h3{margin:0;font-size:14px;font-weight:650;color:#e6e8ed}
+#producer42 small,#p42Port,#p42VstStatus{color:#a8b0be;font-size:12px;font-weight:400;line-height:1.55}
+#producer42 select,#producer42 input:not([type=checkbox]):not([type=range]),#producer42 textarea{max-width:100%;min-width:0;border-radius:9px;border:1px solid #383c44;background:#15171c;padding:9px 11px;color:#eef1f4;font:inherit}
+#producer42 textarea{resize:vertical;width:100%}
+#producer42 #p42Select{max-width:min(310px,100%)}
+.p42Tabs{padding:4px;background:#101216;border-radius:11px;gap:3px}
+.p42Tabs button{color:#b1b8c4;padding:9px 13px;border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:600}
+.p42Tabs button[aria-pressed=true],#producer42 .chip[aria-pressed=true],.p42Tabs button:hover{background:#30382b;color:var(--lime)}
+.p42Section+.p42Section{margin-top:17px}
+.p42Tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.p42Tools button{display:flex;gap:12px;align-items:center;padding:12px 14px;text-align:left;border:1px solid #363840;border-radius:12px;background:#21242b;color:#edf0f6;min-width:0;transition:background .15s}
+.p42Tools button:hover,.p42Tools button:focus-visible{background:#292d35;border-color:#a0c956}
+.p42Tools button svg{width:23px;height:23px;color:#bdf46e;flex:none}
+.p42Section:nth-child(2) svg{color:#baa6fc}.p42Section:nth-child(3) svg{color:#7fded3}
+.p42Tools b,.p42Tools small,.p42Map b,.p42Map small{display:block}
+.p42Tools b{font-size:14px;line-height:1.55}
+.p42Cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p42Block{display:flex;flex-direction:column;gap:14px;min-width:0;background:#202229;border:1px solid #353840;border-radius:14px;padding:17px;overflow-wrap:anywhere}
+.p42Block .field{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px;color:#c8cddb;font-size:12px}
+.p42Block .field input[type=number]{width:100%;min-width:64px}
+.p42Block .field select{width:100%}
+#p42Maps{max-height:39vh;overflow:auto;scrollbar-width:thin}
+.p42Map{justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+.p42Map>div{flex:1;min-width:0}
+.p42Map button{flex:none}
+.p42Block input{accent-color:var(--lime)}
+#p42PlanInfo{padding:15px;border:1px solid var(--line);border-radius:12px;background:#17191e;min-height:134px;line-height:1.8;flex:1;color:#cdd2df}
+#p42PlanInfo b,.p42Caption{color:var(--lime)}
+#p42VstParams{margin:10px 0;display:grid;gap:12px;grid-template-columns:1fr 1fr;max-height:32vh;overflow:auto;scrollbar-width:thin}
+#p42VstParams label{display:grid;grid-template-columns:1fr auto;min-width:0;background:#17191e;border-radius:9px;padding:10px;gap:7px}
+#p42VstParams input{grid-column:1/-1;grid-row:2;width:100%;min-width:0}
+#p42VstParams output{font-variant-numeric:tabular-nums;color:var(--lime);max-width:100px}
+#p42VstKeys{padding-block:8px}
+#p42VstControls>.p42Line .field{max-width:120px;min-width:78px}
+#p42VstControls>.p42Line{align-items:end}
+#p42Signal,#p42VstStatus{min-height:24px}
+@media(max-width:850px){.p42Tools{grid-template-columns:repeat(2,minmax(0,1fr))}.p42Tabs{width:100%}.p42Tabs button{flex:auto;padding:8px}.p42Cols{grid-template-columns:1fr}#producer42 #p42Select{width:100%;max-width:none}}
+@media(max-width:560px){#p42VstParams{grid-template-columns:1fr}.p42Tabs{display:grid;grid-template-columns:1fr 1fr}.p42Tools button{padding:9px;align-items:start;flex-direction:column;gap:5px}.p42Tools button svg{width:18px;height:18px}.p42Block{padding:12px}.p42Tools small{font-size:11px}#producer42>footer{padding:9px 0}}
+@media(max-height:810px) and (min-width:851px){.p42Section+.p42Section{margin-top:12px}.p42Tools button{padding:9px 12px}.p42Tools{gap:7px;margin-top:6px}#producer42{gap:12px}}

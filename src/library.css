@@ -1,0 +1,103 @@
+/* The library lives inside the existing import dialog. */
+.libEntry{justify-content:flex-start;min-width:0;width:100%;padding:13px 15px;gap:13px;background:#c2fc5209;border:1px solid #c2fc522d;border-radius:13px;text-align:left}
+.libEntry>svg{color:var(--lime);width:22px;height:22px}
+.libEntry>span:first-of-type{display:grid;gap:2px;flex:1;min-width:0}
+.libEntry b{font-size:15px}
+.libEntry small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}
+.libEntry>span:last-child{font-size:13px;color:var(--lime);font-weight:600}
+.libEntry:hover,.libSong:hover,.libAlbum:hover,.libPart:hover,.libFile:hover{background:#c2fc5210;border-color:#c2fc5266}
+.libPanel{gap:14px}
+.libPanel>*{min-width:0}
+.libGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:7px}
+.libSong,.libPart,.libFile{border:1px solid var(--line);background:#ffffff04;color:#e2e3e7;border-radius:10px;font-size:13px}
+.libSong{flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:10px;white-space:normal;overflow-wrap:anywhere}.libSongCover{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#15171d;margin-bottom:3px}
+.libAlbum{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--line);background:#ffffff04;color:#e2e3e7;border-radius:10px;font-size:13px}
+.libAlbumArt{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:8px;background:#15171d;margin-bottom:3px;overflow:hidden;color:#8d96a7}
+.libAlbumArt>svg{width:42%;height:42%;position:absolute;inset:29%}
+.libAlbumCover{display:block;width:100%;height:100%;object-fit:cover}
+.libAlbum .libSongTop{min-width:0}.libAlbum .libPerson,.libAlbum .libTempo{font-size:11px;line-height:1.4}
+.libAlbumLanding{min-height:200px}.libLevelTitle{font-size:13px;color:#c8ccd4;display:inline-flex;align-items:center;gap:6px;margin-right:auto}
+.libLevelBack{display:inline-flex;align-items:center;gap:5px;padding:4px 0;color:var(--lime)}.libLevelBack svg{width:14px;height:14px}
+.libAlbumStats{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 9px;align-items:baseline;margin-top:18px;padding-top:13px;border-top:1px solid var(--line);color:#a8afbd;font-size:12px}
+.libAlbumStats b{font-size:24px;color:var(--lime);font-variant-numeric:tabular-nums}
+.libSong b{font-size:14px}
+.libSong small{font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
+.libSong[aria-pressed=true],.libPart[aria-pressed=true]{background:#c2fc5211;color:var(--lime);border-color:#c2fc5270}
+.libSong[aria-pressed=true] small,.libPart[aria-pressed=true] time{color:#c4d7a2}
+.libSheet{border-radius:14px;padding:15px 16px;background:#222329;border:1px solid #ffffff08;overflow-wrap:anywhere}
+.libTitle,.libTracks,.libTracks span,.libPart,.libDisplay{display:flex;align-items:center}
+.libTitle{gap:12px;padding-bottom:2px}
+.libTitle h3{font-size:19px;line-height:1.35}
+.libTitle>span{color:var(--lime);font-size:12px;flex:none}
+.libSheet>p{margin-top:6px}
+.libTracks{flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:#ced0d9;font-size:12px}
+.libTracks span{gap:6px}
+.libTracks .pip{width:6px;height:6px}
+.libJump{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:6px;border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.libPart{gap:6px;justify-content:flex-start;text-align:left;white-space:normal;padding:8px;font-size:12px;font-weight:500;min-height:34px;border-radius:8px}
+.libPart time{color:#a4a7b3;font-variant-numeric:tabular-nums}
+#libAdvice:not(:empty){display:grid;padding-top:12px;gap:4px}
+#libAdvice>div{display:grid;grid-template-columns:45px 1fr;gap:6px;font-size:13px;line-height:1.6;color:#d4d5da}
+#libAdvice b{font-weight:550;color:#a4a8b5}
+.libFiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.libFile{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;min-width:0;cursor:pointer}
+.libFile svg{width:16px;height:16px;color:var(--lime)}
+.libFile input{position:absolute;width:1px;height:1px;opacity:0;padding:0!important}
+.libFile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libFile{text-decoration:none}
+.libraryWords .libFile{padding:7px 10px;border-radius:9px}
+.libraryWords .foot{gap:8px}
+.libraryWords #wordsCount{flex:1;min-width:140px}
+.libraryWords textarea{height:clamp(165px,36vh,380px);line-height:1.8}
+.libFile:focus-within{outline:2px solid var(--lime);outline-offset:2px}
+.libDisplay{gap:12px;max-width:100%;white-space:nowrap}
+.libDisplay select{flex:1;max-width:100%;font-size:13px;padding:7px 10px}
+.libPanel .foot{padding-top:14px}
+.libPanel .foot .link{padding-inline:0}
+.libFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,.46fr) auto;gap:8px;align-items:center}
+.libSearch{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;background:#0f1014;padding:0 10px;color:#9fa7b5}
+.libSearch input{border:0!important;background:transparent!important;padding:9px 3px!important;width:100%;min-width:0}
+.libSearch:focus-within{border-color:var(--lime);box-shadow:0 0 0 2px #c2fc521f}
+.libFilterField{display:flex;align-items:center;gap:6px;color:#a5a7b2;font-size:12px;white-space:nowrap}
+.libFilterField select{padding:8px 9px;font-size:12px;min-width:0;width:100%}
+.libCheck{display:flex;align-items:center;gap:5px;color:#a5a7b2;font-size:12px;white-space:nowrap}
+.libSongTop{display:flex;align-items:center;gap:5px;width:100%}
+.libSongTop b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libSongTop em{font-style:normal;font-size:10px;color:var(--lime);border:1px solid #c2fc5244;border-radius:5px;padding:2px 4px;margin-left:auto;flex:none}
+.libSongMeta{font-size:10px!important;line-height:1.4;color:#9aa3b1}
+.libSongMeta.hasLyrics{color:#bbd98b}
+.libSongMeta.needsLyrics{color:#ffc38e}
+.libEmpty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:#9ea5b2;font-size:13px}
+@media(max-width:550px){
+  .libPanel{gap:12px}
+  .libGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .libSong,.libAlbum{padding:8px 10px}
+  .libSheet{padding:12px}
+  .libJump{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .libPart{gap:5px;padding:7px}
+  .libFiles{gap:6px}
+  .libFile{padding:9px 4px;font-size:12px;gap:4px}
+  .libDisplay{width:100%;gap:8px}
+  .libDisplay select{max-width:calc(100% - 60px)}
+  .libPanel .foot{position:sticky;bottom:-20px;z-index:1;background:#18191efc;padding:12px 0 16px}
+}
+@media(max-width:700px){.libFilters{grid-template-columns:1fr 1fr}.libSearch{grid-column:1/-1}.libCheck{justify-self:start}}
+@media(max-width:430px){.libFilters{grid-template-columns:1fr}.libFilterField{width:100%}.libCheck{justify-self:start}}
+#harmonyStrip{display:flex;align-items:center;gap:16px;font-size:13px;margin:14px 2px 0 0;border-top:1px solid var(--line);padding-top:13px;white-space:nowrap;color:#adb0ba;font-variant-numeric:tabular-nums}
+#harmonyStrip b{font-weight:650;color:#e1e4e8}
+#sectionName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
+#chordName{color:var(--lime)!important;margin-right:auto}
+#harmonyStrip .highPitch b,#harmonyStrip .lowPitch b{display:inline-block;width:34px;margin-left:4px}
+#harmonyStrip .highPitch b{color:#ffb254}
+#harmonyStrip .lowPitch b{color:#ff809d}
+@media(max-width:600px){#harmonyStrip{margin:6px 0 0;padding-top:8px;font-size:12px;gap:8px}#sectionName{max-width:32%}#harmonyStrip .highPitch b,#harmonyStrip .lowPitch b{margin-left:0;width:28px}}
+@media(max-height:530px) and (orientation:landscape){#harmonyStrip{display:none}}
+
+.libAnalysis{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px solid #ffffff12;border-radius:8px;background:#ffffff04}
+.libAnalysis div{display:grid;grid-template-columns:38px 1fr;gap:8px;font-size:12px;line-height:1.55}
+.libAnalysis b{color:var(--lime);font-weight:600}.libAnalysis span{color:#bbc5d3}
+.albumIntro{border-left:2px solid var(--lime);padding-left:9px}
+
+.libSheet .libEdition{display:flex;gap:12px;align-items:center;padding:10px 0 4px;font-size:12px;color:var(--muted,#a1a8b3)}
+.libSheet .libEdition span{flex:none}
+.libSheet .libEdition select{flex:1;min-width:0;max-width:100%;min-height:34px;padding:6px 9px;font:inherit;font-weight:600;border-radius:8px;text-overflow:ellipsis}

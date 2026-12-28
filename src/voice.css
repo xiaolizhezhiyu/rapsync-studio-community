@@ -1,0 +1,56 @@
+.fxSummary,.fxDesc{background:#202329;border:1px solid #ffffff0f;border-radius:14px}
+.fxSummary{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fxSummary #editVoice{display:flex;flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:12px}
+.fxSummary #editVoice span:nth-child(2){flex:1;display:grid;gap:3px;min-width:0}
+.fxBadge{display:grid;place-items:center;width:38px;height:40px;background:#baff4b13;color:var(--lime);border-radius:10px}
+.fxSummary strong,.fxSummary small{overflow:hidden;text-overflow:ellipsis}
+.fxSummary small{font-size:12px}
+.fxSummary #editVoice span:last-child{font-size:13px;color:var(--lime)}
+.fxPanel{gap:15px}
+.fxArtists,.fxStyles,.fxStats,.fxSliders{display:grid;min-width:0}
+.fxArtists{grid-template-columns:repeat(5,1fr);background:#111216;padding:4px;border-radius:12px}
+.fxArtists button{height:36px;color:#aeb1bb;font-size:14px;font-weight:600;border-radius:9px}
+.fxArtists button[aria-pressed=true]{background:#303238;color:white}
+.fxStyles,.fxStats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fxStyles button{flex-direction:column;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);gap:5px;text-align:left;cursor:pointer}
+.fxStyles button:hover{background:#ffffff06}
+.fxStyles button[aria-pressed=true]{border-color:#c2fc5270;background:#c2fc5211;color:var(--lime)}
+.fxStyles b,.fxStyles small{max-width:100%;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.fxStyles small{font-size:12px;line-height:1.35;color:#b3b6c1}
+.fxDesc{padding:15px 17px}
+.fxDesc strong{color:var(--lime)}
+.fxDesc p,.fxDesc summary{font-size:13px;line-height:1.65;color:#c8cbd4;margin-top:7px}
+.fxDesc summary{cursor:pointer;color:#a6acb6}
+.fxStats{margin-top:13px;border-block:1px solid var(--line);padding:9px 0;gap:9px}
+.fxStats div{display:grid;gap:1px}
+.fxStats small{font-size:12px}
+.fxStats b{font-size:14px;font-weight:580;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fxSliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px}
+.fxSliders label,.fxOverride{display:grid;gap:5px;font-size:13px;color:#ced1d9}
+.fxSliders label>span{display:flex;justify-content:space-between;gap:4px}
+.fxSliders output{color:var(--lime);font-variant-numeric:tabular-nums}
+.fxSliders input[type=range]{width:100%;--fill:var(--lime)}
+.fxOverride{display:flex;align-items:center;margin-top:10px;gap:12px;white-space:nowrap;color:#acafba}
+.fxOverride select{padding:6px 8px;font-size:13px;max-width:78%}
+#fxBypass[aria-pressed=true],#listenDry[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+#artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#tempo,.byline .dot{flex:none}
+#libraryBtn{color:var(--lime)}
+@media(max-width:930px){nav{gap:6px}.navBtn{padding-inline:10px}nav .divider{display:none}}
+@media(max-width:780px){.navBtn{width:35px;height:35px;border:0;padding:0;background:none}.navBtn span{display:none}}
+@media(max-width:550px){
+ .fxArtists button{font-size:11px}.fxArtists{grid-template-columns:.75fr .75fr 1.35fr 1.15fr .85fr}
+ .fxStyles{gap:5px}.fxStyles button{padding:9px 6px;justify-content:flex-start}.fxStyles b{font-size:12px}.fxStyles small{font-size:11px}
+ .fxStats{grid-template-columns:1fr 1fr}.fxStats b{font-size:13px}.fxSliders{gap:11px 16px}
+ .fxSliders label{font-size:12px}.fxDesc{padding:12px}
+ .fxSummary{padding:10px;gap:7px}.fxSummary #editVoice{gap:7px}.fxSummary .fxBadge{display:none}
+ .fxSummary #editVoice span:last-child{display:none}.fxSummary .chip{padding:0 8px;font-size:12px}
+ .fxSummary strong{font-size:14px}.fxOverride{font-size:12px}.fxOverride select{max-width:70%}
+ .track .top{flex-wrap:wrap}.track .top>.trackTitle{flex-basis:100%}.track .top>.row{margin-left:auto}
+ .track .top+.row{flex-wrap:wrap}.track .top+.row>.slider{flex-basis:100%}.track .adjust{width:80px}
+}
+@media(max-width:385px){nav{gap:2px}.brand span{font-size:17px}.mark{width:27px}.brand{gap:4px}.navBtn,#fullBtn{width:32px}.fxSliders{grid-template-columns:1fr}.fxPanel .chip{font-size:12px;padding:0 8px}}
+
+
+.fxPanel>.between>.row{flex-wrap:wrap}
+@media(max-width:550px){.fxPanel>.between .chip{font-size:12px;padding:0 9px}.fxPanel>.between .link{font-size:12px}}

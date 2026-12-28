@@ -1,0 +1,1940 @@
+[
+  {
+    "id": "gap",
+    "artist": "隼",
+    "reference": "落差",
+    "style": "留白旋律",
+    "note": "主歌保留轻重差，副歌拉长尾音。低叠只跟转折，别把空拍填满。",
+    "hp": 84,
+    "eq": [
+      [
+        290,
+        -1.8,
+        1.3
+      ],
+      [
+        2650,
+        1.8,
+        0.9
+      ],
+      [
+        9400,
+        1.4,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 2.6,
+      "attack": 24,
+      "release": 115,
+      "makeup": 2.1
+    },
+    "ess": {
+      "hz": 7200,
+      "maxDb": 3.5
+    },
+    "drive": 1.5,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.62,
+      "preMs": 46,
+      "sendDb": -16,
+      "lp": 7600
+    },
+    "delay": {
+      "time": "1/4",
+      "feedback": 19,
+      "sendDb": -21
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -12,
+      "lowDb": -14,
+      "adlibDb": -17,
+      "doublePan": 24,
+      "highPan": 42,
+      "adlibPan": 55,
+      "hookDb": 1.0
+    },
+    "measured": {
+      "title": "落差",
+      "artist": "隼",
+      "source": "gap",
+      "hash": "710476b2b8a0ad6a4a1e09c29bdf1847709f337f2c0bc680e9a90ca5b100e352",
+      "duration": 158.016,
+      "activeSeconds": 131.4,
+      "sideToMidDB": -13.46,
+      "rangeDB": 12.47,
+      "crestDB": 10.41,
+      "bandsDB": {
+        "80-160": -32.64,
+        "160-400": -9.99,
+        "400-1500": -1.36,
+        "1500-4000": -8.8,
+        "4000-6000": -18.36,
+        "6000-9000": -19.25,
+        "9000-14000": -20.09
+      },
+      "centroidHz": 1136,
+      "sibilantP90": -11.19
+    }
+  },
+  {
+    "id": "dream",
+    "artist": "隼",
+    "reference": "小地方大梦想",
+    "style": "合唱问答",
+    "note": "接唱的重音交给双轨，附点回声落在两次回答之间。主歌让出低频给贝斯。",
+    "hp": 104,
+    "eq": [
+      [
+        330,
+        -1.3,
+        1.1
+      ],
+      [
+        3100,
+        1.55,
+        0.9
+      ],
+      [
+        10500,
+        0.6,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -23,
+      "ratio": 3.8,
+      "attack": 14,
+      "release": 72,
+      "makeup": 3.2
+    },
+    "ess": {
+      "hz": 6900,
+      "maxDb": 3.4
+    },
+    "drive": 2.0,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.26,
+      "preMs": 54,
+      "sendDb": -17,
+      "lp": 8100
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 15,
+      "sendDb": -20
+    },
+    "layers": {
+      "doubleDb": -7,
+      "highDb": -10,
+      "lowDb": -13,
+      "adlibDb": -12,
+      "doublePan": 29,
+      "highPan": 54,
+      "adlibPan": 62,
+      "hookDb": 1.25
+    },
+    "measured": {
+      "title": "小地方大梦想 · 发行试听",
+      "artist": "罗言 / 隼",
+      "source": 1838623920,
+      "hash": "19fc4a3372c5504330d9a44deba0a110f9a40eae0ca0615227dd7ff93a1696bb",
+      "duration": 29.976,
+      "activeSeconds": 29.3,
+      "sideToMidDB": -11.75,
+      "rangeDB": 7.79,
+      "crestDB": 9.53,
+      "bandsDB": {
+        "80-160": -41.12,
+        "160-400": -4.67,
+        "400-1500": -2.24,
+        "1500-4000": -13.2,
+        "4000-6000": -22.2,
+        "6000-9000": -23.17,
+        "9000-14000": -24.13
+      },
+      "centroidHz": 776,
+      "sibilantP90": -18.39
+    }
+  },
+  {
+    "id": "falcon_pain",
+    "artist": "隼",
+    "reference": "爱止痛",
+    "style": "高位撕裂",
+    "note": "把高音的毛边留在字头。短叠靠两侧，暗回声拉开最后一个元音。",
+    "hp": 102,
+    "eq": [
+      [
+        410,
+        -1.1,
+        1.2
+      ],
+      [
+        4350,
+        1.65,
+        1.15
+      ],
+      [
+        9600,
+        1.8,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 3.5,
+      "attack": 10,
+      "release": 68,
+      "makeup": 2.8
+    },
+    "ess": {
+      "hz": 7350,
+      "maxDb": 4.5
+    },
+    "drive": 3.6,
+    "reverb": {
+      "type": "hall",
+      "seconds": 1.96,
+      "preMs": 29,
+      "sendDb": -15,
+      "lp": 6900
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 23,
+      "sendDb": -18
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -10,
+      "lowDb": -15,
+      "adlibDb": -14,
+      "doublePan": 36,
+      "highPan": 60,
+      "adlibPan": 70,
+      "hookDb": 0.6
+    },
+    "measured": {
+      "title": "爱止痛",
+      "artist": "隼",
+      "source": 1892938288,
+      "hash": "1c91ec8df5e6d50fe044eb73173638f8cd620e5f72a8e4a325e332dee6af02b1",
+      "duration": 138.289,
+      "activeSeconds": 103.4,
+      "sideToMidDB": -10.27,
+      "rangeDB": 10.76,
+      "crestDB": 11.1,
+      "bandsDB": {
+        "80-160": -31.53,
+        "160-400": -6.23,
+        "400-1500": -3.25,
+        "1500-4000": -8.17,
+        "4000-6000": -12.52,
+        "6000-9000": -13.98,
+        "9000-14000": -14.06
+      },
+      "centroidHz": 1899,
+      "sibilantP90": -9.58
+    }
+  },
+  {
+    "id": "money",
+    "artist": "连麻",
+    "reference": "数钱的女孩 · 热单间",
+    "style": "乐队现场",
+    "note": "留住口语里的胸声。房间贴着吉他停，和声等主唱唱完才接。",
+    "hp": 68,
+    "eq": [
+      [
+        210,
+        0.9,
+        0.9
+      ],
+      [
+        460,
+        -1.4,
+        1.2
+      ],
+      [
+        8500,
+        -1.2,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 2.7,
+      "attack": 25,
+      "release": 94,
+      "makeup": 2.0
+    },
+    "ess": {
+      "hz": 6600,
+      "maxDb": 2.6
+    },
+    "drive": 1.3,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.62,
+      "preMs": 17,
+      "sendDb": -19,
+      "lp": 5700
+    },
+    "delay": {
+      "time": "92ms",
+      "feedback": 8,
+      "sendDb": -24
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -12,
+      "lowDb": -15,
+      "adlibDb": -16,
+      "doublePan": 13,
+      "highPan": 33,
+      "adlibPan": 38,
+      "hookDb": 0.45
+    },
+    "measured": {
+      "title": "数钱的女孩 · 热单间",
+      "artist": "连麻",
+      "source": "money",
+      "hash": "e182c3b7d052a84e4e45282d17fb70cd35e8b5b0216cc571c46764e680340c42",
+      "duration": 152.661,
+      "activeSeconds": 125.9,
+      "sideToMidDB": -17.77,
+      "rangeDB": 11.06,
+      "crestDB": 10.08,
+      "bandsDB": {
+        "80-160": -20.43,
+        "160-400": -4.01,
+        "400-1500": -2.76,
+        "1500-4000": -13.7,
+        "4000-6000": -19.52,
+        "6000-9000": -21.33,
+        "9000-14000": -24.98
+      },
+      "centroidHz": 687,
+      "sibilantP90": -14.78
+    }
+  },
+  {
+    "id": "lian_sir",
+    "artist": "连麻",
+    "reference": "谭sir",
+    "style": "紧口 Mumble",
+    "note": "字与字贴紧，咬字留一点沙。双轨收在中心附近，短反射不越过下一拍。",
+    "hp": 74,
+    "eq": [
+      [
+        270,
+        -1.6,
+        1.1
+      ],
+      [
+        2150,
+        1.55,
+        1
+      ],
+      [
+        7850,
+        0.8,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -25,
+      "ratio": 4.6,
+      "attack": 8,
+      "release": 53,
+      "makeup": 4.6
+    },
+    "ess": {
+      "hz": 6800,
+      "maxDb": 4
+    },
+    "drive": 3.1,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.36,
+      "preMs": 11,
+      "sendDb": -23,
+      "lp": 6300
+    },
+    "delay": {
+      "time": "76ms",
+      "feedback": 5,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -11,
+      "highDb": -15,
+      "lowDb": -17,
+      "adlibDb": -13,
+      "doublePan": 9,
+      "highPan": 23,
+      "adlibPan": 44,
+      "hookDb": 0.25
+    },
+    "measured": {
+      "title": "谭sir",
+      "artist": "连麻",
+      "source": 1970528609,
+      "hash": "6b1fabcd46d1b7d9debca5d0965a0bd39044ade888d28521b38f48eebaeffcd4",
+      "duration": 171.697,
+      "activeSeconds": 141.2,
+      "sideToMidDB": -20.1,
+      "rangeDB": 5.89,
+      "crestDB": 11.44,
+      "bandsDB": {
+        "80-160": -14.98,
+        "160-400": -5.41,
+        "400-1500": -3.24,
+        "1500-4000": -8.79,
+        "4000-6000": -15.64,
+        "6000-9000": -14.43,
+        "9000-14000": -19.89
+      },
+      "centroidHz": 1262,
+      "sibilantP90": -9.4
+    }
+  },
+  {
+    "id": "lian_photo",
+    "artist": "连麻",
+    "reference": "一张相片",
+    "style": "宽景叙事",
+    "note": "中央保留换气，边上的高声部后进。长混响压暗，给正中间的字留位置。",
+    "hp": 88,
+    "eq": [
+      [
+        380,
+        -1.25,
+        1.3
+      ],
+      [
+        1750,
+        0.7,
+        0.8
+      ],
+      [
+        9000,
+        -0.6,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -19,
+      "ratio": 2.4,
+      "attack": 31,
+      "release": 135,
+      "makeup": 1.6
+    },
+    "ess": {
+      "hz": 7450,
+      "maxDb": 3.2
+    },
+    "drive": 0.95,
+    "reverb": {
+      "type": "hall",
+      "seconds": 2.22,
+      "preMs": 62,
+      "sendDb": -15,
+      "lp": 5400
+    },
+    "delay": {
+      "time": "1/4",
+      "feedback": 24,
+      "sendDb": -19
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -9,
+      "lowDb": -13,
+      "adlibDb": -14,
+      "doublePan": 46,
+      "highPan": 68,
+      "adlibPan": 72,
+      "hookDb": 0.9
+    },
+    "measured": {
+      "title": "一张相片",
+      "artist": "连麻",
+      "source": 3451531276,
+      "hash": "0ef8c1812d7ddbb733e958cc05dd8c741af0924dee37a763f0d10239f488e43b",
+      "duration": 224.857,
+      "activeSeconds": 170.7,
+      "sideToMidDB": -6.1,
+      "rangeDB": 12.62,
+      "crestDB": 10.84,
+      "bandsDB": {
+        "80-160": -22.33,
+        "160-400": -7.13,
+        "400-1500": -1.92,
+        "1500-4000": -12.01,
+        "4000-6000": -14.4,
+        "6000-9000": -13.0,
+        "9000-14000": -20.57
+      },
+      "centroidHz": 1250,
+      "sibilantP90": -6.71
+    }
+  },
+  {
+    "id": "sea",
+    "artist": "Top Barry",
+    "reference": "失眠海",
+    "style": "钢琴对唱",
+    "note": "第一段留在中间。副歌让高声部先开口，桥段改用低声回答，尾拍留给钢琴。",
+    "hp": 83,
+    "eq": [
+      [
+        255,
+        -1.5,
+        1.2
+      ],
+      [
+        2840,
+        1.45,
+        1
+      ],
+      [
+        9900,
+        1.65,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -24,
+      "ratio": 3.5,
+      "attack": 16,
+      "release": 96,
+      "makeup": 3.7
+    },
+    "ess": {
+      "hz": 7350,
+      "maxDb": 3.1
+    },
+    "drive": 1.35,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.74,
+      "preMs": 49,
+      "sendDb": -16,
+      "lp": 7350
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 17,
+      "sendDb": -21
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -11,
+      "lowDb": -14,
+      "adlibDb": -16,
+      "doublePan": 27,
+      "highPan": 47,
+      "adlibPan": 56,
+      "hookDb": 0.85
+    },
+    "measured": {
+      "title": "失眠海",
+      "artist": "罗可 Lorkin / Top Barry",
+      "source": "sea",
+      "hash": "3f74df3665bb50626cb4cc61cc9751f3dc4cd698634e4e6d0c095075e00adc58",
+      "duration": 195.789,
+      "activeSeconds": 169.5,
+      "sideToMidDB": -12.57,
+      "rangeDB": 6.54,
+      "crestDB": 9.97,
+      "bandsDB": {
+        "80-160": -16.32,
+        "160-400": -6.06,
+        "400-1500": -2.65,
+        "1500-4000": -8.8,
+        "4000-6000": -16.76,
+        "6000-9000": -18.48,
+        "9000-14000": -17.35
+      },
+      "centroidHz": 1213,
+      "sibilantP90": -13.56
+    }
+  },
+  {
+    "id": "memory",
+    "artist": "Top Barry",
+    "reference": "记忆嗅觉",
+    "style": "近讲怀旧",
+    "note": "保留低区和句间呼吸。第一遍贴近，第二遍让远叠从侧后方出来。",
+    "hp": 64,
+    "eq": [
+      [
+        175,
+        0.8,
+        0.9
+      ],
+      [
+        355,
+        -1.3,
+        1.1
+      ],
+      [
+        9300,
+        -0.45,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -23,
+      "ratio": 3.1,
+      "attack": 19,
+      "release": 104,
+      "makeup": 3
+    },
+    "ess": {
+      "hz": 7100,
+      "maxDb": 3.8
+    },
+    "drive": 1.85,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.86,
+      "preMs": 65,
+      "sendDb": -19,
+      "lp": 5650
+    },
+    "delay": {
+      "time": "1/4",
+      "feedback": 16,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -12,
+      "lowDb": -15,
+      "adlibDb": -18,
+      "doublePan": 12,
+      "highPan": 34,
+      "adlibPan": 44,
+      "hookDb": 0.7
+    },
+    "measured": {
+      "title": "记忆嗅觉",
+      "artist": "Top Barry",
+      "source": "memory",
+      "hash": "0d53a79a9b967d761918bf621796fb3db7c52de324a1df7b6cef9721d2bce322",
+      "duration": 213.03,
+      "activeSeconds": 185.1,
+      "sideToMidDB": -18.28,
+      "rangeDB": 7.86,
+      "crestDB": 10.49,
+      "bandsDB": {
+        "80-160": -7.53,
+        "160-400": -5.94,
+        "400-1500": -3.27,
+        "1500-4000": -11.41,
+        "4000-6000": -20.52,
+        "6000-9000": -19.89,
+        "9000-14000": -21.51
+      },
+      "centroidHz": 794,
+      "sibilantP90": -11.8
+    }
+  },
+  {
+    "id": "top_pack",
+    "artist": "Top Barry",
+    "reference": "Pack it up",
+    "style": "短促重拍",
+    "note": "把字头压在鼓前，重读处只叠一次。同拍的低声让开中央，回声在下一拍前收干。",
+    "hp": 93,
+    "eq": [
+      [
+        240,
+        -2.7,
+        1.3
+      ],
+      [
+        2950,
+        2.35,
+        0.85
+      ],
+      [
+        9200,
+        0.9,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 4.1,
+      "attack": 9,
+      "release": 50,
+      "makeup": 3.15
+    },
+    "ess": {
+      "hz": 6500,
+      "maxDb": 3.8
+    },
+    "drive": 3.3,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.34,
+      "preMs": 13,
+      "sendDb": -23,
+      "lp": 7350
+    },
+    "delay": {
+      "time": "1/16",
+      "feedback": 9,
+      "sendDb": -22
+    },
+    "layers": {
+      "doubleDb": -8,
+      "highDb": -14,
+      "lowDb": -12,
+      "adlibDb": -13,
+      "doublePan": 16,
+      "highPan": 30,
+      "adlibPan": 59,
+      "hookDb": 0.5
+    },
+    "measured": {
+      "title": "Pack it up",
+      "artist": "Top Barry",
+      "source": 2159361650,
+      "hash": "50a84ad8a1cee3be18c102109d57220d76250c523109f52360caeee7b827dfdc",
+      "duration": 149.857,
+      "activeSeconds": 125.1,
+      "sideToMidDB": -18.24,
+      "rangeDB": 11.43,
+      "crestDB": 12.98,
+      "bandsDB": {
+        "80-160": -13.51,
+        "160-400": -9.61,
+        "400-1500": -2.2,
+        "1500-4000": -7.22,
+        "4000-6000": -17.22,
+        "6000-9000": -17.3,
+        "9000-14000": -17.71
+      },
+      "centroidHz": 1385,
+      "sibilantP90": -8.92
+    }
+  },
+  {
+    "id": "rapeter_nohook",
+    "artist": "Rapeter",
+    "reference": "NO HOOK FREESTYLE Pt.4",
+    "style": "New Boom Bap",
+    "note": "把 punchline 的辅音放出来。短叠跟重读，长句中不铺高和声。",
+    "hp": 96,
+    "eq": [
+      [
+        320,
+        -1.5,
+        1.1
+      ],
+      [
+        2850,
+        1.75,
+        1.1
+      ],
+      [
+        9700,
+        1.2,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -20,
+      "ratio": 2.9,
+      "attack": 28,
+      "release": 77,
+      "makeup": 1.95
+    },
+    "ess": {
+      "hz": 7650,
+      "maxDb": 4.5
+    },
+    "drive": 1.6,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.39,
+      "preMs": 21,
+      "sendDb": -21,
+      "lp": 7800
+    },
+    "delay": {
+      "time": "1/16",
+      "feedback": 6,
+      "sendDb": -25
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -16,
+      "lowDb": -17,
+      "adlibDb": -14,
+      "doublePan": 19,
+      "highPan": 31,
+      "adlibPan": 40,
+      "hookDb": 0.2
+    },
+    "measured": {
+      "title": "NO HOOK FREESTYLE Pt.4",
+      "artist": "Rapeter",
+      "source": 2677400220,
+      "hash": "9a3336a367a88d90fb94e636233d19e234851ee55de9b0c6b3818ebdcb669fc3",
+      "duration": 225.001,
+      "activeSeconds": 189.4,
+      "sideToMidDB": -15.61,
+      "rangeDB": 12.83,
+      "crestDB": 13.27,
+      "bandsDB": {
+        "80-160": -26.66,
+        "160-400": -7.15,
+        "400-1500": -3.13,
+        "1500-4000": -7.38,
+        "4000-6000": -13.67,
+        "6000-9000": -12.65,
+        "9000-14000": -14.14
+      },
+      "centroidHz": 1916,
+      "sibilantP90": -5.59
+    }
+  },
+  {
+    "id": "rapeter_love",
+    "artist": "Rapeter",
+    "reference": "林宛瑜",
+    "style": "轻声叙事",
+    "note": "字头清楚，句尾不要把气音全压掉。只在问句后面留半拍回答。",
+    "hp": 72,
+    "eq": [
+      [
+        210,
+        -0.8,
+        1.1
+      ],
+      [
+        4600,
+        1.25,
+        0.95
+      ],
+      [
+        10800,
+        1.65,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 2.65,
+      "attack": 20,
+      "release": 113,
+      "makeup": 2.25
+    },
+    "ess": {
+      "hz": 7450,
+      "maxDb": 4.9
+    },
+    "drive": 0.8,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.12,
+      "preMs": 43,
+      "sendDb": -19,
+      "lp": 7200
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 13,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -13,
+      "highDb": -13,
+      "lowDb": -17,
+      "adlibDb": -19,
+      "doublePan": 11,
+      "highPan": 26,
+      "adlibPan": 36,
+      "hookDb": 0.6
+    },
+    "measured": {
+      "title": "林宛瑜",
+      "artist": "Rapeter",
+      "source": 2075593054,
+      "hash": "d85d2dcd749276663ddf142f4957e44c172c78da1251ce000e8a9c8833a35fcc",
+      "duration": 186.121,
+      "activeSeconds": 149.2,
+      "sideToMidDB": -19.32,
+      "rangeDB": 10.71,
+      "crestDB": 12.52,
+      "bandsDB": {
+        "80-160": -11.77,
+        "160-400": -5.77,
+        "400-1500": -3.64,
+        "1500-4000": -11.98,
+        "4000-6000": -13.13,
+        "6000-9000": -10.73,
+        "9000-14000": -14.02
+      },
+      "centroidHz": 1847,
+      "sibilantP90": -4.18
+    }
+  },
+  {
+    "id": "rapeter_shower",
+    "artist": "Rapeter",
+    "reference": "Shower",
+    "style": "切分独白",
+    "note": "保留偏暖的主声，远叠拉到两侧，答句切在休止中间。压缩回弹跟下一组短句。",
+    "hp": 79,
+    "eq": [
+      [
+        285,
+        -1.4,
+        1.05
+      ],
+      [
+        3550,
+        1.1,
+        0.8
+      ],
+      [
+        8850,
+        0.65,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 3.35,
+      "attack": 15,
+      "release": 68,
+      "makeup": 2.6
+    },
+    "ess": {
+      "hz": 7150,
+      "maxDb": 3.8
+    },
+    "drive": 2.1,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.88,
+      "preMs": 24,
+      "sendDb": -16,
+      "lp": 6200
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 17,
+      "sendDb": -19
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -12,
+      "lowDb": -15,
+      "adlibDb": -12,
+      "doublePan": 46,
+      "highPan": 65,
+      "adlibPan": 68,
+      "hookDb": 0.45
+    },
+    "measured": {
+      "title": "Shower",
+      "artist": "Rapeter",
+      "source": 2673721054,
+      "hash": "3fad73d6c2711074ff651ea8e781a8e4264fada1b807503b5c3835731c5ec8ec",
+      "duration": 211.801,
+      "activeSeconds": 179.5,
+      "sideToMidDB": -4.82,
+      "rangeDB": 11.24,
+      "crestDB": 11.68,
+      "bandsDB": {
+        "80-160": -9.59,
+        "160-400": -4.98,
+        "400-1500": -4.12,
+        "1500-4000": -9.14,
+        "4000-6000": -15.33,
+        "6000-9000": -16.33,
+        "9000-14000": -19.75
+      },
+      "centroidHz": 1125,
+      "sibilantP90": -8.42
+    }
+  },
+  {
+    "id": "gali_atlantis",
+    "artist": "GALI",
+    "reference": "亚特兰蒂斯之心",
+    "style": "宽幅分层",
+    "note": "中心留给主线，左右两条叠唱拉开。混响延后进，保住每个字的棱角。",
+    "hp": 86,
+    "eq": [
+      [
+        260,
+        -1.9,
+        1
+      ],
+      [
+        2300,
+        1.65,
+        0.85
+      ],
+      [
+        9100,
+        0.8,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -20,
+      "ratio": 3,
+      "attack": 23,
+      "release": 86,
+      "makeup": 2.2
+    },
+    "ess": {
+      "hz": 7150,
+      "maxDb": 3.0
+    },
+    "drive": 2.35,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.28,
+      "preMs": 38,
+      "sendDb": -16,
+      "lp": 7850
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 14,
+      "sendDb": -20
+    },
+    "layers": {
+      "doubleDb": -8,
+      "highDb": -10,
+      "lowDb": -13,
+      "adlibDb": -14,
+      "doublePan": 41,
+      "highPan": 61,
+      "adlibPan": 67,
+      "hookDb": 0.85
+    },
+    "measured": {
+      "title": "亚特兰蒂斯之心",
+      "artist": "GALI",
+      "source": 1921261567,
+      "hash": "2e37290d21a972fe0058c09d3a4cb62c08d1240f0afe1e9b0cfb7399b2001bc6",
+      "duration": 194.785,
+      "activeSeconds": 169.5,
+      "sideToMidDB": -9.09,
+      "rangeDB": 12.27,
+      "crestDB": 11.52,
+      "bandsDB": {
+        "80-160": -21.45,
+        "160-400": -8.25,
+        "400-1500": -2.21,
+        "1500-4000": -7.26,
+        "4000-6000": -17.26,
+        "6000-9000": -16.72,
+        "9000-14000": -18.68
+      },
+      "centroidHz": 1358,
+      "sibilantP90": -9.11
+    }
+  },
+  {
+    "id": "gali_70",
+    "artist": "GALI",
+    "reference": "70%",
+    "style": "低位旋律",
+    "note": "近唱留下低音重量。把尾字唱轻，让后面的空间接住，低和声不要再压正中。",
+    "hp": 62,
+    "eq": [
+      [
+        150,
+        1.05,
+        0.8
+      ],
+      [
+        425,
+        -1.3,
+        1.25
+      ],
+      [
+        9800,
+        0.9,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 2.85,
+      "attack": 27,
+      "release": 124,
+      "makeup": 2.45
+    },
+    "ess": {
+      "hz": 6800,
+      "maxDb": 3.1
+    },
+    "drive": 1.2,
+    "reverb": {
+      "type": "hall",
+      "seconds": 1.91,
+      "preMs": 58,
+      "sendDb": -17,
+      "lp": 6400
+    },
+    "delay": {
+      "time": "1/4",
+      "feedback": 22,
+      "sendDb": -22
+    },
+    "layers": {
+      "doubleDb": -11,
+      "highDb": -11,
+      "lowDb": -12,
+      "adlibDb": -17,
+      "doublePan": 32,
+      "highPan": 55,
+      "adlibPan": 64,
+      "hookDb": 0.7
+    },
+    "measured": {
+      "title": "70%",
+      "artist": "GALI",
+      "source": 1376125188,
+      "hash": "850b8bfff170a27aeeb58c6140a36394e6f46619b30c6851a72f168d38b08cab",
+      "duration": 214.681,
+      "activeSeconds": 186.9,
+      "sideToMidDB": -10.0,
+      "rangeDB": 10.84,
+      "crestDB": 11.82,
+      "bandsDB": {
+        "80-160": -8.94,
+        "160-400": -6.88,
+        "400-1500": -3.38,
+        "1500-4000": -9.0,
+        "4000-6000": -14.31,
+        "6000-9000": -15.69,
+        "9000-14000": -17.52
+      },
+      "centroidHz": 1334,
+      "sibilantP90": -11.91
+    }
+  },
+  {
+    "id": "gali_pack",
+    "artist": "GALI",
+    "reference": "6ackPack",
+    "style": "重拍短叠",
+    "note": "重拍跟一句近叠，副句靠两侧，暗色短反射给下一个字头让位。",
+    "hp": 90,
+    "eq": [
+      [
+        305,
+        -2.25,
+        1.3
+      ],
+      [
+        3150,
+        1.9,
+        0.95
+      ],
+      [
+        8100,
+        0.6,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -23,
+      "ratio": 3.9,
+      "attack": 12,
+      "release": 61,
+      "makeup": 3.5
+    },
+    "ess": {
+      "hz": 6950,
+      "maxDb": 3.6
+    },
+    "drive": 3.45,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.51,
+      "preMs": 19,
+      "sendDb": -20,
+      "lp": 5950
+    },
+    "delay": {
+      "time": "108ms",
+      "feedback": 11,
+      "sendDb": -21
+    },
+    "layers": {
+      "doubleDb": -7,
+      "highDb": -14,
+      "lowDb": -13,
+      "adlibDb": -12,
+      "doublePan": 30,
+      "highPan": 39,
+      "adlibPan": 65,
+      "hookDb": 0.4
+    },
+    "measured": {
+      "title": "6ackPack",
+      "artist": "GALI",
+      "source": 1921262342,
+      "hash": "b67a571d70d22360cf74ad6bbe0e0e9d8b0c5de55df806a2d9e49398b85500ae",
+      "duration": 213.265,
+      "activeSeconds": 164.6,
+      "sideToMidDB": -12.24,
+      "rangeDB": 11.44,
+      "crestDB": 12.65,
+      "bandsDB": {
+        "80-160": -9.97,
+        "160-400": -8.34,
+        "400-1500": -3.32,
+        "1500-4000": -6.65,
+        "4000-6000": -16.27,
+        "6000-9000": -15.09,
+        "9000-14000": -17.9
+      },
+      "centroidHz": 1494,
+      "sibilantP90": -8.39
+    }
+  },
+  {
+    "id": "tiger_udg",
+    "artist": "卡力老虎",
+    "reference": "差点忘记",
+    "style": "Pluggnb UDG",
+    "note": "保留卡力老虎近讲的胸声和短尾，副歌只在长音开一点高频。Vansdaddy 段落减轻高声叠唱。",
+    "hp": 100,
+    "eq": [
+      [
+        320,
+        -2.0,
+        1.15
+      ],
+      [
+        2700,
+        2.0,
+        0.9
+      ],
+      [
+        10800,
+        1.1,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -24,
+      "ratio": 4.2,
+      "attack": 12,
+      "release": 65,
+      "makeup": 3.4
+    },
+    "ess": {
+      "hz": 7100,
+      "maxDb": 4.2
+    },
+    "drive": 3.1,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.48,
+      "preMs": 18,
+      "sendDb": -21,
+      "lp": 6500
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 16,
+      "sendDb": -20
+    },
+    "layers": {
+      "doubleDb": -7,
+      "highDb": -11,
+      "lowDb": -13,
+      "adlibDb": -13,
+      "doublePan": 34,
+      "highPan": 52,
+      "adlibPan": 60,
+      "hookDb": 0.6
+    },
+    "measured": {
+      "title": "差点忘记",
+      "artist": "卡力老虎 / Vansdaddy",
+      "source": "tiger",
+      "hash": "7a8045614ce24863ba871186a8e015f3b2f3523b5c9c592461f4b0437b4135a3",
+      "duration": 152.739,
+      "activeSeconds": 130.2,
+      "sideToMidDB": -13.66,
+      "rangeDB": 9.8,
+      "crestDB": 9.79,
+      "bandsDB": {
+        "80-160": -16.27,
+        "160-400": -2.82,
+        "400-1500": -4.26,
+        "1500-4000": -12.82,
+        "4000-6000": -21.18,
+        "6000-9000": -19.66,
+        "9000-14000": -21.3
+      },
+      "centroidHz": 719,
+      "sibilantP90": -13.87
+    }
+  },
+  {
+    "id": "rapeter_crossing",
+    "artist": "Rapeter",
+    "reference": "披星戴月",
+    "style": "近讲慢起压",
+    "note": "Rapeter 94–162 秒保留 A3 强音、句尾变化和低区回落。压缩起得慢，短叠只跟重读。",
+    "hp": 84,
+    "eq": [
+      [
+        280,
+        -1.2,
+        1.1
+      ],
+      [
+        2900,
+        1.6,
+        0.95
+      ],
+      [
+        9000,
+        0.7,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 3.0,
+      "attack": 24,
+      "release": 88,
+      "makeup": 2.2
+    },
+    "ess": {
+      "hz": 7200,
+      "maxDb": 4.0
+    },
+    "drive": 1.2,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.58,
+      "preMs": 20,
+      "sendDb": -20,
+      "lp": 6200
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 13,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -15,
+      "lowDb": -14,
+      "adlibDb": -15,
+      "doublePan": 31,
+      "highPan": 44,
+      "adlibPan": 48,
+      "hookDb": 0.35
+    },
+    "measured": {
+      "title": "披星戴月",
+      "artist": "Lil Witch / Rapeter",
+      "source": "stars",
+      "hash": "5e4dbfa7b4a0672123e718a6a3dac8bc0273f5a947eaf3ff283ca8db60fa5437",
+      "duration": 211.018,
+      "activeSeconds": 159.4,
+      "sideToMidDB": -10.12,
+      "rangeDB": 7.84,
+      "crestDB": 12.04,
+      "bandsDB": {
+        "80-160": -14.74,
+        "160-400": -4.88,
+        "400-1500": -3.76,
+        "1500-4000": -8.67,
+        "4000-6000": -15.91,
+        "6000-9000": -14.71,
+        "9000-14000": -16.07
+      },
+      "centroidHz": 1368,
+      "sibilantP90": -8.12
+    }
+  },
+  {
+    "id": "gali_star",
+    "artist": "GALI",
+    "reference": "Star Crossing Night",
+    "style": "星夜宽幅",
+    "note": "GALI 密集段落保持中心密度，Hook 只做宽叠，不把主声挖空。借用和弦下减少混响尾巴。",
+    "hp": 88,
+    "eq": [
+      [
+        270,
+        -1.6,
+        1.0
+      ],
+      [
+        2350,
+        1.5,
+        0.9
+      ],
+      [
+        9500,
+        0.8,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 3.1,
+      "attack": 20,
+      "release": 80,
+      "makeup": 2.4
+    },
+    "ess": {
+      "hz": 7100,
+      "maxDb": 3.2
+    },
+    "drive": 2.4,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.35,
+      "preMs": 40,
+      "sendDb": -17,
+      "lp": 7800
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 13,
+      "sendDb": -21
+    },
+    "layers": {
+      "doubleDb": -8,
+      "highDb": -10,
+      "lowDb": -12,
+      "adlibDb": -14,
+      "doublePan": 42,
+      "highPan": 60,
+      "adlibPan": 66,
+      "hookDb": 0.8
+    },
+    "measured": null
+  },
+  {
+    "id": "rapeter_hongqiao",
+    "artist": "Rapeter",
+    "reference": "虹桥",
+    "style": "近讲叙事",
+    "note": "中心保留说话感和切分辅音，答句只在句尾出现。空间短而暗，避免覆盖低区叙述。",
+    "hp": 86,
+    "eq": [
+      [
+        240,
+        -1.0,
+        1.05
+      ],
+      [
+        3000,
+        1.45,
+        0.9
+      ],
+      [
+        9200,
+        0.7,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 3.0,
+      "attack": 26,
+      "release": 92,
+      "makeup": 2.0
+    },
+    "ess": {
+      "hz": 7300,
+      "maxDb": 3.8
+    },
+    "drive": 1.4,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.52,
+      "preMs": 22,
+      "sendDb": -21,
+      "lp": 6500
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 12,
+      "sendDb": -24
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -14,
+      "lowDb": -16,
+      "adlibDb": -14,
+      "doublePan": 28,
+      "highPan": 45,
+      "adlibPan": 51,
+      "hookDb": 0.3
+    },
+    "measured": {
+      "title": "虹桥",
+      "artist": "Rapeter",
+      "source": "hongqiao",
+      "hash": "9ee082ab6dd5bae603e1ae45b51a07d10dc45bcd39be7ec546498766fa550358",
+      "duration": 171.861,
+      "activeSeconds": 149.1,
+      "sideToMidDB": -7.39,
+      "rangeDB": 12.42,
+      "crestDB": 12.86,
+      "bandsDB": {
+        "80-160": -9.55,
+        "160-400": -4.35,
+        "400-1500": -5.22,
+        "1500-4000": -9.69,
+        "4000-6000": -12.64,
+        "6000-9000": -15.27,
+        "9000-14000": -15.21
+      },
+      "centroidHz": 1466,
+      "sibilantP90": -8.33
+    }
+  },
+  {
+    "id": "sea_lorkin",
+    "artist": "罗可Lorkin",
+    "reference": "失眠海",
+    "style": "钢琴近讲",
+    "note": "把第一段留在钢琴中央，句间保留呼吸。副歌再让高声部回答，桥段收窄尾音给钢琴留位置。",
+    "hp": 92,
+    "eq": [
+      [
+        220,
+        -1.2,
+        1.1
+      ],
+      [
+        2750,
+        1.55,
+        0.95
+      ],
+      [
+        9400,
+        1.0,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -23,
+      "ratio": 2.8,
+      "attack": 22,
+      "release": 128,
+      "makeup": 2.4
+    },
+    "ess": {
+      "hz": 7350,
+      "maxDb": 3.5
+    },
+    "drive": 1.1,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.38,
+      "preMs": 52,
+      "sendDb": -18,
+      "lp": 7400
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 14,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -12,
+      "lowDb": -15,
+      "adlibDb": -16,
+      "doublePan": 24,
+      "highPan": 42,
+      "adlibPan": 53,
+      "hookDb": 0.7
+    },
+    "measured": null
+  },
+  {
+    "id": "dream_luoyan",
+    "artist": "罗言",
+    "reference": "小地方大梦想",
+    "style": "短句接唱",
+    "note": "按 F♯ 小调的短句接力处理。字头靠前，副歌再打开元音，高低回答不要填满每个空拍。",
+    "hp": 105,
+    "eq": [
+      [
+        300,
+        -1.4,
+        1.15
+      ],
+      [
+        3200,
+        2.2,
+        0.9
+      ],
+      [
+        10200,
+        1.0,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -20,
+      "ratio": 3.4,
+      "attack": 9,
+      "release": 76,
+      "makeup": 2.8
+    },
+    "ess": {
+      "hz": 7050,
+      "maxDb": 4.2
+    },
+    "drive": 2.4,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.68,
+      "preMs": 24,
+      "sendDb": -20,
+      "lp": 6800
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 16,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -8,
+      "highDb": -11,
+      "lowDb": -15,
+      "adlibDb": -14,
+      "doublePan": 34,
+      "highPan": 55,
+      "adlibPan": 64,
+      "hookDb": 0.8
+    },
+    "measured": null
+  },
+  {
+    "id": "tiger_vans",
+    "artist": "Vansdaddy",
+    "reference": "差点忘记",
+    "style": "高位换段",
+    "note": "换段后保留 D4 到 G4 的连续线条，先稳住气流再加亮度。长句不叠满，尾字用短反射收住。",
+    "hp": 118,
+    "eq": [
+      [
+        250,
+        -1.8,
+        1.15
+      ],
+      [
+        3200,
+        2.0,
+        0.9
+      ],
+      [
+        10800,
+        1.6,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 3.0,
+      "attack": 18,
+      "release": 96,
+      "makeup": 2.5
+    },
+    "ess": {
+      "hz": 7350,
+      "maxDb": 3.7
+    },
+    "drive": 2.5,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.18,
+      "preMs": 38,
+      "sendDb": -19,
+      "lp": 7600
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 15,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -12,
+      "lowDb": -14,
+      "adlibDb": -14,
+      "doublePan": 30,
+      "highPan": 50,
+      "adlibPan": 58,
+      "hookDb": 0.7
+    },
+    "measured": null
+  },
+  {
+    "id": "stars_witch",
+    "artist": "Lil Witch",
+    "reference": "披星戴月",
+    "style": "低位副歌",
+    "note": "第一遍副歌从低声问句开始，短句靠近内拍。换气和空拍要留下，后半段再把上声部拉开。",
+    "hp": 100,
+    "eq": [
+      [
+        180,
+        -0.8,
+        1.05
+      ],
+      [
+        2400,
+        1.6,
+        0.95
+      ],
+      [
+        9000,
+        0.8,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -21,
+      "ratio": 3.0,
+      "attack": 18,
+      "release": 86,
+      "makeup": 2.6
+    },
+    "ess": {
+      "hz": 7050,
+      "maxDb": 3.6
+    },
+    "drive": 1.8,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.72,
+      "preMs": 28,
+      "sendDb": -20,
+      "lp": 6900
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 18,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -12,
+      "lowDb": -14,
+      "adlibDb": -15,
+      "doublePan": 31,
+      "highPan": 48,
+      "adlibPan": 58,
+      "hookDb": 0.65
+    },
+    "measured": null
+  },
+  {
+    "id": "night_the8",
+    "artist": "THE 8",
+    "reference": "Star Crossing Night",
+    "style": "旋律轻唱",
+    "note": "轻声段落先收窄咬字，副歌再拉长元音。低声隔句回答，高声只在第二轮和长音出现。",
+    "hp": 115,
+    "eq": [
+      [
+        190,
+        -1.1,
+        1.1
+      ],
+      [
+        2850,
+        1.45,
+        0.9
+      ],
+      [
+        9800,
+        1.2,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -23,
+      "ratio": 2.7,
+      "attack": 24,
+      "release": 118,
+      "makeup": 2.3
+    },
+    "ess": {
+      "hz": 7200,
+      "maxDb": 3.2
+    },
+    "drive": 1.4,
+    "reverb": {
+      "type": "plate",
+      "seconds": 1.45,
+      "preMs": 47,
+      "sendDb": -19,
+      "lp": 7900
+    },
+    "delay": {
+      "time": "1/8",
+      "feedback": 15,
+      "sendDb": -23
+    },
+    "layers": {
+      "doubleDb": -10,
+      "highDb": -11,
+      "lowDb": -14,
+      "adlibDb": -15,
+      "doublePan": 27,
+      "highPan": 46,
+      "adlibPan": 54,
+      "hookDb": 0.75
+    },
+    "measured": null
+  },
+  {
+    "id": "tank_keyng",
+    "artist": "杨和苏KeyNG",
+    "reference": "染缸",
+    "style": "近讲主句",
+    "note": "按 B 小调和 74 BPM 的慢拍感保留胸声。辅音贴近鼓点，桥段减少空间，副歌才放宽尾音。",
+    "hp": 74,
+    "eq": [
+      [
+        160,
+        1.0,
+        0.9
+      ],
+      [
+        2500,
+        2.4,
+        1.0
+      ],
+      [
+        8800,
+        0.6,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -19,
+      "ratio": 3.5,
+      "attack": 8,
+      "release": 82,
+      "makeup": 2.9
+    },
+    "ess": {
+      "hz": 6900,
+      "maxDb": 4.0
+    },
+    "drive": 2.8,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.58,
+      "preMs": 18,
+      "sendDb": -21,
+      "lp": 6100
+    },
+    "delay": {
+      "time": "1/8D",
+      "feedback": 15,
+      "sendDb": -24
+    },
+    "layers": {
+      "doubleDb": -9,
+      "highDb": -13,
+      "lowDb": -15,
+      "adlibDb": -14,
+      "doublePan": 22,
+      "highPan": 42,
+      "adlibPan": 50,
+      "hookDb": 0.55
+    },
+    "measured": null
+  },
+  {
+    "id": "tank_falcon",
+    "artist": "隼",
+    "reference": "染缸",
+    "style": "低声回应",
+    "note": "低和声只跟重读和长音，保持 B、D 附近的支点。不要把第二声部推到中央，收束段留给主句。",
+    "hp": 90,
+    "eq": [
+      [
+        190,
+        -1.0,
+        1.1
+      ],
+      [
+        2300,
+        1.5,
+        0.95
+      ],
+      [
+        8200,
+        0.4,
+        0.7
+      ]
+    ],
+    "comp": {
+      "threshold": -22,
+      "ratio": 3.0,
+      "attack": 20,
+      "release": 105,
+      "makeup": 2.2
+    },
+    "ess": {
+      "hz": 7000,
+      "maxDb": 3.5
+    },
+    "drive": 1.8,
+    "reverb": {
+      "type": "room",
+      "seconds": 0.72,
+      "preMs": 30,
+      "sendDb": -20,
+      "lp": 5700
+    },
+    "delay": {
+      "time": "1/4",
+      "feedback": 18,
+      "sendDb": -24
+    },
+    "layers": {
+      "doubleDb": -11,
+      "highDb": -12,
+      "lowDb": -16,
+      "adlibDb": -16,
+      "doublePan": 38,
+      "highPan": 60,
+      "adlibPan": 66,
+      "hookDb": 0.6
+    },
+    "measured": null
+  }
+]

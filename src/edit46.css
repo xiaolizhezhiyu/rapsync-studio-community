@@ -1,0 +1,39 @@
+#edit46{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:14px;min-width:0;line-height:1.45;font-size:13px;color:#e9edf6}
+#edit46 .edBlock46{background:#20242c;border:1px solid #ffffff15;border-radius:14px;min-width:0;padding:15px;display:flex;flex-direction:column;gap:12px}
+#edit46 .edBlock46 header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:auto;min-height:22px;position:static;background:none;padding:0;border:0}
+#edit46 header b{font-size:15px}
+#edit46 :is(small,label){color:#a6b3c6;font-size:12px;min-width:0}
+#edit46 fieldset{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+#edit46 .edRow46,#edit46 .edProgress46{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#edit46 .edRow46 label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#edit46 .edRow46:has(#edCross46){border-top:1px solid #ffffff18;padding-top:12px}
+#edit46 :is(select,input:not([type=checkbox]),button){min-height:34px;border:1px solid #ffffff1c;border-radius:8px;color:#e8ebf4;background:#2a303a;font:inherit;padding:5px 9px;min-width:0;max-width:100%}
+#edit46 :is(select,input[type=text]){flex:1 1 108px;text-overflow:ellipsis}
+#edit46 #edPiece46{flex-grow:2}
+#edit46 .edOverview46{background:#141820;border-radius:9px;padding:7px 9px 5px;min-width:0}
+#edit46 .edOverview46 svg{display:block;width:100%;height:64px}
+#edit46 .edOverview46 div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#edit46 .edOverview46 small{font-size:11px;font-variant-numeric:tabular-nums}
+#edit46 #edTargetTime46{color:#c4f454}
+#edit46 input[type=number]{width:72px;font-variant-numeric:tabular-nums}
+#edit46 input[type=checkbox]{accent-color:#c4f454;margin:0;flex:none;width:14px;height:14px}
+#edit46 :is(input,select,button):focus-visible{outline:2px solid #c4f454;outline-offset:2px}
+#edit46 button{cursor:pointer;white-space:nowrap}
+#edit46 button:enabled:hover{border-color:#c4f45473;color:#cefa73}
+#edit46 :is(#edApplyFX46,#edStretch46,#edJoin46,#edMix46,#edTune46){color:#cefa73}
+#edit46 :is(#edApplyFX46,#edStretch46,#edMix46){margin-left:auto}
+#edit46 :disabled{cursor:default;opacity:.55}
+#edit46 .edTracks46{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:6px;min-height:45px;max-height:174px;overflow:auto;scrollbar-width:thin}
+#edit46 .edLane46{display:flex;align-items:center;gap:8px;color:#eff1fa;padding:8px;border:1px solid transparent;border-radius:8px;background:#171a21;cursor:pointer}
+#edit46 .edLane46 span,#edit46 .edLane46 small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#edit46 .edLane46 small{max-width:44%;margin-left:auto}
+#edit46 .edLane46:has(:checked){border-color:#bdf96042;background:#bdff6511}
+#edit46 .edLane46:has(:disabled){cursor:default;color:#9ba3b1}
+#edit46 progress{flex:1;min-width:60px;accent-color:#c4f454}
+#edit46 [hidden]{display:none!important}
+@media(max-width:550px){
+  #edit46 .edBlock46{padding:12px}
+  #edit46 #edPiece46{flex-basis:100%}
+  #edit46 .edRow46{gap:7px}
+  #edit46 :is(select,input[type=text]){flex-basis:110px}
+}

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>合拍 RapSync Community · 多轨音乐工作室</title>
+<link rel="icon" href="data:image/x-icon;base64,/*ICO*/">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="projectTabs" hidden aria-label="已打开的项目" role="region">
+  <button type="button" id="tabBrowse" title="我的项目" aria-label="打开项目库"><i data-i="folder"></i><span>项目</span><small id="tabCount"></small></button>
+  <div id="tabStrip" role="tablist" aria-label="切换项目"></div>
+  <button type="button" id="tabAdd" title="新建空白项目" aria-label="新建空白项目"><i data-i="plus"></i></button>
+  <span id="tabState" aria-live="polite"></span>
+</div>
+<header id="playerHeader">
+  <div class="wrap navigation">
+    <button type="button" class="brand" id="studioHome50" title="打开工作站" aria-label="合拍 6.1 工作站">
+      <svg viewBox="0 0 54 40" class="mark" aria-hidden="true"><path d="M1 27 7 12h7L8 27zm9 7L23 3h7L17 34zm10 3L34 1h7L27 37zm11-5L42 7h7L38 32zm11-6 5-13h6l-5 13z"/></svg>
+      <span>合拍</span><small>工作站 6.1</small>
+    </button>
+    <nav aria-label="工作区">
+      <small class="railLabel">工作区</small>
+      <button id="playerHome" class="navBtn current" aria-current="page" title="返回播放台"><i data-i="vinyl"></i><span>播放台</span></button>
+      <button id="projectsBtn" class="navBtn" title="我的项目" aria-label="我的项目"><i data-i="folder"></i><span>我的项目</span><small id="projectCount"></small></button>
+      <button id="libraryBtn" class="navBtn" title="合拍曲库" aria-label="合拍曲库"><i data-i="albums"></i><span>曲库</span><small id="libraryCount"></small></button>
+      <button id="railVoice60" class="navBtn" title="个性化人声引擎" aria-label="我的声音"><i data-i="heart"></i><span>我的声音</span></button>
+      <button id="railRecord" class="navBtn" title="进入多轨录音台" aria-label="进入多轨录音台"><i data-i="mic"></i><span>录音台</span></button>
+      <button id="mixBtn" class="navBtn" title="管理、叠加和调节多个声部" aria-label="声部混音"><i data-i="mixer"></i><span>声部混音</span></button>
+      <button id="railRack" class="navBtn" title="编辑全曲与单轨效果链" aria-label="效果器"><i data-i="fxBox"></i><span>效果器</span><small id="rackTotal"></small></button>
+      <button id="producerBtn" class="navBtn" title="制作台 · 录音、总线、创意、MIDI 与 VST3" aria-label="制作台"><i data-i="layers"></i><span>制作台</span></button>
+      <button id="importBtn" class="navBtn" title="导入歌曲、歌词或工程" aria-label="导入歌曲"><i data-i="upload"></i><span>导入歌曲</span></button>
+    </nav>
+    <section id="railHistory"><div class="railRow"><small id="railSongLabel" class="railLabel">最近播放</small><div id="railRecentTabs" hidden><button id="railProjectTab">最近项目</button><button id="railSongTab">曲目</button></div><button id="viewRecent" title="在曲库中查看最近播放" aria-label="查看最近播放"><i data-i="forward"></i></button></div><div id="recentTracks"></div></section>
+    <div class="railBottom">
+      <button class="navBtn" id="railSound" title="音频设备" aria-label="音频设备"><i data-i="headphones"></i><span>音频设备</span></button>
+      <button class="navBtn" id="viewSettings" title="外观与快捷键" aria-label="外观与快捷键"><i data-i="settings"></i><span>外观与快捷键</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="playerPage">
+  <div class="projectBar">
+    <div class="projectTitle"><h2>播放台</h2><button id="activeProject" hidden title="打开我的项目"></button><button id="trackSummary" title="打开声部混音"><i data-i="layers"></i><span></span></button></div>
+    <div class="projectActions">
+      <div class="editHistoryBtns" role="group" aria-label="编辑历史">
+        <button id="undoBtn" class="icon" title="撤回 (Ctrl+Z)" aria-label="撤回"><i data-i="undo"></i><span>撤回</span></button>
+        <button id="redoBtn" class="icon" title="重做 (Ctrl+Y)" aria-label="重做"><i data-i="redo"></i><span>重做</span></button>
+      </div>
+      <b class="divider"></b>
+      <button id="projectSave" class="navBtn" aria-label="保存到我的项目" title="保存到我的项目 (Ctrl+S)"><i data-i="save"></i><span>保存项目</span></button>
+      <button id="exportBtn" class="navBtn" aria-label="导出视频或音频" title="导出视频、混音或分轨"><i data-i="download"></i><span>导出作品</span></button>
+      <button id="fullBtn" class="icon" title="全屏 (F)" aria-label="全屏"><i data-i="expand"></i></button>
+    </div>
+  </div>
+  <section class="stage">
+    <section class="albumColumn" aria-label="歌曲与画面">
+      <div class="sleeve">
+      <div id="visual" class="visual">
+      <img id="portrait" alt="合拍标志" src="data:image/png;base64,/*PHOTO*/" draggable="false">
+      <video id="camera" autoplay playsinline muted hidden></video>
+      <video id="clip" playsinline muted hidden></video>
+      <div class="shade"></div>
+      <button id="cameraBtn" class="glass cameraBtn"><i data-i="video"></i><span>开启摄像头</span></button>
+      <button id="photoBtn" class="glass swap icon" title="更换封面、照片或视频" aria-label="更换封面、照片或视频"><i data-i="photo"></i></button>
+      <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,video/*" hidden>
+      </div>
+      </div>
+      <div class="info">
+        <div class="songHeading"><h1 id="songName">新建录音</h1><button class="icon" id="favoriteSong" title="收藏这首歌" aria-label="收藏这首歌" aria-pressed="false"><i data-i="heart"></i></button></div>
+        <div class="byline"><span id="artist">本地录音</span><span class="songMeta"><span id="songKey"></span><span id="tempo">96 BPM</span></span></div>
+      </div>
+    </section>
+    <section class="lyricPane" aria-label="滚动歌词">
+      <div class="lyricToolbar">
+        <div id="roles" aria-label="按声部筛选歌词"></div>
+        <button class="icon" id="focusLyrics" aria-pressed="false" title="专注提词 (K)" aria-label="专注提词"><i data-i="focus"></i></button>
+        <button class="icon edit" id="editBtn" title="编辑歌词与时间" aria-label="编辑歌词与时间"><i data-i="edit"></i></button>
+      </div>
+      <div id="harmonyStrip" hidden title="按曲库录音时间显示估计和弦与新编和声目标音，空白表示休止">
+        <span id="sectionName"></span><b id="chordName"></b>
+        <span class="highPitch">高 <b id="highPitch"></b></span><span class="lowPitch">低 <b id="lowPitch"></b></span>
+      </div>
+      <div id="lyrics" tabindex="0" role="region" aria-label="歌词。可点击跳转，滚轮或上下滑动切换歌词">
+        <div id="lyricList"></div>
+      </div>
+    </section>
+  </section>
+  <section class="deck" aria-label="播放控制">
+    <div id="songParts" hidden aria-label="点击段落跳转"></div>
+    <div id="progress">
+      <time id="now">00:00</time>
+      <div class="wave">
+        <canvas id="waveform" aria-hidden="true"></canvas>
+        <i id="waveHead" aria-hidden="true"></i>
+        <input type="range" id="timeline" aria-label="播放进度" min="0" max="120" step="0.01" value="20">
+        <span id="hoverTime" hidden></span>
+      </div>
+      <time id="total">03:00</time>
+    </div>
+    <div class="controls">
+      <div class="leftTools">
+        <button class="icon" id="muteBtn" title="静音 (M)" aria-label="静音"><i data-i="volume"></i></button>
+        <input id="volume" type="range" aria-label="总音量" min="0" max="100" value="78">
+        <div id="masterMeter" title="监听真峰值 (dBTP) · 400 毫秒瞬时响度 (LUFS) · 左右相位相关度" aria-label="监听真峰值、瞬时响度和左右相位相关度"><i id="masterMeterFill"></i><output id="masterMeterText">−∞</output><small id="masterMeterAvg">响度 −∞ · 相位 —</small></div>
+        <button class="icon" id="masterMonoBtn" title="单声道兼容试听" aria-label="单声道兼容试听" aria-pressed="false"><i data-i="meters"></i></button>
+        <button id="desktopDevices" class="icon" aria-label="音频设备" title="音频设备" hidden><i data-i="headphones"></i></button>
+        <b class="divider"></b>
+        <div class="anchored">
+          <button id="rateBtn" title="播放速度"><span>1.0×</span><i data-i="down"></i></button>
+          <div class="popup" id="rates" hidden></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="repeatBtn" class="icon minor" title="循环当前句 (L)" aria-label="循环当前句"><i data-i="repeat"></i></button>
+        <button id="prev" class="icon skip" title="上一句 (←)" aria-label="上一句"><i data-i="prev"></i></button>
+        <button id="play" title="播放 (空格)" aria-label="播放"><i data-i="play"></i></button>
+        <button id="next" class="icon skip" title="下一句 (→)" aria-label="下一句"><i data-i="next"></i></button>
+        <button id="metroBtn" class="icon minor" title="节拍器 (B)" aria-label="节拍器"><i data-i="metro"></i></button>
+      </div>
+      <div class="rightTools">
+        <button class="icon" id="takesBtn" title="本次录制" aria-label="本次录制"><i data-i="folder"></i></button>
+        <button id="record" class="primary record" title="进入独立多轨录音台"><i data-i="mic"></i><span>进入录音台</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+/*ROOM*/
+<dialog id="panel" aria-labelledby="panelName">
+  <div class="modalHead"><h2 id="panelName"></h2><div id="panelHistory" class="editHistoryBtns" role="group" aria-label="编辑历史" hidden><button id="panelUndo" aria-label="撤回"><i data-i="undo"></i><span>撤回</span></button><button id="panelRedo" aria-label="重做"><i data-i="redo"></i><span>重做</span></button></div><button class="icon" id="close" title="关闭" aria-label="关闭"><i data-i="close"></i></button></div>
+  <div id="panelContent"></div>
+</dialog>
+<div id="songDropHint" hidden><div><i data-i="upload"></i><strong>松开以预览歌曲</strong><span>可同时放入一份 LRC 或 TXT 歌词</span></div></div>
+<div id="toast" role="status" hidden></div>
+<script id="demoData" type="application/json">/*DATA*/</script>
+<script>/*VENDOR*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

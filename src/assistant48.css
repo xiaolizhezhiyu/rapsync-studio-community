@@ -1,0 +1,29 @@
+.a48Box{--a48bg:#20232b;--a48line:#ffffff18;--a48sub:#afb8c9;font-size:13px;line-height:1.48;overflow-wrap:anywhere;min-width:0}
+.a48Box *{min-width:0}
+.a48Box :is(p,small){font-size:12px;color:var(--a48sub);margin:0}
+.a48Box textarea{font:inherit;resize:vertical;background:#151920;color:#e8eefa;border:1px solid #48505f;border-radius:10px;height:86px;min-height:72px;width:100%;display:block;padding:11px 13px;margin:7px 0 10px;line-height:1.55}
+#a48Studio #a48Status{padding:0 0 10px}
+#a48Studio .a48Error{color:#ffbb89}
+#a48Studio .a48Warning{color:#f5c188}
+#a48Studio [hidden]{display:none!important}
+.a48Row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.a48Box .chip{background:#292f38;color:#e4ebf5;border:1px solid var(--a48line);border-radius:8px;padding:7px 11px;font-size:12px}
+.a48Box .chip:hover:enabled{background:#3b4655}
+.a48Box input[type=checkbox]{accent-color:var(--lime);margin:0 5px 0 0;vertical-align:middle}
+.a48Box button:disabled{opacity:.5;cursor:default}
+.a48Menu,.a48Notes{padding:12px 0}
+.a48Menu button:first-of-type,.a48Commit button:first-of-type{margin-left:auto}
+.a48Box strong{font-size:14px}
+.a48List{display:grid;gap:8px}
+.a48Item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:12px;background:var(--a48bg);border-radius:10px;border:1px solid var(--a48line);align-items:start}
+.a48Item>input{margin-top:5px!important}
+.a48Item select,.a48Item input[type=number]{padding:5px 6px;background:#14171e;color:#e6ebf3;border-radius:6px;border:1px solid var(--a48line);width:100%}
+.a48Item input[type=number]{width:86px}
+.a48Item .a48Row{margin:6px 0}
+.a48Item .a48Text{display:grid;gap:4px}
+.a48Item em{font-size:11px;color:#91c8ff;font-style:normal;white-space:nowrap}
+.a48Item:has(>input:not(:checked)){opacity:.63}
+.a48Box .a48Warning{color:#f5c188}
+.a48Commit{margin-top:12px;padding:11px 0;border-top:1px solid var(--a48line)}
+.a48Box .a48Error{color:#ffbb89}
+@media(max-width:600px){.a48Item{grid-template-columns:auto minmax(0,1fr)}.a48Item em{grid-column:2}.a48Menu button:first-of-type,.a48Commit button:first-of-type{margin-left:0}.a48Item input[type=number]{width:72px}}

@@ -1,0 +1,72 @@
+#panel:has(#polishStudio){width:min(910px,96vw);max-height:95dvh;background:#16191f}
+#panel:has(#polishStudio) .modalHead{padding:13px 21px;border-bottom:1px solid #ffffff14}
+#panel:has(#polishStudio) #panelContent{padding:15px 20px 0;overflow-x:hidden}
+#polishStudio{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;font-size:13px;line-height:1.45;color:#e8edf2;--vp:#cef387}
+#polishStudio :is(button,select){font-size:13px;min-width:0;min-height:34px}
+#polishStudio :is(input,button){cursor:pointer}
+#polishStudio label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#polishStudio input[type=checkbox]{accent-color:var(--vp);margin:0}
+.vpRow,.vpListen,.vpAB,.vpFoot,.vpKnob>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vpRow strong{font-size:16px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vpRow select{width:auto;max-width:100%;padding:5px 12px}
+.vpStyles,.vpControls{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#polishStudio .vpStyles button,.vpKnob{padding:12px;text-align:left;border-radius:10px;background:#20252c;border:1px solid #ffffff11;color:#e5ebf4}
+#polishStudio small{display:block;color:#acb9c8;font-size:11px;line-height:1.45;font-weight:430;white-space:normal}
+#polishStudio .vpStyles button{display:block;white-space:normal;height:auto;line-height:1.5}
+.vpStyles b,.vpKnob b{font-size:14px}
+.vpStyles small{margin-top:4px}
+#panel .vpTrack{font-size:12px;height:28px;white-space:nowrap}
+#panel .vpTrack[aria-pressed=true],#polishStudio button[aria-pressed=true]:not(#vpPlay){color:#d3f996;border-color:#c3ef797a;background:#bed68818}
+#polishStudio button:hover:not(:disabled){filter:brightness(1.19)}
+.vpGraph{position:relative;background:linear-gradient(105deg,#121c20,#14171f);border:1px solid #82bfc526;border-radius:11px;overflow:hidden;padding-top:9px}
+.vpGraph .vpRow{padding:0 12px;color:#b4c4d3;font-size:11px}
+#vpBounds{margin-right:auto;font-variant-numeric:tabular-nums}
+.vpLegend:before{content:"";display:inline-block;width:11px;height:3px;background:#658b92;margin:0 5px 3px 0;border-radius:4px}
+.vpLegend.ride:before{background:var(--vp)}
+.vpLegend.duck:before{background:#c5a0ff}
+#vpPlot,#vpPlot svg{display:block;width:100%;height:clamp(76px,13vh,120px)}
+#vpCursor{position:absolute;bottom:0;left:0;height:clamp(76px,13vh,120px);width:1.5px;background:#fff;box-shadow:0 0 8px #cfffff88}
+.vpControls{grid-template-columns:repeat(4,minmax(0,1fr))}
+#polishStudio .vpKnob{display:flex;align-items:stretch;flex-direction:column;gap:4px;white-space:normal;min-width:0}
+.vpKnob>span{justify-content:space-between;gap:3px}
+.vpKnob output{color:var(--vp);font-variant-numeric:tabular-nums}
+.vpKnob input[type=range]{width:100%;min-width:0;margin:5px 0 2px}
+.vpKnob:has(input:disabled){opacity:.54}
+.vpListen{gap:12px}
+.vpAB{background:#101317;gap:2px;padding:3px;border-radius:9px}
+#polishStudio .vpAB button{padding:4px 10px;border:1px solid transparent;border-radius:7px;background:none;color:#aab5c3}
+#vpNote,#vpMessage{color:#b4bfce;font-size:12px;min-height:18px}
+#vpMessage{font-variant-numeric:tabular-nums;color:#c7d5e3}
+.vpFoot{position:sticky;bottom:0;background:#16191ff7;border-top:1px solid #ffffff14;padding:12px 0 16px;z-index:2}
+.vpFoot label{margin-right:auto;color:#cad4e2}
+#recordRoom #roomPolishAuto{padding:3px 7px;font-size:11px;font-weight:560;color:#b1bccb;background:#ffffff08;border:1px solid #ffffff1f;border-radius:6px;white-space:nowrap;line-height:1.4}
+#recordRoom #roomPolishAuto[aria-pressed=true]{color:#d5f99c;background:#bed68814;border-color:#bed68840}
+#recordRoom .rs-setup>.rs-label{gap:5px;container-type:inline-size}
+#recordRoom .rs-setup>.rs-label>span{white-space:nowrap}
+@container (max-width:254px){
+  #recordRoom .rs-setup>.rs-label>span i,#recordRoom .camEntry .rs-cam i{display:none}
+  #recordRoom .rs-setup>.rs-label>span{font-size:12px;gap:0}
+  #recordRoom #roomPolishAuto{padding-inline:5px}
+}
+@container (max-width:199px){
+  #recordRoom .rs-setup>.rs-label>span{display:none}
+}
+@media(max-width:780px){
+  .vpStyles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vpControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #polishStudio .vpStyles button,.vpKnob{padding:9px}
+  #panel:has(#polishStudio) #panelContent{padding:12px 13px 0}
+}
+@media(max-width:540px){
+  #polishStudio{gap:10px}
+  .vpRow strong,.vpFoot label{flex-basis:100%}
+  .vpRow select{flex:1;width:0}
+  .vpStyles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #polishStudio .vpStyles button:last-child{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:flex-start}
+  .vpStyles small{margin-top:0}
+  #vpBounds{flex-basis:100%}
+  .vpListen{gap:8px}
+  #polishStudio .vpAB button,#polishStudio #vpPlay{padding:4px 7px;font-size:12px}
+  .vpFoot{justify-content:flex-end;padding:9px 0}
+  .vpKnob b{font-size:13px}
+}

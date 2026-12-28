@@ -1,0 +1,201 @@
+<section id="recordRoom" aria-label="多轨录音台" hidden>
+  <div class="rs-top">
+    <div class="rs-brand">
+      <button id="roomBack" title="返回播放台 (Esc)" aria-label="返回播放台"><i data-i="back"></i><span>播放台</span></button>
+      <b class="rs-sep"></b>
+      <svg class="rs-logo" viewBox="0 0 54 40" aria-hidden="true"><path d="M1 27 7 12h7L8 27zm9 7L23 3h7L17 34zm10 3L34 1h7L27 37zm11-5L42 7h7L38 32zm11-6 5-13h6l-5 13z"/></svg>
+      <h2 tabindex="-1" id="roomTitle">多轨录音台</h2>
+      <div class="editHistoryBtns" role="group" aria-label="编辑历史">
+        <button id="roomUndo" aria-label="撤回" title="撤回 (Ctrl+Z)" disabled><i data-i="undo"></i><span>撤回</span></button>
+        <button id="roomRedo" aria-label="重做" title="重做 (Ctrl+Y)" disabled><i data-i="redo"></i><span>重做</span></button>
+      </div>
+    </div>
+    <div class="rs-project"><img id="roomArt" alt="" hidden><strong id="roomSong"></strong><span id="roomKey"></span><span id="roomBpm"></span></div>
+    <div class="rs-nav">
+      <button id="roomProduce" title="制作台" aria-label="制作台"><i data-i="tuning"></i><span>制作台</span></button>
+      <button id="roomProjects" title="我的项目" aria-label="我的项目"><i data-i="folder"></i><span>项目</span></button>
+      <button id="roomVoiceColor" title="人声音色转换 · 说唱特效和基础变声" aria-label="人声音色转换"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-13v8m4-6v4"/></svg><span>音色转换</span></button>
+      <button id="roomVoice60" title="我的声音 · 个人适配与试唱" aria-label="我的声音"><i data-i="heart"></i><span>我的声音</span></button>
+      <button id="roomVoiceFit" title="智能混音 · 分析当前人声或录 15 秒试唱" aria-label="智能混音"><i data-i="fxBox"></i><span>智能混音</span></button>
+      <button id="roomMix" title="声部混音与预设" aria-label="声部混音与预设"><i data-i="mixer"></i><span>混音</span></button>
+      <button id="roomSave" title="保存到我的项目 (Ctrl+S)" aria-label="保存到我的项目"><i data-i="save"></i><span>保存项目</span></button>
+      <button id="roomExport" title="导出视频、混音或分轨" aria-label="导出"><i data-i="download"></i><span>导出</span></button>
+    </div>
+  </div>
+  <div class="rs-main">
+    <div class="rs-console">
+      <section class="rs-input" aria-label="麦克风输入">
+        <div class="rs-label"><button id="liveMonitor39" title="实时修音、原唱跟随和起音对齐" aria-label="录音监听设置"><i data-i="headphones"></i>监听设置</button><div class="rs-input-actions"><button id="micMonitor" title="打开人声监听。建议佩戴耳机" aria-pressed="false">耳返</button><button id="refreshDevices" title="重新枚举麦克风和监听输出设备">刷新</button><button id="testMic" title="检查输入电平，不录音" aria-pressed="false">试音</button></div></div>
+        <div class="rs-devices">
+          <select id="micDevice" aria-label="输入设备" title="选择麦克风或声卡"><option value="">系统默认麦克风</option></select>
+          <select id="micRoute" aria-label="输入通道" title="单通道，或将声卡的 1、2 通道同时录为两条干声轨">
+            <option value="mono">单声道</option><option value="left">输入 1</option><option value="right">输入 2</option><option value="pair">双轨并录</option>
+          </select>
+        </div>
+        <div class="rs-output">
+          <span><i data-i="headphones"></i>伴奏输出</span>
+          <select id="outputDevice" aria-label="监听输出设备" title="选择伴奏和人声监听的输出设备"><option value="">系统默认输出</option></select>
+          <button id="chooseOutput" title="从浏览器系统选择 AirPods 或其他耳机输出">选耳机</button>
+        </div>
+        <div class="rs-route-line"><output id="audioRouteStatus" aria-live="polite">输出 · 系统默认</output><small id="latencySummary" aria-live="polite"></small><button id="latencyOpen" aria-label="录音同步与延迟校准" title="一键测量录音延迟">延迟校准</button><button id="smartAlign" title="匹配开口后平移整条人声，选区仅用于查找">整轨对齐</button><button id="drift39" title="检查累计偏移和局部起音" aria-label="检测延迟漂移与局部起音">漂移</button></div>
+        <div class="rs-midi">
+          <button id="midiConnect" title="连接 MIDI 键盘，读取音符、力度和踏板，不传输音频"><i data-i="tuning"></i><span>MIDI</span></button>
+          <select id="midiDevice" aria-label="MIDI 输入设备" disabled><option value="">未连接键盘</option></select>
+          <output id="midiNote">等待音符</output>
+        </div>
+        <div class="rs-meterbox">
+          <div id="micMeter" class="rs-meter" role="meter" aria-label="麦克风输入峰值" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60"><div></div><b></b></div>
+          <div id="micMeterB" class="rs-meter" role="meter" aria-label="第二路输入峰值" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" hidden><div></div><b></b></div>
+          <div class="rs-scale"><span>−60</span><span>−36</span><span>−24</span><span>−12</span><span>−6</span><span>0</span></div>
+        </div>
+        <div class="rs-peak"><span id="inputNotice">戴耳机录制，避免串音</span><button id="guideFollow39" title="开口时自动压低已开启的参考原唱" aria-pressed="false">原唱跟随</button><output id="peakDb">−∞ dBFS</output></div>
+      </section>
+      <section class="rs-cues" aria-label="同步提词与和声">
+        <img id="cueArtwork" alt="" hidden>
+        <div class="rs-cue-wrap">
+          <div class="rs-note-row">
+            <span id="cueSection"></span><b id="cueChord"></b>
+            <span id="cueHigh"></span><span id="cueLow"></span>
+          </div>
+          <div class="rs-cue-content"><div id="cueNow"></div><div id="cueNext"></div></div>
+          <div class="cueFoot">
+            <div id="beatCompass" aria-label="四拍指示"><i></i><i></i><i></i><i></i></div>
+            <div class="cueModes" role="group" aria-label="录音台布局">
+              <button id="cueCameraSettings" type="button" title="摄像头设置与预览" aria-label="摄像头设置与预览"><i data-i="video"></i></button>
+              <button data-console="studio" aria-pressed="true" title="显示输入、提词和录音设置" aria-label="标准录音布局"><i data-i="mixer"></i><span>录音</span></button>
+              <button data-console="sing" aria-pressed="false" title="放大同步提词" aria-label="放大提词"><i data-i="focus"></i><span>提词</span></button>
+              <button data-console="edit" aria-pressed="false" title="展开多轨剪辑区" aria-label="展开剪辑"><i data-i="layers"></i><span>剪辑</span></button>
+            </div>
+          </div>
+        </div>
+        <aside id="camMonitor" aria-label="摄像头取景" hidden>
+          <video id="roomCamera" autoplay muted playsinline hidden disablepictureinpicture></video>
+          <span id="camWaiting" role="status" hidden>正在连接摄像头…</span>
+          <div class="camHUD"><span id="camBadge"></span><span id="camLiveSize"></span></div>
+          <div class="camTools">
+            <button type="button" id="camGear" title="选择摄像头和录像设置" aria-label="选择摄像头和录像设置"><i data-i="tuning"></i></button>
+            <button type="button" id="camEnlarge" title="放大取景" aria-label="放大取景" aria-pressed="false"><i data-i="focus"></i></button>
+            <button type="button" id="camOff" title="关闭摄像头" aria-label="关闭摄像头"><i data-i="close"></i></button>
+          </div>
+        </aside>
+        <div id="countdown" role="status" hidden></div>
+      </section>
+      <section class="rs-setup" aria-label="录音设置">
+        <div class="rs-label"><span><i data-i="tuning"></i>录音设置</span><button type="button" id="roomPolishAuto" title="新录人声自动精修，保留原始干声和实时耳返" aria-pressed="true">精修</button><div class="camEntry"><label class="rs-cam" title="打开或关闭摄像头预览"><input type="checkbox" id="recordCam"><i data-i="video"></i>摄像头</label><button id="roomCameraSettings" type="button" title="选择 USB 摄像头、预览与录像画质" aria-label="选择摄像头和画质"><i data-i="tuning"></i></button></div></div>
+        <div class="rs-settings">
+          <div class="rs-roles">
+            <label class="rs-role" title="录制声部"><span></span><select id="takeRole" aria-label="录制声部"></select></label>
+            <label class="rs-role" id="roleB" title="第 2 路录制声部" hidden><span></span><select id="takeRoleB" aria-label="第 2 路录制声部"></select></label>
+          </div>
+          <select id="countMode" aria-label="预备倒数" title="预备倒数">
+            <option value="4">预备 4 拍</option><option value="8">预备 8 拍</option><option value="lead">预听 4 拍</option><option value="-3">倒数 3 秒</option><option value="0">不倒数</option>
+          </select>
+        </div>
+        <div class="rs-start">
+          <select id="takeFrom" aria-label="起录位置" title="点击波形或选择段落来定位"></select>
+          <label class="rs-limit" title="录到当前段落结束时自动停止"><input id="endSection" type="checkbox">录至段尾</label>
+        </div>
+        <div class="rs-pitch-line"><select id="recordTone" aria-label="录音时自动修音" title="用于录后回听与导出，在监听设置中开启实时修音">
+          <option value="off">Auto Tone · 关闭</option><option value="scale">Auto Tone · 紧致</option><option value="strong">Auto Tone · 强力</option><option value="midi">Auto Tone · 键盘引导</option><option value="split" disabled hidden>Auto Tone · 分轨设置</option>
+        </select><button type="button" id="roomPitch" title="逐音修正、画滑音和试听" aria-label="音高编辑"><i data-i="music"></i><span>音高编辑</span></button></div>
+        <div class="roomKeyControls">
+          <div class="between"><strong>调式</strong><span id="roomKeyStatus"></span></div>
+          <div class="row"><select id="roomKeyRoot" aria-label="歌曲调式根音"></select><select id="roomKeyScale" aria-label="歌曲调式类型"><option value="major">大调</option><option value="minor">小调</option></select><button id="roomKeyDetect" class="chip">识别</button></div>
+        </div>
+        <div class="rs-voice-line"><button id="roomVocalPlan" title="分配录音歌手与主歌、副歌音色">分段混音</button><button type="button" id="roomHarmony" hidden>和声预设<span></span></button><button id="roomVoice" aria-label="全曲效果器工作台" title="更换全曲人声预设，录音始终保留干声"><b>FX</b><span id="roomProfile"></span><i data-i="down"></i></button></div>
+      </section>
+    </div>
+    <section class="rs-session" aria-label="多轨时间线">
+      <div class="rs-tools">
+        <div class="rs-toolbar-left">
+          <strong><i data-i="layers"></i>音轨 <span id="trackCount"></span></strong>
+          <button id="addLane" aria-label="新增空白音轨" aria-keyshortcuts="Shift+T" title="新增空白音轨 (Shift+T)"><i data-i="plus"></i><span>新建轨道</span></button>
+          <button id="roomAdd" aria-label="导入一条或多条音轨" title="导入一条或多条音轨"><i data-i="upload"></i><span>导入</span></button>
+          <button id="pickRange" aria-label="设定录音区间" title="设定录音区间，也可直接在时间尺上拖选"><i data-i="range"></i><span>区间</span></button>
+          <button id="roomTakes" title="查看录音历史、保存干声或切换画面" aria-label="录音历史"><i data-i="folder"></i><span>录音历史</span></button><button id="roomComp" title="按时间片合成多次录音" aria-label="多次录音合成台"><i data-i="layers"></i><span>合成台</span></button>
+          <button id="roomGuide" title="切换导唱和导音" aria-label="切换提示轨"><i data-i="mute"></i><span></span></button>
+        </div>
+        <div class="rs-clip-tools" role="group" aria-label="片段编辑">
+          <button id="copyDrag" aria-pressed="false" title="复制拖动 · 也可按住 Alt 或 Ctrl 拖动" aria-label="复制拖动"><i data-i="layers"></i><span>复制拖动</span></button>
+          <button id="regionCopy" title="复制选中片段 (Ctrl+C)" aria-label="复制选中片段" aria-keyshortcuts="Control+c"><i data-i="copy"></i></button>
+          <button id="regionPaste" title="粘贴到播放头，按住 Shift 原位粘贴" aria-label="粘贴到目标轨" aria-keyshortcuts="Control+v Control+Shift+v"><i data-i="paste"></i></button>
+          <button id="regionEdit" title="片段工具 · 增益、淡入淡出、反向、颜色和位置" aria-label="片段工具"><i data-i="mixer"></i><span>片段</span></button>
+          <button id="splitClip" title="选中波形，在播放头处分割 (S)" aria-label="分割片段"><i data-i="scissors"></i><span>分割</span></button>
+          <button id="cutRange" title="只剪掉本轨位于选区内的声音，其他片段原位保留" aria-label="剪掉选区" hidden><i data-i="range"></i><span>剪掉选区</span></button>
+          <button id="deleteClip" title="删除选中片段 (Delete)" aria-label="删除片段"><i data-i="trash"></i></button>
+          <button id="clipMore" title="剪切、复制、粘贴和还原" aria-label="更多片段编辑" aria-haspopup="menu" aria-expanded="false"><i data-i="dots"></i></button>
+        </div>
+        <div id="takeActions" hidden>
+          <button id="review" title="从本次起点回听混音"><i data-i="play"></i><span>回听本次</span></button>
+          <button id="punch39" aria-label="局部重录助手" title="分析问题句并局部重录"><i data-i="range"></i><span>局部重录</span></button>
+          <button id="retryTake" title="保留旧轨并静音，按原声部重录"><i data-i="redoTake"></i><span>重录</span></button>
+          <button id="overdub" title="回到本次起点，选择另一声部继续"><i data-i="plus"></i><span>叠录</span></button>
+        </div>
+        <div class="rs-zoom">
+          <button id="zoomLess" aria-label="缩小时间线" title="缩小时间线 (−)"><i data-i="minus"></i></button>
+          <output id="zoomValue">1×</output>
+          <button id="zoomMore" aria-label="放大时间线" title="放大时间线 (+)"><i data-i="plus"></i></button>
+          <b class="rs-sep"></b>
+          <button id="snapMode" aria-pressed="false" title="关闭时间线吸附" aria-label="时间线吸附"><i data-i="magnet"></i><span>吸附</span></button>
+          <button id="zoomFit" title="显示全曲" aria-label="显示全曲"><i data-i="fit"></i><span>全曲</span></button>
+        </div>
+      </div>
+      <div id="arrange">
+        <div class="rs-ruler">
+          <div class="rs-ruler-label">
+            <span id="laneHeading">轨道控制</span><span id="roomInfo"></span>
+            <div id="regionControls" hidden>
+              <button id="rangeLoop" title="循环试听所选区间 (L)" aria-label="循环试听所选区间" aria-pressed="false"><i data-i="repeat"></i></button>
+              <button id="rangeText" aria-label="编辑所选区间"></button>
+              <button id="rangeClear" aria-label="清除选区" title="清除选区"><i data-i="close"></i></button>
+            </div>
+          </div>
+          <div id="rulerArea"><div id="rulerRun"><div id="sectionBar"></div><canvas id="timeTicks" title="单击定位，拖动选取录音区间" aria-hidden="true"></canvas></div></div>
+        </div>
+        <div id="roomLanes" tabindex="0" aria-label="音轨列表"></div>
+        <div id="punchWindow"><div id="punchShade" hidden></div></div>
+        <div id="playhead" role="slider" aria-label="播放头" aria-valuemin="0" tabindex="0" title="拖动定位 · 方向键微调 · Shift 加快"><b></b></div>
+        <output id="roomHover" hidden></output>
+      </div>
+      <div id="roomScroll" hidden><button id="followTime" aria-label="跟随播放头" title="跟随播放头">跟随</button><input id="viewStart" aria-label="滚动可见时间范围" type="range" min="0" max="100" step=".001" value="0"></div>
+    </section>
+  </div>
+  <div class="rs-dock">
+    <div class="rs-clock"><div id="roomStatus" role="status"></div><div class="rs-digits"><time id="roomNow">00:00<small>.00</small></time><span>/</span><time id="roomDuration"></time></div></div>
+    <div class="rs-transport">
+      <button id="roomStart" title="回到歌曲开头 (Home)" aria-label="回到歌曲开头"><i data-i="rewind"></i></button>
+      <button id="roomPlay" title="试听 (空格)" aria-label="试听"><i data-i="play"></i></button>
+      <button id="goTake" title="开始录音 (R)"><i data-i="record"></i><span>开始录音</span></button>
+      <button id="roomMetro" aria-label="节拍器" title="节拍器 (B)" aria-pressed="false"><i data-i="metro"></i></button>
+    </div>
+    <div class="rs-monitor">
+      <button id="roomMute" title="切换监听静音 (M)" aria-label="切换监听静音"><i data-i="headphones"></i><span>总监听</span></button>
+      <button id="roomMonoBtn" title="单声道兼容试听" aria-label="单声道兼容试听" aria-pressed="false"><i data-i="meters"></i><span>单声道</span></button>
+      <input id="roomVolume" aria-label="监听音量" type="range" min="0" max="100" value="78">
+      <output id="monitorValue">78%</output>
+    </div>
+  </div>
+  <div id="clipMenu" role="menu" aria-label="片段操作" hidden>
+    <div id="clipMenuName"></div>
+    <button role="menuitem" data-clip-action="properties">片段工具<kbd>增益 · 淡化</kbd></button>
+    <button role="menuitem" data-clip-action="split">在播放头分割<kbd>S</kbd></button>
+    <button role="menuitem" data-clip-action="cutRange">剪掉选区</button>
+    <button role="menuitem" data-clip-action="focus">放大到片段</button>
+    <button role="menuitem" data-clip-action="cut">剪切片段<kbd>Ctrl X</kbd></button>
+    <button role="menuitem" data-clip-action="copy">复制片段<kbd>Ctrl C</kbd></button>
+    <button role="menuitem" data-clip-action="paste">粘贴到选中轨<kbd>Ctrl V</kbd></button>
+    <button role="menuitem" data-clip-action="pasteHere">按原时间粘贴<kbd>Ctrl ⇧ V</kbd></button>
+    <button role="menuitem" data-clip-action="copyNew">复制到新轨<kbd>Ctrl ⇧ D</kbd></button>
+    <button role="menuitem" data-clip-action="reverse">反向播放</button>
+    <button role="menuitem" data-clip-action="loop">循环试听片段</button>
+    <button role="menuitem" data-clip-action="copyLane">复制整条轨道<kbd>⇧ D</kbd></button>
+    <button role="menuitem" data-clip-action="addTrack">新增空白轨<kbd>⇧ T</kbd></button>
+    <button role="menuitem" data-clip-action="duplicate">向后复制一份<kbd>Ctrl D</kbd></button>
+    <button role="menuitem" data-clip-action="delete">删除片段<kbd>Del</kbd></button>
+    <button role="menuitem" data-clip-action="restore">还原整轨</button>
+    <button role="menuitem" class="rs-compact-action" id="compactTakes">录音历史</button>
+    <button role="menuitem" class="rs-compact-action" id="compactGuide">切换提示轨</button>
+  </div>
+  <button id="roomStorageWarning" hidden type="button" aria-label="关闭剩余空间提醒"></button>
+  <div id="roomError" role="alert" hidden><span></span><button id="clearRoomError" aria-label="关闭错误提示"><i data-i="close"></i></button></div>
+</section>

@@ -1,0 +1,171 @@
+/* Audio hardware, at player and recording-room sizes. */
+#desktopDevices{color:#c3c9d0}
+#desktopDevices:hover{color:var(--lime)}
+.windows-desktop .leftTools .divider{margin-inline:4px}
+.rs-input{gap:7px}
+.rs-input .rs-label{white-space:nowrap}
+.rs-input-actions{flex-shrink:0}
+.rs-input .rs-label>span{min-width:0;overflow:hidden}
+#recordRoom .rs-output select{height:30px;font-size:12px}
+#recordRoom .rs-output svg{height:14px;width:14px}
+#recordRoom .rs-output>span{white-space:nowrap}
+#audioRouteStatus{display:block;font-size:11px;line-height:15px;min-width:0;color:#a0abbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#audioRouteStatus[data-lost=true]{color:#ffbd78}
+.audioDialog{gap:14px}
+.audioDialog .row{gap:8px}
+.audioEngine{font:600 12px Consolas,monospace;letter-spacing:.03em;color:#b9c3d1}
+#headsetBox{padding:16px;border:1px solid #ffffff15;background:#ffffff04;border-radius:12px}
+#headsetBox .between{gap:12px}
+#headsetName{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#headsetState{font-size:12px;color:#ffc38e;white-space:nowrap;flex:none}
+#headsetState:before{display:inline-block;content:"";width:6px;height:6px;border-radius:50%;margin-right:7px;background:currentColor;vertical-align:2px}
+#headsetBox.ready #headsetState{color:var(--lime)}
+#headsetAdvice,#audioIssue{font-size:13px;line-height:1.65;color:#adb4c1}
+#headsetAdvice{margin:8px 0 13px}
+.audioDialog .field{min-width:0}
+.audioDialog select{width:100%;max-width:100%;font-size:14px;height:42px;white-space:nowrap;text-overflow:ellipsis}
+.audioDialog button:disabled{opacity:.42;cursor:default}
+.audioDialog .foot{margin-top:0;gap:13px;align-items:center}
+.audioDialog .foot .link{font-size:13px}
+#hardwareApply{margin-left:auto}
+.audioTests .chip{flex:1;min-height:37px}
+#audioIssue{min-height:42px;margin:0}
+@media(max-width:1160px){
+  #recordRoom .rs-input-actions button{padding-inline:6px;font-size:11px}
+  .rs-input .rs-label>span{gap:4px;font-size:12px}
+  .rs-input-actions{gap:3px}
+  .rs-output{gap:5px}
+  #recordRoom .rs-output i{display:none}
+}
+.latencyCompare{display:grid;gap:10px;padding-block:12px;border-block:1px solid #ffffff12}
+.latencyCompare .between{gap:8px}
+.latencyCompare small{font-size:12px;color:#aab6c4}
+.latencyCompare .row{gap:6px}
+.latencyCompare .chip{height:29px;font-size:12px;padding:0 10px}
+.latencyCompare .chip[aria-pressed=true]{color:var(--lime);border-color:#c2fc5250;background:#c2fc5212}
+#panel:has(#latencyPanel) #panelContent{padding-bottom:0}
+#latencyPanel .foot{position:sticky;bottom:0;padding:13px 0 19px;background:#18191e;z-index:1}
+@media(max-height:770px){
+  #latencyPanel{gap:10px}
+  .latencyHero{padding:11px 14px;gap:5px}
+  #latencyStatus{min-height:24px}
+  #latencyPanel .foot{padding-block:10px 14px}
+}
+@media(max-width:740px){
+  .rs-input{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:23px 29px 29px 28px 28px 13px 15px;align-content:start;gap:5px;min-width:0}
+  .rs-input .rs-label{grid-row:1}
+  .rs-input .rs-label>span{display:none}
+  .rs-input-actions{display:flex;justify-content:space-between;flex:1;min-width:0}
+  #recordRoom .rs-input-actions button{height:23px;padding-inline:4px;font-size:10px}
+  #recordRoom #micDevice{grid-column:1/-1;grid-row:2}
+  #recordRoom #micRoute{grid-column:1;grid-row:3;min-width:0}
+  .rs-peak{grid-column:2;grid-row:3}
+  .rs-output{grid-column:1/-1;grid-row:4;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+  #recordRoom .rs-output select{height:27px;font-size:10px}
+  .rs-output>span{display:none}
+  #recordRoom #chooseOutput{height:27px;font-size:10px;padding-inline:4px}
+  .rs-midi{grid-row:5;grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);gap:3px}
+  #recordRoom #midiNote{display:none}
+  .rs-meterbox{grid-row:6}
+  #audioRouteStatus{grid-column:1/-1;grid-row:7;font-size:10px}
+  #recordRoom #recordTone{grid-column:1;grid-row:4}
+  #recordRoom .rs-limit{grid-column:2;grid-row:4;font-size:10px;gap:3px}
+  .audioDialog .foot{gap:8px}
+  .audioDialog .foot .link{font-size:12px}
+}
+@media(max-width:440px){.windows-desktop #volume{display:none}}
+@media(max-width:740px) and (max-height:540px){.rs-console{grid-template-rows:auto auto}}
+@media(min-width:741px) and (max-height:650px){.rs-input{gap:4px}#recordRoom .rs-output select{height:24px}}
+
+#endpointVolume{font-size:12px;color:#a5b0be}
+#endpointVolume.quiet{color:#ffc38e}
+.audioDialog .field .between{display:flex;align-items:center}
+.probeMeters,.probeMeters>div{display:flex;align-items:center;gap:12px}
+.probeMeters>div{gap:7px;flex:1;font-size:12px;color:#b6bfcb;min-width:0;white-space:nowrap}
+.probeMeters i{flex:1;height:5px;min-width:10px;border-radius:4px;background:#ffffff18;overflow:hidden}
+.probeMeters i:after{content:"";display:block;height:100%;width:var(--level,0%);border-radius:inherit;background:var(--lime);transition:width 65ms linear}
+#probeIn:after{background:#70d1ff}
+.probeMeters output{width:45px;text-align:right;font-variant-numeric:tabular-nums}
+#panel:has(.audioDialog) #panelContent{padding-bottom:0}
+.audioDialog .foot{position:sticky;bottom:0;background:#18191e;z-index:2;padding:14px 0 20px}
+@media(max-height:760px){
+  #panel:has(.audioDialog){max-height:96dvh}
+  #panel:has(.audioDialog) .modalHead{padding-block:11px 8px}
+  #panel:has(.audioDialog) .field{gap:5px}
+  .audioDialog{gap:8px}
+  .audioDialog .foot{padding-block:9px 12px}
+  .audioDialog select{height:35px}
+  .audioDialog .chip{min-height:30px;height:32px}
+  #headsetBox{padding:11px 13px}
+  #headsetAdvice{margin:5px 0 9px}
+  #headsetAdvice,#audioIssue{font-size:12px;line-height:1.5}
+  #audioIssue{min-height:36px}
+}
+@media(max-width:480px){.probeMeters{flex-direction:column;align-items:stretch;gap:6px}}
+.rs-route-line{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 5px;min-width:0}
+.rs-route-line #audioRouteStatus{grid-row:1;grid-column:1/-1;min-width:0}
+.rs-route-line #latencySummary{overflow:hidden;text-overflow:ellipsis;font:11px/16px var(--base);font-variant-numeric:tabular-nums}
+#recordRoom #smartAlign{flex:none;padding:2px 7px;border-radius:5px;border:1px solid #63c7e735;font-size:11px;line-height:16px;white-space:nowrap}
+#recordRoom #roomMonoBtn[aria-pressed=true],#masterMonoBtn[aria-pressed=true]{background:var(--accent-glass);color:var(--lime);border-radius:7px}
+@media(min-width:741px) and (max-width:1140px){
+  .rs-route-line{grid-template-columns:minmax(0,1fr) auto}
+  .rs-route-line #audioRouteStatus{grid-column:1}
+  .rs-route-line #latencySummary{grid-column:2;grid-row:1;text-align:right}
+  #recordRoom #smartAlign{min-width:72px}
+}
+#recordRoom #latencyOpen{flex:none;white-space:nowrap;color:#b8cee2;font-size:11px;line-height:16px;padding:2px 7px;border-radius:5px;background:#79bfff10;border:1px solid #79bfff21}
+#recordRoom #latencyOpen:hover:enabled,#recordRoom #latencyOpen[data-saved=true]{color:var(--lime);background:#c2fc520d;border-color:#c2fc522d}
+#latencyPanel{gap:12px;font-variant-numeric:tabular-nums}
+#latencyPanel .timingTop,#latencyPanel .timingHead,#latencyPanel .timingEnds{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#latencyPanel .timingTop{justify-content:flex-start;font-size:13px;color:#d8dfeb}
+#latencyDevices{flex:1;min-width:100px;overflow-wrap:anywhere;line-height:1.5}
+#latencyPanel .timingDot{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+#latencyPanel .timingGrid{display:grid;grid-template-columns:1fr 1fr 1.26fr;background:#1e222b;border:1px solid #ffffff15;border-radius:12px;overflow:hidden}
+#latencyPanel .timingGrid>div{display:grid;align-content:space-between;gap:7px;min-width:0;padding:14px 13px}
+#latencyPanel .timingGrid>div+div{border-left:1px solid #ffffff10}
+#latencyPanel .timingGrid>div:last-child{background:linear-gradient(120deg,#bbee5810,#829e4a16)}
+#latencyPanel .timingGrid strong{line-height:1.3;font-size:19px;letter-spacing:-.04em}
+#latencyValue{color:var(--lime)}
+#latencyPanel .timingGrid span,#latencyPanel small,#latencyPanel .timingEnds,.alignRow small,#timingHelp{font-size:12px;color:#aeb8c9;line-height:1.45}
+#latencyPanel .timingBlock{display:grid;gap:9px;border-bottom:1px solid #ffffff12;padding:1px 0 12px}
+#latencyPanel .timingHead b{font-weight:600;font-size:14px}
+#latencyPanel .row{gap:6px}
+#latencyPanel .timingSteps button{min-width:32px;height:31px;padding:3px 7px}
+#latencyPanel .timingSteps span{font:12px var(--mono);color:#a7b4ca}
+#latencyAuto{color:var(--lime);border-color:#c2fc5240;background:#c2fc520b}
+#latencyPanel .latencyTests button{padding:7px 13px;font-size:13px;min-height:33px}
+#latencyProgress{accent-color:var(--lime);height:5px;width:100%}
+#latencyPanel .hint{font-size:12px;color:#b6c3d7;line-height:1.55;margin:0;overflow-wrap:anywhere}
+#latencyPanel #latencyStatus.error{color:#ffb38e}
+#latencyNumber{width:70px;text-align:center;font-variant-numeric:tabular-nums;height:32px;padding:3px 5px}
+#latencyNumber[aria-invalid=true]{outline:1px solid #fa876e}
+#latencyRange{width:100%;--fill:var(--lime)}
+#latencyPanel .link{font-size:12px;color:#c5d4e6;min-height:20px;padding:1px}
+#latencyPanel .timingSave{gap:7px}
+#latencyScope{font-size:12px;max-width:100%;min-height:33px}
+#latencyPanel .inline{gap:7px;display:flex;align-items:center;font-size:13px}
+#timingHelp summary{cursor:pointer;color:#acbee2}
+#timingHelp p{margin:6px 0 0}
+#latencyPanel .foot{margin-top:0;align-items:center;flex-wrap:wrap;gap:10px}
+#timingHint{margin-right:auto}
+@media(max-width:530px){
+  #latencyPanel .timingGrid>div{padding:11px 7px;gap:6px}
+  #latencyPanel .timingGrid strong{font-size:15px}
+  #latencyPanel .timingGrid span,#latencyPanel .timingGrid small,#latencyPanel .timingEnds{font-size:11px}
+  #latencyPanel .timingTop small{font-size:10px}
+  #latencyPanel .timingSteps{gap:4px}
+  #latencyPanel .timingSteps button{min-width:28px}
+  #latencyPanel .latencyTests button{padding:6px 9px}
+  #latencyPanel .foot #timingHint{flex-basis:100%}
+  #latencyPanel .foot button{flex:1}
+}
+@media(max-width:740px){
+  .rs-input{grid-template-rows:23px 29px 29px 28px 28px 13px auto}
+  .rs-route-line{grid-column:1/-1;grid-row:7;gap:3px;grid-template-columns:minmax(0,1fr) auto}
+  .rs-route-line #audioRouteStatus{grid-column:1;grid-row:1;font-size:10px}
+  .rs-route-line #latencySummary{grid-column:2;grid-row:1;font-size:10px}
+  #recordRoom #latencyOpen,#recordRoom #smartAlign{font-size:10px;line-height:15px;padding:2px 3px}
+  #recordRoom #smartAlign{min-width:54px}
+  #latencyPanel{gap:11px}
+  #latencyPanel .foot{gap:7px}
+}

@@ -1,0 +1,107 @@
+/* Selected take editor. The event list scrolls independently on a desktop. */
+#panel:has(#creativeStudio){width:min(1020px,96vw);max-height:95dvh;background:#16191f;overflow:hidden}
+#panel:has(#creativeStudio) #panelContent{padding:0 20px;overflow:auto;min-height:0;scrollbar-width:thin}
+#panel:has(#creativeStudio) .modalHead{padding:12px 20px;min-height:48px;border-bottom:1px solid #ffffff15}
+#panel:has(#creativeStudio) #panelName{font-size:19px}
+#creativeStudio{--cr:#c4f454;color:#f0f3f9;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:0;min-width:0}
+#creativeStudio [hidden]{display:none!important}
+#creativeStudio :is(input,button,select){font:inherit;min-width:0;accent-color:var(--cr)}
+#creativeStudio button{white-space:nowrap;cursor:pointer}
+#creativeStudio :disabled{opacity:.39;cursor:default}
+#creativeStudio :is(button,input,select):focus-visible{outline:2px solid var(--cr);outline-offset:2px}
+#creativeStudio :is(.crTop,.crScope,.crRow,.crTimeEdit,.crBottom,.crStatusLine,.crPadRow,.crPatternHead,.crDegree,.crChords,.crMorph){display:flex;align-items:center;gap:9px;min-width:0}
+#creativeStudio .crTop{margin:14px 0;justify-content:space-between;flex-wrap:wrap}
+#creativeStudio #crTrack{flex:1;max-width:45%;font-weight:650}
+#creativeStudio :is(.chip,select,input[type=number]){min-height:34px;padding:5px 10px;border:1px solid #ffffff1c;background:#252a33;border-radius:8px;color:#e8edf5}
+#creativeStudio :is(.chip,select):hover:enabled{border-color:#ffffff45}
+#creativeStudio select{padding-right:26px;text-overflow:ellipsis}
+#creativeStudio :is(.chip,[data-cr-mode],[data-cr-phrase],[data-cr-pad],[data-cr-step])[aria-pressed=true]{color:var(--cr);border-color:color-mix(in srgb,var(--cr) 52%,transparent);background:color-mix(in srgb,var(--cr) 10%,#1a1e23)}
+#creativeStudio .crModes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:4px;border:1px solid #ffffff0d;border-radius:12px;background:#101216}
+#creativeStudio .crModes button{min-height:36px;font-weight:650;background:transparent;border-radius:8px;border:1px solid transparent;color:#b1bac9;padding:6px}
+#creativeStudio .crModes button:hover{color:#fff;background:#ffffff09}
+#creativeStudio .crScope{margin:12px 0 9px;flex-wrap:wrap;color:#aeb8c9}
+#creativeStudio .crScope small{margin-left:auto}
+#creativeStudio .crScope input[type=number]{width:94px}
+#creativeStudio .crWaveBox{position:relative;isolation:isolate;background:#0f1319;border:1px solid #ffffff13;border-radius:12px;overflow:hidden}
+#crWave{color:var(--cr)}
+#crWave.clickable{cursor:crosshair}
+#crWave svg{width:100%;height:clamp(72px,12dvh,110px);display:block}
+#crCursor{position:absolute;inset:0 auto 0 0;width:2px;background:white;box-shadow:0 0 8px #fff8;pointer-events:none}
+#creativeStudio :is(small,p,#crRange,#crStatus){font-size:12px;color:#aab4c4;line-height:1.6;margin:0}
+#creativeStudio #crHint{margin:8px 0 12px}
+#creativeStudio #crBody{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:12px}
+#creativeStudio :is(.crDesign,.crParams){display:flex;flex-direction:column;min-width:0;border:1px solid #ffffff12;background:#1d2129;border-radius:13px;gap:12px;padding:15px}
+#creativeStudio .crParams{gap:9px;justify-content:center}
+#creativeStudio .crField{display:grid;grid-template-columns:74px minmax(68px,1fr) 69px;align-items:center;gap:8px;min-height:29px}
+#creativeStudio .crField select{grid-column:2/-1}
+#creativeStudio .crField output{font-size:12px;color:var(--cr);text-align:right}
+#creativeStudio .crField input{--fill:var(--cr);width:100%;margin:0;height:5px;background:linear-gradient(90deg,var(--fill) var(--v),#414958 var(--v))}
+#creativeStudio .crField input::-webkit-slider-thumb{height:14px;width:14px;box-shadow:0 0 0 3px #171b2299}
+#creativeStudio .crCheck{display:flex;align-items:center;gap:8px}
+#creativeStudio .crPhrases{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;max-height:130px;overflow:auto;scrollbar-width:thin}
+#creativeStudio :is([data-cr-phrase],[data-cr-pad],[data-cr-step]){border:1px solid #ffffff14;background:#272d37;border-radius:8px;text-align:center;padding:6px 4px;color:#c6d0e0}
+#creativeStudio [data-cr-phrase] :is(small,b),#creativeStudio [data-cr-pad] :is(b,span){display:block}
+#creativeStudio [data-cr-phrase] small{font-size:11px}
+#creativeStudio .crTimeEdit label{flex:1;min-width:0;font-size:12px;color:#aab4c4}
+#creativeStudio .crTimeEdit input{display:block;width:100%;margin-top:4px}
+#creativeStudio .crRow{flex-wrap:wrap}
+#creativeStudio .crRow label{margin-right:auto}
+#creativeStudio .crGate input[type=number]{width:74px;margin:0 4px}
+#creativeStudio .crGate{color:#aab4c4;font-size:12px}
+#creativeStudio .crDegree,#creativeStudio .crChords{flex-wrap:wrap}
+#creativeStudio .crChords span{background:#ffffff0b;border-radius:5px;padding:4px 9px;color:var(--cr)}
+#creativeStudio .crStereo{height:80px;position:relative;display:grid;place-items:center;background:linear-gradient(90deg,#8edfd214,transparent,#8edfd214);border-radius:9px}
+#creativeStudio .crStereo:before{content:"";position:absolute;left:5%;right:5%;top:50%;height:1px;background:#ffffff35}
+#creativeStudio .crStereo i{font-style:normal;color:#b9c3cf;transform:translateY(21px)}
+#creativeStudio .crStereo span{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--cr);width:29px;line-height:29px;text-align:center;color:#102125;font-weight:750}
+#creativeStudio .crMorph{justify-content:space-between;padding:22px 0}
+#creativeStudio .crMorph i{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,#50596d,var(--cr))}
+#creativeStudio .crMorph b:last-child{color:var(--cr)}
+#creativeStudio .crPadRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#creativeStudio [data-cr-pad] span{font-size:11px;color:#bcc5d3}
+#creativeStudio [data-cr-pad].hit{background:var(--cr);color:#19191c}
+#creativeStudio .crPatternHead b{margin-right:auto}
+#creativeStudio .crSteps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+#creativeStudio [data-cr-step]{padding:6px 0;border-radius:5px}
+#creativeStudio [data-cr-step]:nth-child(4n+1){border-left:2px solid #ffffff60}
+#creativeStudio [data-cr-step].current{box-shadow:inset 0 -3px var(--cr)}
+#creativeStudio .crFooter{position:sticky;bottom:0;background:#16191ffa;border-top:1px solid #ffffff14;margin-top:13px;z-index:1;padding:7px 0 14px}
+#creativeStudio .crBottom{flex-wrap:wrap}
+#creativeStudio .crBottom label{white-space:nowrap}
+#creativeStudio .crStatusLine{min-height:23px;justify-content:space-between;margin-bottom:7px}
+#creativeStudio #crStatus[data-kind=error]{color:#ffae94}
+#creativeStudio #crApply{margin-left:auto}
+#voiceColorStudio #vcCreative41{color:#cefc89}
+#voiceColorStudio .vcBankBar{flex-wrap:wrap;row-gap:7px}
+#voiceColorStudio .vcBankBar #vcBanks{margin-right:auto}
+@media(min-width:781px) and (max-height:810px){
+  #creativeStudio .crTop{margin:6px 0 9px}
+  #creativeStudio .crScope{margin:8px 0}
+  #creativeStudio .crFooter{margin-top:8px;padding:5px 0 9px}
+  #creativeStudio :is(.crDesign,.crParams){padding:11px;gap:8px}
+  #creativeStudio #crHint{margin:5px 0 7px}
+  #crWave svg{height:72px}
+}
+@media(max-width:780px){
+  #creativeStudio #crBody{grid-template-columns:minmax(0,1fr)}
+  #creativeStudio .crModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #creativeStudio .crTop{gap:8px}
+  #creativeStudio #crTrack{max-width:100%;flex-basis:100%}
+  #creativeStudio .crScope small{display:none}
+  #creativeStudio .crSteps{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:510px){
+  #panel:has(#creativeStudio) #panelContent{padding:0 12px}
+  #creativeStudio .crBottom{display:grid;grid-template-columns:1fr 1fr}
+  #creativeStudio .crBottom button{grid-row:2;width:100%}
+  #creativeStudio .crBottom label{grid-row:1}
+  #creativeStudio :is(.crDesign,.crParams){padding:10px}
+  #creativeStudio .crScope input[type=number]{width:77px;padding:4px}
+  #creativeStudio .crScope{gap:6px}
+  #creativeStudio .crTimeEdit input[type=number]{padding:4px}
+  #creativeStudio .crModes button{font-size:12px}
+  #creativeStudio .crTop .crRow{gap:5px}
+  #creativeStudio .crField{grid-template-columns:64px minmax(55px,1fr) 65px}
+  #creativeStudio .crFooter{position:static}
+  #voiceColorStudio .vcBankBar #vcBanks{width:100%}
+}

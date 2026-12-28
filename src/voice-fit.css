@@ -1,0 +1,168 @@
+/* Personal vocal matching. Keep the transport in reach on short laptops. */
+#panel:has(#voiceFitStudio){width:min(1050px,96vw);max-height:95dvh;overflow:hidden;background:#16181e}
+#panel:has(#voiceFitStudio) .modalHead{padding:13px 19px 13px 23px;border-bottom:1px solid #ffffff14;min-height:52px}
+#panel:has(#voiceFitStudio) #panelContent{padding:0 22px;overflow-x:hidden;overflow-y:auto;min-height:0;scroll-padding-bottom:85px}
+#voiceFitStudio{--vf-card:#1e2129;--vf-weak:#acb4c3;--vf-line:#ffffff16;--vf-blue:#8dc8ff;font-size:14px;line-height:1.46;letter-spacing:0}
+#voiceFitStudio [hidden]{display:none!important}
+#voiceFitStudio :is(button,select,input){font:inherit;font-size:13px}
+#voiceFitStudio button{white-space:nowrap}
+#voiceFitStudio .chip{border-radius:8px;gap:6px;font-weight:550;min-height:36px;padding:0 11px;background:#252932;border:1px solid #ffffff14;color:#e0e5ef}
+#voiceFitStudio .chip:hover:enabled{background:#303642}
+#voiceFitStudio .link{display:inline-flex;align-items:center;gap:5px;padding:3px 0;font-size:12px;color:var(--vf-blue)}
+#voiceFitStudio button:disabled{opacity:.42;cursor:not-allowed}
+#voiceFitStudio button svg{width:16px;height:16px;flex:none}
+#voiceFitStudio :is(button,select,input):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#voiceFitStudio :is(select,input[type=text]){width:100%;height:37px;display:block;margin:6px 0 0;padding:0 10px;min-width:0;text-overflow:ellipsis;background:#22262f;border:1px solid #ffffff1a;color:#f1f4f9;border-radius:8px}
+#voiceFitStudio strong{color:#edf1f7;font-size:14px;font-weight:650}
+#voiceFitStudio small,#voiceFitStudio p{margin:0;color:var(--vf-weak);font-size:12px}
+.vfTop,.vfIntro,.vfRow,.vfCheck,.vfListen,.vfSegment,.vfSlide>span{display:flex;align-items:center;min-width:0;gap:9px}
+.vfPush{flex:1}
+.vfTop{justify-content:space-between;padding:17px 0;gap:13px;flex-wrap:wrap}
+.vfIntro{gap:13px}
+#voiceFitStudio .vfIntro strong{font-size:17px}
+.vfIntro p{margin-top:3px!important}
+.vfMark,.vfEmblem{display:grid;place-items:center;flex:none;color:var(--lime);border-radius:12px;background:var(--accent-glass,#c1f76914);border:1px solid color-mix(in srgb,var(--lime) 18%,transparent);width:44px;height:44px}
+.vfMark svg{width:25px;height:25px}
+#voiceFitStudio #vfTrial{color:var(--lime);background:#ffffff05;border-color:color-mix(in srgb,var(--lime) 29%,transparent)}
+.vfPick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.3fr) auto;align-items:end;gap:12px}
+.vfPick label,#vfWhere{min-width:0;font-size:12px;color:var(--vf-weak);font-weight:500}
+.vfPick .vfRow{gap:7px}
+.vfSub{min-height:37px;gap:15px;flex-wrap:wrap}
+#vfWhere,#vfDiff{font-variant-numeric:tabular-nums}
+#vfRegion,#vfDiff{font-size:12px;color:var(--vf-blue)}
+#vfRegion{max-width:265px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#c2c9d7}
+#vfDiff:empty,#vfRegion:empty{display:none}
+@media(max-width:760px){.vfSub{gap:8px;padding-block:6px}#vfRegion{max-width:100%}}
+#voiceFitStudio :is(#vfRemove,#vfForget){color:#f1aa9f}
+#vfEmpty{text-align:center;padding:clamp(22px,8vh,90px) 12px;background:radial-gradient(ellipse at 50% 0,#c1f76908,transparent),#1b1e25;border:1px dashed #ffffff23;border-radius:15px}
+.vfEmblem{margin:0 auto;width:60px;height:60px;border-radius:50%}
+.vfEmblem svg{width:28px;height:28px}
+#vfEmpty h3{margin:17px 0 10px;font-size:21px}
+#voiceFitStudio #vfEmpty p{font-size:14px;line-height:1.9}
+#vfEmptyGo{margin:23px auto 0}
+.vfMain{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(285px,1fr);gap:13px;align-items:stretch}
+.vfBox{min-width:0;background:var(--vf-card);border:1px solid var(--vf-line);border-radius:14px;padding:16px}
+.vfHeading{gap:14px;min-height:21px}
+.vfLegend{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:#cdd4e2}
+.vfLegend:before{content:"";height:3px;width:14px;display:block;border-radius:4px;background:var(--line-color)}
+#voiceFitStudio .before{--line-color:#89b9e9}
+#voiceFitStudio .after{--line-color:var(--lime)}
+#voiceFitStudio .ref{--line-color:#c69dff}
+#vfGraph{background:#12151b;border-radius:9px;margin:13px 0 11px;min-height:126px;overflow:hidden;padding:4px 0 0}
+#vfGraph svg{width:100%;height:auto;display:block;overflow:visible}
+.vfGrid path{stroke:#ffffff12;stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+.vfGrid text{font:12px "Segoe UI",sans-serif;fill:#9da7b9}
+.vfLines{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vfLines path{vector-effect:non-scaling-stroke}
+.vfLines .before,.vfLines .ref,.vfLines .after{stroke:var(--line-color);stroke-width:1.85}
+.vfLines .ref{stroke-dasharray:5 5}
+.vfLines .after{stroke-width:2}
+.vfProbe circle{fill:var(--lime);opacity:0}
+.vfProbe:hover circle{opacity:1}
+.vfGhost{display:grid;place-items:center;aspect-ratio:3.1/1;min-height:126px;color:var(--vf-weak);font-size:13px}
+.vfFactHead{gap:8px;min-height:27px}
+#vfFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+#vfFacts>div{display:flex;flex-direction:column;gap:3px;padding:9px 10px;background:#ffffff06;border-radius:8px;border:1px solid #ffffff0c}
+#vfFacts span{font-size:11px;color:var(--vf-weak)}
+#voiceFitStudio #vfFacts strong{font-size:14px}
+#voiceFitStudio #vfFacts small{font-variant-numeric:tabular-nums;color:#98c4ee;font-size:12px}
+#vfProfileBox{border-top:1px solid var(--vf-line);padding-top:9px;margin-top:12px}
+#voiceFitStudio #vfSavedName{margin:0;flex:1}
+#vfProfileBox small{display:block;margin-top:6px}
+.vfParams{display:flex;flex-direction:column;align-items:stretch}
+.vfSegment{background:#121419;border:1px solid #ffffff10;padding:3px;gap:3px;border-radius:9px}
+.vfParams .vfSegment{margin:11px 0 0}
+#voiceFitStudio .vfSegment button{border:0;background:transparent;flex:1;min-height:31px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--vf-weak);font-size:13px;font-weight:550;padding:3px 9px}
+#voiceFitStudio .vfSegment button[aria-pressed=true]{color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lime) 9%,transparent)}
+#voiceFitStudio .vfSegment button[aria-pressed=false]:hover:enabled{color:white;background:#ffffff0a}
+#voiceFitStudio [data-vf-listen=a][aria-pressed=true]{color:var(--vf-blue);background:#88bbff1c}
+#voiceFitStudio [data-vf-listen=ref][aria-pressed=true]{color:#dfc4ff;background:#c69dff26}
+.vfSlide{display:block;margin-top:16px}
+.vfSlide>span{justify-content:space-between;font-size:13px;font-weight:550}
+.vfSlide output{color:var(--lime);font-size:13px;font-variant-numeric:tabular-nums}
+#voiceFitStudio .vfSlide input[type=range]{display:block;width:100%;margin:8px 0 6px;--fill:var(--lime)}
+#voiceFitStudio input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--lime);margin:0;flex:none}
+.vfCheck{gap:7px;font-size:13px;cursor:pointer;white-space:nowrap}
+.vfCheck small{margin-left:auto!important}
+.vfParams .vfCheck{margin-top:10px}
+#vfBedNote{line-height:1.6}
+.vfBreak{height:1px;background:var(--vf-line);margin:12px 0}
+#vfMoves{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:8px}
+#vfMoves span{background:#ffffff07;border-radius:5px;padding:4px 7px;color:#c4ccd9;font-size:11px}
+#vfMoves b{color:#b4d7ff;font-weight:600;font-variant-numeric:tabular-nums}
+#vfMessage,#vfBypass{padding:11px 2px;font-size:12px;min-height:38px;color:var(--vf-weak);overflow-wrap:anywhere}
+#vfMessage:is([data-kind=warn],[data-kind=error]),#vfBypass{color:#ffc78e}
+#vfMessage[data-kind=busy]{color:var(--vf-blue)}
+#vfFooter{position:sticky;bottom:0;background:#16181efc;z-index:4;padding:12px 0 14px;border-top:1px solid var(--vf-line)}
+.vfListen{gap:15px;flex-wrap:wrap}
+#voiceFitStudio .vfListen>.secondary,#voiceFitStudio .primary{height:40px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 17px;font-weight:650;font-size:14px}
+#voiceFitStudio #vfApply{margin-left:auto;min-width:130px}
+#voiceFitStudio #vfPlay{min-width:116px}
+#voiceFitStudio #vfPlay[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+.vfListenChecks{display:grid;gap:3px}
+.vfListenChecks .vfRow{gap:15px}
+#voiceFitStudio #vfMatchInfo{font-size:11px;line-height:1.25;min-height:14px}
+.vfProgress{height:2px;background:#ffffff0b;margin-top:11px;border-radius:3px;overflow:hidden}
+#vfScrub{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--lime)}
+#recordRoom .rs-nav #roomVoiceFit,#panel #mixVoiceFit,#panel .trackFit[aria-pressed=true]{color:var(--lime);border-color:color-mix(in srgb,var(--lime) 24%,transparent);background:color-mix(in srgb,var(--lime) 6%,transparent)}
+#panel .trackFit{height:28px;font-size:12px;white-space:nowrap}
+@media(max-width:1320px){#recordRoom .rs-nav #roomSave span{display:none}}
+@media(max-width:1180px){#recordRoom .rs-nav #roomVoiceFit span{display:none}}
+@media(max-height:815px) and (min-width:841px){
+  #panel:has(#voiceFitStudio) .modalHead{padding-block:8px;min-height:47px}
+  .vfTop{padding:10px 0}.vfMark{width:38px;height:38px}.vfSub{min-height:31px}
+  .vfBox{padding:12px 14px}.vfSlide{margin-top:12px}.vfBreak{margin:9px 0}
+  #vfGraph{margin:8px 0}#vfGraph svg{max-height:174px}
+  #vfFacts>div{padding:6px 9px}.vfParams .vfCheck{margin-top:7px}
+  #vfMessage{min-height:29px;padding:8px 2px}#vfFooter{padding:10px 0 8px}
+}
+@media(max-width:925px){
+  #panel:has(#voiceFitStudio) #panelContent{padding:0 15px}
+  .vfPick{grid-template-columns:1fr 1fr}.vfPick .vfRow button{flex:1}
+  .vfListen{gap:9px}.vfMain{grid-template-columns:minmax(0,1.35fr) minmax(266px,1fr)}
+  .vfBox{padding:13px}.vfHeading{gap:9px}#vfFacts>div{padding:7px}
+  #voiceFitStudio #vfApply{min-width:100px}
+}
+@media(max-width:770px){
+  .vfMain{grid-template-columns:1fr}.vfIntro{gap:9px}.vfTop{gap:9px;padding:12px 0}
+  .vfListen{display:grid;grid-template-columns:auto 1fr}.vfListenChecks{order:3}
+  #voiceFitStudio #vfApply{order:4;width:100%}
+  .vfMark{width:36px;height:36px}#voiceFitStudio .vfIntro strong{font-size:15px}
+  #vfFooter{padding-block:9px}.vfProgress{margin-top:7px}
+  #panel:has(#voiceFitStudio) #panelContent{scroll-padding-bottom:122px}
+}
+@media(max-width:505px){
+  #panel:has(#voiceFitStudio) #panelContent{padding:0 12px}
+  .vfPick{grid-template-columns:1fr;gap:9px}.vfSub{gap:6px;padding-block:6px}
+  .vfTop>.vfRow{width:100%}#vfTrial{flex:1}.vfBox{padding:11px}
+  .vfHeading{gap:7px;flex-wrap:wrap}.vfHeading .vfPush{display:none}
+  #vfFacts{grid-template-columns:repeat(2,1fr)}.vfLegend{font-size:11px}
+  .vfListen{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .vfListen .vfSegment{grid-column:1/-1;grid-row:1}.vfListenChecks{grid-column:1;grid-row:2}
+  #voiceFitStudio #vfPlay{grid-row:3;grid-column:1/3}#voiceFitStudio #vfApply{min-width:0;padding-inline:10px}
+  #panel:has(#voiceFitStudio) #panelContent{scroll-padding-bottom:174px}
+  #recordRoom .rs-nav{gap:4px}
+}
+
+#voiceFitStudio #vfScope{width:auto;max-width:68%;height:28px;padding:0 5px;margin:0;font:12px var(--base);background:#15191f;color:var(--vf-blue);border-radius:6px}
+#voiceFitStudio #vfRemovePart{color:#f3c795}
+#voiceFitStudio .vfSub{row-gap:0}
+#voiceFitStudio .vfParams .vfHeading>strong{white-space:nowrap}
+@media(max-width:840px){#voiceFitStudio .vfSub{column-gap:8px}}
+#vfReview:not(:empty){display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;border-top:1px solid var(--vf-line);margin-top:9px;padding-top:8px;font-size:11px;color:#b9c5d2;font-variant-numeric:tabular-nums}
+#vfReview strong{color:var(--lime);font-weight:600}
+#vfReview[data-warn] span{color:#ffbd83}
+#vfMoves span{max-width:100%;overflow-wrap:anywhere}
+#vfUpgradeBox{border-radius:11px;border:1px solid #bcf47338;background:#b7f56708;padding:11px 15px;min-width:0}
+.vfUpgradeHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
+.vfUpgradeHead>div{flex:1 1 250px;min-width:0}
+.vfUpgradeHead strong{font-size:13px;color:var(--lime)}
+#vfUpgradeStatus,#vfUpgradeReport p{font-size:12px;color:#bdc6cf;line-height:1.55;margin:3px 0 0;overflow-wrap:anywhere}
+#vfUpgrade{border-color:#bdf47844;color:var(--lime);background:#bbf67c11;white-space:nowrap}
+#vfUpgrade:disabled{opacity:.68}
+#vfUpgradeProgress{width:100%;height:5px;accent-color:var(--lime);margin-top:7px}
+#vfUpgradeReport{border-top:1px solid #ffffff12;padding-top:7px;margin-top:9px}
+#vfUpgradeReport summary{font-size:12px;color:#bbc9d9;cursor:pointer}
+#vfUpgradeReport>div{max-height:140px;overflow:auto}
+#voiceFitStudio #vfUpgradeAll{color:var(--lime);font-weight:600}
+#voiceFitStudio .vfSub{flex-wrap:wrap}

@@ -1,0 +1,88 @@
+#panel:has(#vocal49Studio){width:min(1020px,96vw);max-height:94dvh;overflow:hidden;background:#16181e}
+#panel:has(#vocal49Studio) .modalHead{min-height:50px;padding:12px 19px 12px 22px;border-bottom:1px solid #ffffff16}
+#panel:has(#vocal49Studio) #panelContent{min-height:0;overflow:auto;padding:0 22px;scroll-padding-bottom:78px}
+#vocal49Studio{--v49bg:#20232b;--v49line:#ffffff15;--v49muted:#aeb8ca;--v49a:#8dcdff;color:#e9edf6;font-size:13px;line-height:1.45;letter-spacing:0;overflow-wrap:anywhere;isolation:isolate}
+#vocal49Studio :is(button,select,input){font:inherit;min-width:0}
+#vocal49Studio :is(button,select,input):focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#vocal49Studio select{min-height:36px;max-width:100%;border:1px solid var(--v49line);border-radius:8px;padding:0 10px;color:#e6ebf4;background:#242831;text-overflow:ellipsis}
+#vocal49Studio button{min-height:36px;border-radius:8px;white-space:nowrap;padding:0 13px;font-weight:600}
+#vocal49Studio button.chip{background:#292e38;border:1px solid var(--v49line);color:#e4eaf5}
+#vocal49Studio button.chip:hover:enabled{background:#383e4a}
+#vocal49Studio button:disabled{opacity:.45;cursor:default}
+#vocal49Studio :is(button.chip[aria-pressed=true],button.chip[aria-pressed=true]:hover){background:color-mix(in srgb,var(--lime) 14%,#20242b);color:var(--lime);border-color:color-mix(in srgb,var(--lime) 26%,transparent)}
+#vocal49Studio :is(small,p){display:block;font-size:12px;line-height:1.5;color:var(--v49muted);margin:0}
+#vocal49Studio strong{font-size:14px}
+#vocal49Studio :is(label,input[type=checkbox],input[type=range]){cursor:pointer}
+#vocal49Studio input[type=checkbox]{accent-color:var(--lime);vertical-align:middle;margin:0 4px 1px 0}
+#vocal49Studio input[type=range]{width:100%;--fill:var(--lime);height:5px;margin:12px 0 11px;background:linear-gradient(90deg,var(--fill) var(--v,50%),#495367 var(--v,50%))}
+#vocal49Studio input[type=range]::-webkit-slider-thumb{width:13px;height:13px;box-shadow:0 0 0 2px #12151b88}
+.v49Row,.v49Listen,.v49Scale,.v49Slider>span{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.v49Row>*{min-width:0}
+.v49Top{padding:15px 0;border-bottom:1px solid var(--v49line)}
+.v49Top>select{margin-left:auto;width:min(315px,40%)}
+.v49Listen{display:inline-flex;gap:3px;padding:3px;background:#121419;border-radius:10px}
+#vocal49Studio .v49Listen button{background:transparent;border-color:transparent;min-height:32px}
+.v49Options,.v49Analysis,.v49Sliders,.v49ProfileTop,#v49Stats{display:grid;gap:10px}
+.v49Options{grid-template-columns:1fr 1fr 1.12fr;align-items:center;gap:18px;padding:14px 0}
+.v49Options>label{min-width:0;display:grid;gap:4px;color:#c5cfe0}
+.v49Options select{width:100%}
+.v49Analysis,.v49Card,.v49Slider,.v49List{padding:13px 15px;background:var(--v49bg);border:1px solid var(--v49line);border-radius:11px}
+.v49Analysis{grid-template-columns:1fr 2.65fr;align-items:center;gap:18px}
+.v49Analysis:has(#v49Stats:empty){display:none}
+#v49Stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#v49Stats>div{border-left:1px solid var(--v49line);padding-left:12px}
+#vocal49Studio #v49Stats strong{display:block;font-weight:620;font-size:17px;letter-spacing:-.015em;margin:3px 0;color:#ecf3fc;font-variant-numeric:tabular-nums}
+#vocal49Studio #v49Stats small:last-child{font-size:11px}
+.v49Plot{height:57px;display:flex;align-items:end;gap:3px;background:repeating-linear-gradient(0deg,transparent 0 18px,#ffffff0c 18px 19px)}
+.v49Plot i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#99d3ff,#4483bd)}
+.v49Scale{justify-content:space-between;gap:2px;font-size:10px;color:var(--v49muted);font-variant-numeric:tabular-nums;padding-top:4px}
+#vocal49Studio #v49Summary{margin:8px 0 2px}
+.v49Heading{padding:12px 0 10px}
+.v49Heading strong,.v49Consent label,.v49List b,.v49Card strong{margin-right:auto}
+.v49Sliders{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v49Slider{display:block;min-width:0;padding:12px 14px}
+.v49Slider>span{font-size:13px;font-weight:600;justify-content:space-between}
+.v49Slider output,.v49Badge{font-variant-numeric:tabular-nums;color:var(--lime)}
+.v49Slider input{display:block}
+.v49Options>.v49Slider{padding:9px 14px 6px}
+.v49Result{min-height:46px;justify-content:space-between;padding:9px 0}
+#vocal49Studio #v49Message{color:var(--v49a)}
+#vocal49Studio #v49Message.warn{color:#ffbd88}
+#vocal49Studio footer{position:sticky;z-index:2;bottom:0;padding:12px 0 14px;border-top:1px solid var(--v49line);background:#16181efa}
+#v49Apply{margin-left:auto}
+.v49ProfileTop{grid-template-columns:1.3fr 1fr;margin:16px 0 5px}
+.v49Card{min-width:0;display:grid;align-content:start;gap:9px}
+.v49Pref{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v49more{float:right}
+.v49Consent{margin:14px 0 10px}
+.v49List{margin-bottom:16px}
+.v49List .v49Row+.v49Row{padding-top:11px;margin-top:11px;border-top:1px solid var(--v49line)}
+.v49List .v49Row>div{flex:1}
+#vocal49Studio .v49Empty{padding:45px 12px;text-align:center}
+@media(max-width:870px){
+  .v49Analysis{grid-template-columns:1fr}.v49Plot{height:38px}
+  .v49Sliders,.v49Pref{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v49Top>select{width:auto;flex:1}
+  #v49Match{flex-basis:100%;order:5}
+  #vocal49Studio footer{gap:7px}
+}
+@media(max-width:630px){
+  #panel:has(#vocal49Studio) #panelContent{padding:0 12px;scroll-padding-bottom:160px}
+  #panel:has(#vocal49Studio) .modalHead{padding:10px 12px}
+  .v49Options{grid-template-columns:1fr 1fr;gap:9px}
+  .v49Options .v49Slider,.v49Top>select{grid-column:1/-1;flex-basis:100%;order:4}
+  .v49ProfileTop{grid-template-columns:1fr}
+  .v49Row{gap:8px}
+  #v49Stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vocal49Studio .chip,#vocal49Studio .primary{padding:0 9px}
+  .v49Slider{padding:10px}
+  .v49Top{justify-content:space-between}
+  #vocal49Studio footer{padding:8px 0}
+  .v49List .v49Row>div{flex-basis:100%}
+}
+@media(max-width:400px){
+  .v49Sliders{grid-template-columns:1fr}
+  .v49Pref{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #v49Match{flex-basis:100%}
+}
+@media(max-height:510px){#vocal49Studio footer{position:static}}

@@ -1,0 +1,42 @@
+/* An independent strip keeps the same project order in all three consoles. */
+body.hasProjectTabs{--tab-h:40px;padding-top:var(--tab-h);box-sizing:border-box}
+body.hasProjectTabs #recordRoom{height:calc(100dvh - var(--tab-h))}
+body.hasProjectTabs #playerPage{max-height:calc(100dvh - var(--tab-h))}
+#projectTabs{display:flex;align-items:center;gap:6px;position:fixed;inset:0 0 auto;height:var(--tab-h);padding:0 12px;
+  border-bottom:1px solid #313743;background:#0d1118;color:#adb9ca;z-index:12;user-select:none;font-size:12px}
+#projectTabs[hidden],#tabState:empty{display:none}
+#projectTabs button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:500;background:none;border:0;border-radius:6px;color:inherit;padding:0;white-space:nowrap;cursor:pointer}
+#projectTabs button:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+#projectTabs button:hover{color:#fcfcff;background:#ffffff10}
+#projectTabs svg{width:15px;height:15px;display:block}
+#projectTabs #tabBrowse{height:29px;flex:none;padding:0 9px 0 6px;font-weight:600}
+#tabBrowse small{color:#acb9cd;font:11px var(--mono);background:#202837;border-radius:4px;padding:2px 5px}
+#projectTabs #tabAdd{width:29px;height:29px;flex:none}
+#tabState{margin-left:auto;white-space:nowrap;color:#f6bd95}
+#tabStrip{display:flex;align-items:stretch;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;gap:4px;scrollbar-width:none;height:32px;align-self:end}
+#tabStrip::-webkit-scrollbar{display:none}
+.ptItem{display:flex;align-items:center;flex:none;position:relative;min-width:110px;max-width:210px;padding:0 5px 1px 1px;gap:1px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:0}
+.ptItem:not(.current):hover{background:#171e29}
+.ptItem.current{background:linear-gradient(#242e3c,#1b222f);color:#f3f6fb;border-color:#354253}
+.ptItem.current:after{position:absolute;bottom:0;left:9px;right:9px;height:2px;background:var(--lime);content:"";border-radius:2px}
+#tabStrip .ptItem [role=tab]{min-width:0;flex:1;height:100%;justify-content:flex-start;background:none;padding:0 5px 0 10px}
+#tabStrip .ptItem.current [role=tab]{font-weight:650}
+#tabStrip [role=tab] span{overflow:hidden;text-overflow:ellipsis}
+#tabStrip .ptClose{width:21px;height:21px;color:#93a0b4;flex:none}
+#tabStrip .ptClose:hover{background:#ffffff1a;color:#fff}
+#tabStrip .ptClose svg{width:13px;height:13px}
+.ptDot{flex:none;width:6px;height:6px;border-radius:50%;background:#667993}
+.current .ptDot{background:var(--lime)}
+#tabStrip .ptDot[data-dirty=true]{background:#f4c779}
+#tabStrip .ptDot[data-error=true]{background:#ff7484}
+#projectTabs[inert] #tabStrip{opacity:.68}
+@media(max-height:750px),(max-width:740px){
+  body.hasProjectTabs{--tab-h:34px}
+  #projectTabs{padding:0 6px;gap:3px}#tabStrip{height:29px}
+  .ptItem{min-width:95px;max-width:155px}
+}
+@media(max-width:610px){
+  #tabBrowse span,#tabState{display:none}
+  #projectTabs #tabBrowse{padding:0 5px}
+  #tabStrip .ptItem{max-width:128px}
+}

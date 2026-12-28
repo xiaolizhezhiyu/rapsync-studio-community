@@ -1,0 +1,107 @@
+/* The monitor is a sibling of the artwork and lyrics. Keep it visible in
+   studio, lyrics and edit views, including during the recording countdown. */
+.camEntry,.camTools,.camHUD{display:flex;align-items:center;gap:5px;min-width:0}
+.camEntry{margin-left:auto;flex:none}
+#recordRoom .camEntry .rs-cam{gap:4px}
+#recordRoom .camEntry .rs-cam input{margin:0;width:14px;height:14px;accent-color:var(--lime)}
+#recordRoom #roomCameraSettings,#recordRoom .camTools button,#recordRoom #cueCameraSettings{
+  width:26px;min-width:26px;height:25px;padding:0;border-radius:6px;border:1px solid #ffffff1c;background:#262c35;color:#c9d3e1;display:inline-grid;place-items:center;flex:none}
+#recordRoom :is(#roomCameraSettings,.camTools button,#cueCameraSettings) svg{width:15px;height:15px;display:block}
+#recordRoom :is(#roomCameraSettings,.camTools button,#cueCameraSettings):hover:enabled{color:#fff;background:#3b4353}
+#recordRoom #roomCameraSettings[aria-pressed=true],#recordRoom #cueCameraSettings[aria-pressed=true]{color:var(--lime);background:var(--accent-glass)}
+#recordRoom[data-view=studio] #cueCameraSettings{display:none}
+#recordRoom #camMonitor[hidden],#camStudio [hidden],#recordRoom #camMonitor [hidden]{display:none!important}
+#recordRoom #camMonitor{
+  display:flex;position:relative;z-index:3;overflow:hidden;border-radius:10px;min-height:0;min-width:0;flex:0 0 min(43%,335px);align-self:stretch;
+  background:#090c11;border:1px solid #ffffff20;margin:12px 12px 12px 0;isolation:isolate}
+#recordRoom #camMonitor #roomCamera{position:absolute;display:block;width:100%;height:100%;inset:0;margin:0;max-width:none;object-fit:contain;background:#080a0e;transform:none;border-radius:0}
+#recordRoom #camMonitor.mirror #roomCamera{transform:scaleX(-1)}
+#recordRoom .camHUD,#recordRoom .camTools{position:absolute;z-index:3;left:7px;right:7px;pointer-events:none;justify-content:space-between}
+#recordRoom .camHUD{top:7px;gap:5px;color:white;white-space:nowrap;font-size:11px}
+#recordRoom .camTools{bottom:7px;justify-content:flex-end}
+#recordRoom .camTools button{background:#090e17c9;pointer-events:auto;backdrop-filter:blur(8px);color:#ecf0fa}
+#recordRoom .camTools button:disabled{display:none}
+#camBadge,#camLiveSize{font-size:10px;line-height:1.35;padding:3px 6px;background:#080d16ba;border-radius:5px}
+#camLiveSize{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis}
+#camBadge:before{content:"";display:inline-block;width:6px;height:6px;background:var(--lime);margin:0 5px 1px 0;border-radius:50%}
+#camBadge.live:before{background:#ff5f6c}
+#camWaiting{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;background:#10151ceb;color:#d6dbe4;text-align:center;padding:8px;z-index:2}
+#recordRoom #camMonitor.waiting .camHUD{display:none}
+#recordRoom .rs-cues:has(#camMonitor:not([hidden])) .rs-cue-wrap{margin:0;min-width:0}
+#recordRoom .rs-cues:has(#camMonitor:not([hidden])) #beatCompass{display:none}
+#recordRoom .rs-cues:has(#camMonitor:not([hidden])) #countdown{z-index:6;pointer-events:none;bottom:50%;transform:translateY(50%);right:15%;text-shadow:0 1px 12px #000}
+#recordRoom[data-view=edit] .rs-cues:has(#camMonitor:not([hidden])){min-height:120px}
+#recordRoom[data-view=edit] #camMonitor{flex-basis:min(34%,186px);margin:6px 8px 6px 0}
+#recordRoom[data-view=edit] .rs-cues:has(#camMonitor:not([hidden])) .rs-cue-wrap{flex-wrap:wrap}
+#recordRoom[data-view=edit] #camLiveSize{display:none}
+#recordRoom[data-view=sing] #camMonitor{flex-basis:min(39%,540px)}
+#recordRoom[data-camera-large] #camMonitor{position:absolute;inset:0;margin:0;border:0;z-index:0}
+#recordRoom[data-camera-large] .rs-cue-wrap{position:relative;z-index:1;justify-content:flex-end;pointer-events:none;background:linear-gradient(transparent 42%,#060812b8 100%);padding:8px 16px}
+#recordRoom[data-camera-large] .rs-note-row{display:none}
+#recordRoom[data-camera-large] .rs-cue-content{flex:none;justify-content:flex-end;max-height:47%;margin-bottom:5px}
+#recordRoom[data-camera-large] #cueNow{font-size:clamp(16px,3.2vh,35px);-webkit-line-clamp:1}
+#recordRoom[data-camera-large] #cueNext{font-size:clamp(13px,2.2vh,20px)}
+#recordRoom[data-camera-large] .cueModes{pointer-events:auto}
+#recordRoom[data-camera-large] .camTools{bottom:auto;top:12px;right:14px}
+#recordRoom[data-camera-large] .camHUD{right:auto;left:14px;top:12px}
+#recordRoom[data-camera-large] .camTools button{width:33px;height:31px}
+#recordRoom[data-camera-large] .rs-cues:has(#camMonitor:not([hidden])) #countdown{right:50%;transform:translate(50%,50%)}
+#panel:has(#camStudio){width:min(890px,95vw);max-height:95dvh;overflow:hidden;background:#16191f}
+#panel:has(#camStudio) .modalHead{padding:12px 20px;min-height:52px;border-bottom:1px solid #ffffff15}
+#panel:has(#camStudio) #panelContent{padding:18px 20px 0;min-height:0;overflow:auto;scroll-padding-bottom:76px}
+#camStudio{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(270px,1fr);gap:15px 20px;min-width:0;align-items:stretch;line-height:1.45}
+#camStudio .camStage{position:relative;min-height:238px;overflow:hidden;display:grid;place-items:center;border-radius:13px;background:radial-gradient(ellipse at center,#1a2230,#0b0f16 75%);border:1px solid #ffffff18;isolation:isolate}
+#camLargeVideo{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:#07090d}
+#camEmpty{padding:24px;color:#bbc5d5;text-align:center;font-size:14px}
+#camActual{position:absolute;bottom:12px;left:12px;max-width:calc(100% - 24px);background:#0b1019da;border-radius:6px;color:#e7edf5;font-size:12px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#camStudio .camSettings{display:flex;min-width:0;flex-direction:column;gap:9px;padding:4px 0}
+#camStudio .camSettings label,#camStudio .camSettingTop{color:#e4eaf3;font:600 13px var(--base)}
+#camStudio .camSettingTop,#camStudio .camPick,#camStudio .camChoices,#camStudio .camFooter{display:flex;gap:9px;align-items:center;justify-content:space-between;min-width:0}
+#camStudio .camPick select{min-width:0;flex:1;width:0}
+#camStudio .camPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:5px}
+#camStudio .camPair label{display:grid;min-width:0;gap:7px}
+#camStudio .camSettings select{height:36px;width:100%;border-radius:8px;min-width:0;border:1px solid #ffffff1a;font-size:13px;padding:0 25px 0 9px;text-overflow:ellipsis}
+#camStudio .camPick .chip{flex:none;gap:5px}
+#camStudio .camChoices{margin-top:6px;flex-wrap:wrap;justify-content:flex-start;gap:12px 19px}
+#camStudio .camChoices label{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+#camStudio .camChoices input{margin:0;width:15px;height:15px;accent-color:var(--lime)}
+#camNotice,#camStudio small{font:12px/1.5 var(--base);color:#aab5c7}
+#camStudio #camNotice{color:var(--lime);min-height:18px}
+#camStudio #camNotice.error{color:#ff9caa}
+#camStudio .camFooter{grid-column:1/-1;z-index:4;position:sticky;bottom:0;justify-content:flex-end;border-top:1px solid #ffffff16;padding:14px 0 17px;background:#16191f}
+#camStudio .camFooter .link{margin-right:auto;color:#f6adba;font-size:13px}
+#camStudio .camFooter :is(.secondary,.primary){font-size:13px;padding-inline:15px;min-height:37px;border-radius:8px}
+@media(max-width:1130px){
+  #recordRoom[data-view=studio] #camMonitor{margin:8px 8px 8px 0;flex-basis:39%}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) .rs-cue-wrap{padding-inline:10px}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) .rs-note-row{gap:5px;flex-wrap:wrap}
+  #recordRoom #camLiveSize{display:none}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) .cueModes button span{display:none}
+}
+@media(max-width:740px){
+  #recordRoom[data-view=studio] #camMonitor{flex-basis:min(36%,199px);margin:5px 5px 5px 0;border-radius:7px}
+  #recordRoom #roomCameraSettings{width:21px;min-width:21px;height:21px}
+  #recordRoom .camEntry{gap:3px}
+  #recordRoom .camEntry .rs-cam input{width:12px;height:12px}
+  #recordRoom .camTools{gap:3px;bottom:4px;left:3px;right:3px}
+  #recordRoom .camTools button{height:22px;width:22px;min-width:22px}
+  #recordRoom .camHUD{top:4px;left:4px}
+  #recordRoom #camBadge{font-size:9px;padding:2px 4px}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) :is(#cueLow,#cueHigh){display:none}
+  #recordRoom[data-view=edit] .rs-cues:has(#camMonitor:not([hidden])) .rs-cue-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  #recordRoom[data-view=edit] .rs-cues:has(#camMonitor:not([hidden])) .rs-cue-content{width:100%;display:flex;justify-content:center}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) .cueModes{gap:1px}
+  #recordRoom .rs-cues:has(#camMonitor:not([hidden])) .cueModes button{padding-inline:3px}
+  #camStudio{grid-template-columns:minmax(0,1fr);gap:11px}
+  #panel:has(#camStudio) #panelContent{padding:12px 13px 0}
+  #camStudio .camStage{min-height:0;aspect-ratio:16/9;width:100%;max-height:32dvh}
+  #camStudio .camFooter{gap:6px;flex-wrap:wrap;padding-block:10px 12px}
+  #camStudio .camFooter :is(.secondary,.primary){font-size:12px;min-height:34px;padding-inline:9px}
+  #camStudio .camFooter .link{font-size:12px}
+}
+@media(max-width:450px){
+  #recordRoom .camEntry .rs-cam{gap:3px}
+  #recordRoom .camEntry .rs-cam i,#recordRoom .rs-setup .rs-label>span>i{display:none}
+  #recordRoom .rs-setup .rs-label>span{font-size:11px;white-space:nowrap;gap:0}
+  #recordRoom .camEntry .rs-cam{font-size:10px}
+}

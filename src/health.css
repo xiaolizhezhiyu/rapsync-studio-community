@@ -1,0 +1,32 @@
+#plHealth{margin-left:auto;gap:0;flex-wrap:wrap;justify-content:center}
+#plSpace,#healthSpace{font-size:12px;color:#aebdcf;font-weight:500}
+#plHealth.healthLow #plSpace{color:#ffd38d}
+#healthStudio{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.healthBar,.healthActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.healthBar>:first-child{margin-right:auto}
+.healthBar label{font-size:13px;color:#ced6e1;cursor:pointer}
+.healthBar input,#healthProgress{accent-color:#c7ee7a}
+.healthSummary{padding:18px;border:1px solid #36434c;border-radius:14px;background:linear-gradient(115deg,#203331,#202630 75%)}
+#healthState,.healthRow strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#healthCount,.healthRow b{font-size:13px;color:#c8ef92;font-variant-numeric:tabular-nums}
+#healthProgress{margin:12px 0 9px;display:block;width:100%;height:7px;border:0}
+#healthProgress::-webkit-progress-bar{background:#40504f;border-radius:10px}
+#healthProgress::-webkit-progress-value{background:#c8ef92;border-radius:10px}
+.healthSummary p,.healthRow small,#healthResults{margin:0;font-size:12px;color:#abbaca;line-height:1.65}
+#healthResults{max-height:min(43vh,465px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.healthRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px;border-bottom:1px solid #ffffff13}
+.healthRow strong{display:block;font-size:14px;color:#e5e9f2}
+.healthRow.issue{background:#ffad7810;border-radius:9px;margin-bottom:4px}
+.healthRow.issue b{color:#ffbe91}
+.healthActions{grid-column:1/-1;color:#ffd19d}
+.healthActions select{width:min(100%,390px);min-width:0}
+#healthReport{width:100%;height:96px}
+#roomStorageWarning{position:fixed;z-index:9;bottom:clamp(82px,11vh,125px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,600px);padding:12px 16px;border-radius:10px;background:#392d20;border:1px solid #ffbf724d;box-shadow:0 10px 24px #0007;color:#ffdaab;font-size:13px;line-height:1.5;text-align:left}
+#roomStorageWarning:has(+ #roomError:not([hidden])){display:none}
+@media(max-width:560px){
+  .healthRow{grid-template-columns:minmax(0,1fr)}
+  .healthSummary{padding:12px}
+  .healthBar .chip,.healthBar .primary{padding:8px 10px;font-size:12px}
+  #healthStudio{gap:10px}
+  #plHealth{margin-left:0}
+}

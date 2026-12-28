@@ -1,0 +1,85 @@
+/* Multitrack region editor */
+#recordRoom #addLane,#recordRoom #copyDrag[aria-pressed=true],#recordRoom #regionEdit:enabled{color:var(--lime);background:var(--accent-glass);border:1px solid color-mix(in srgb,var(--lime) 19%,transparent)}
+#recordRoom #addLane:hover:enabled,#recordRoom #copyDrag[aria-pressed=true]:hover{background:color-mix(in srgb,var(--lime) 18%,transparent)}
+#recordRoom #clipMenu{width:min(268px,calc(100vw - 12px));scrollbar-width:thin;overscroll-behavior:contain}
+#recordRoom .rs-piece.selected{touch-action:none;box-shadow:inset 0 0 0 2px var(--region);background:color-mix(in srgb,var(--region) 10%,transparent)}
+#recordRoom .rs-piece.foreign{border-radius:6px}
+#recordRoom .rs-piece.has-caption:after{content:attr(data-caption);font-size:10px;font-weight:600;letter-spacing:.03em;position:absolute;top:3px;left:15px;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:16px;border-radius:4px;padding:0 5px;background:#10141be0;color:var(--region);pointer-events:none}
+#recordRoom .rs-piece [data-edge]{background:color-mix(in srgb,var(--region) 88%,#080b10)}
+#recordRoom .rs-piece:before{content:"";position:absolute;inset:1px;pointer-events:none;background:linear-gradient(to bottom right,#ffffff31 49%,transparent 51%) left/var(--fadein) 100% no-repeat,linear-gradient(to bottom left,#ffffff31 49%,transparent 51%) right/var(--fadeout) 100% no-repeat}
+#recordRoom .rs-blank .rs-strip:before{content:"拖入片段或在这里粘贴";color:#788796;position:absolute;inset:6px 3px;border:1px dashed #a8c0dc35;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;pointer-events:none}
+#recordRoom .rs-empty{left:14px;color:#cfdae7;background:#1b2330;border:1px solid #ffffff1a;white-space:nowrap;z-index:1}
+#recordRoom .rs-empty.is-armed{background:#ff747a19;border-color:#ff737a55;color:#ffa5a7}
+#recordRoom .rs-drop-ok .rs-trackhead{background:#19302e}
+#recordRoom .rs-drop-error .rs-trackhead{background:#421e26}
+#recordRoom .rs-drop-ok .rs-strip{box-shadow:inset 0 0 0 1px #7af5d15e;background-color:#17302c80}
+#recordRoom .rs-drop-error .rs-strip{box-shadow:inset 0 0 0 1px #ff989e55;background-color:#47222aa8}
+#recordRoom .rs-drop-ok .rs-strip:before,#recordRoom .rs-drop-ok .rs-empty{visibility:hidden}
+#recordRoom .rs-transferring .rs-piece.selected{background:#0a0d15b0;box-shadow:inset 0 0 0 1px #dde8ee66}
+.rs-drop-preview{position:absolute;top:5px;bottom:5px;overflow:hidden;min-width:3px;pointer-events:none;z-index:5;background:#3aa78b55;box-shadow:inset 0 0 0 2px #80f0d0;border-radius:6px;color:#cefff3}
+#recordRoom .rs-drop-preview canvas{position:absolute;inset:0;width:100%;height:100%}
+.rs-drop-preview b{position:absolute;top:4px;left:4px;max-width:calc(100% - 8px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:#0e2c29ed;padding:2px 7px;border-radius:4px;font-size:11px}
+.rs-drop-error .rs-drop-preview{background:#6b2e3080;box-shadow:inset 0 0 0 2px #ff8d8d;color:#ffc4c4}
+#roomHover{max-width:min(430px,95%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roomHover.rs-bad-drop{background:#8c3d4f;color:#fff}
+#panel:has(#regionPanel){width:min(720px,95vw)}
+#regionPanel{display:grid;gap:15px;font-size:13px;min-width:0}
+#regionPanel *{min-width:0}
+.rgHeading,.rgPalette,.rgOptions,.rgFoot,.rgKnobs label span,.rgTime{display:flex;align-items:center;gap:10px}
+.rgHeading{justify-content:space-between;flex-wrap:wrap}
+.rgHeading input{flex:1;min-width:145px}
+.rgPalette{gap:6px}
+#panel .rgPalette button{background:var(--swatch);width:22px;height:22px;border-radius:50%;padding:0;font-size:16px;color:#090c12;box-shadow:0 0 0 1px #ffffff0a}
+#panel .rgPalette button[aria-pressed=true]{outline:2px solid #eee;outline-offset:2px}
+.rgCanvas{position:relative;height:clamp(110px,23vh,189px);margin:2px 0 0;background:#10151c;border:1px solid #ffffff19;border-radius:10px}
+#regionWave{display:block;width:100%;height:100%;cursor:crosshair}
+#panel .rgHandle{position:absolute;z-index:2;top:0;width:17px;height:17px;padding:0;transform:translateX(-50%);background:#e0ecea;box-shadow:0 2px 6px #0009;border:2px solid #10161f;border-radius:5px;touch-action:none;cursor:ew-resize}
+#panel .rgHandle:active,#panel .rgHandle:hover{background:var(--lime)}
+#panel .rgHandle[data-rg-handle=fadeOut]{top:13px}
+#regionHead{position:absolute;pointer-events:none;top:0;bottom:0;left:0;width:1px;background:var(--lime)}
+.rgTime{margin-top:-9px;justify-content:space-between;color:#9faec4;font:12px var(--mono)}
+.rgTime small{font-family:inherit;font-size:11px;text-align:center}
+.rgKnobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rgKnobs label{display:grid;gap:8px}
+.rgKnobs label span{justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#bac5d5}
+.rgKnobs output{color:var(--lime);font:12px var(--mono)}
+.rgOptions{flex-wrap:wrap;border-top:1px solid #ffffff11;padding-top:12px}
+.rgOptions label{display:flex;align-items:center;gap:7px;font-size:12px}
+.rgOptions input{max-width:109px}
+#panel #regionReverse[aria-pressed=true]{color:var(--lime);background:var(--accent-glass)}
+.rgOptions .link{margin-left:auto}
+#rgMessage:empty{display:none}
+#rgMessage{color:#f9aaad}
+.rgFoot{justify-content:flex-end}
+#regionPreview{margin-right:auto}
+@media(max-width:1400px){#recordRoom .rs-clip-tools #copyDrag span,#recordRoom .rs-tools:has(#takeActions:not([hidden])) .rs-clip-tools span{display:none}}
+@media(max-width:1260px){#recordRoom .rs-tools .rs-toolbar-left button span:not(#addLane span),#recordRoom .rs-clip-tools #regionEdit span{display:none}#recordRoom .rs-nav button{padding-inline:8px}}
+@media(max-width:1090px){#recordRoom .rs-tools .rs-clip-tools button span,#recordRoom #roomProjects span{display:none}#recordRoom .rs-tools{gap:6px}#recordRoom .rs-nav{gap:4px}}
+@media(max-width:940px){#recordRoom .rs-tools:has(#takeActions:not([hidden])) .rs-toolbar-left strong{display:none}#recordRoom .rs-tools .rs-toolbar-left button span{display:none}#recordRoom .rs-tools .rs-clip-tools button{min-width:26px;padding:0 5px}}
+@media(max-width:780px){#recordRoom .rs-blank .rs-strip:before{justify-content:flex-end;padding-right:16px;font-size:11px}#recordRoom .rs-tools .rs-toolbar-left strong{display:none}}
+@media(max-width:670px){#recordRoom .rs-tools{gap:3px;padding:4px 6px;min-height:38px;justify-content:space-between;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}#recordRoom .rs-tools .rs-toolbar-left,#recordRoom .rs-tools .rs-zoom,#recordRoom .rs-tools #takeActions{flex:none}#recordRoom .rs-blank .rs-strip:before{font-size:0}#recordRoom .rs-tools #roomGuide,#recordRoom .rs-tools #roomTakes,#recordRoom .rs-tools .rs-zoom #zoomFit{display:none}#recordRoom .rs-tools .rs-clip-tools{padding:1px;gap:0}#recordRoom .rs-tools .rs-clip-tools button{min-width:24px;padding:0 4px}#recordRoom .rs-tools #roomAdd{padding:0 5px}#recordRoom #roomProjects{padding:0 4px}#recordRoom .rs-tools:has(#takeActions:not([hidden])) #takeActions button{padding-inline:4px}}
+@media(max-width:530px){.rgHeading{gap:12px}.rgTime small{font-size:10px}.rgOptions{gap:6px}.rgKnobs{grid-template-columns:1fr;gap:12px}.rgKnobs label{gap:4px}.rgOptions label{margin-right:auto}#regionPanel{gap:13px}.rgFoot{gap:5px}.rgFoot button{font-size:12px;padding-inline:10px}#recordRoom .rs-tools:has(#takeActions:not([hidden])){flex-wrap:wrap;overflow:visible}#recordRoom .rs-tools #takeActions:not([hidden]){order:4;flex:1 0 100%;justify-content:center;border-top:1px solid var(--rule);gap:16px}#recordRoom .rs-tools #takeActions:not([hidden]) button span{display:inline;font-size:11px}}
+@media(max-width:390px){#recordRoom .rs-clip-tools #deleteClip,#recordRoom .rs-tools #zoomValue{display:none}}
+
+
+.rs-new-lane-zone{margin:10px 12px;min-height:46px;width:calc(100% - 24px);border:1px dashed #ffffff24;color:#97a4b6;background:#ffffff02;font-size:12px;border-radius:8px;letter-spacing:.25px}
+.rs-new-lane-zone:hover,.rs-new-lane-zone:focus-visible,#roomLanes.rs-file-ok .rs-new-lane-zone{border-color:#bcee6080;background:#bded590d;color:var(--lime)}
+.rs-file-ok .rs-strip{box-shadow:inset 0 0 0 1px #c0ff8377}
+.rs-file-bad .rs-strip{box-shadow:inset 0 0 0 1px #f4767c}
+.rs-file-cue{z-index:11;position:absolute;top:0;bottom:0;width:2px;background:var(--lime);pointer-events:none}
+#roomLanes>.rs-file-cue{height:48px;bottom:auto}
+.rs-file-bad .rs-file-cue{background:#ff868a}
+.rs-file-cue span{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:11px;line-height:21px;padding:2px 9px;background:#233424;color:var(--lime);border-radius:4px;white-space:nowrap;max-width:min(230px,38vw);text-overflow:ellipsis;overflow:hidden}
+.rs-file-cue.rs-file-right span{left:auto;right:4px}
+.rs-file-bad .rs-file-cue span{background:#422427;color:#ffc3c6}
+
+@media(max-width:1240px){#recordRoom .rs-tools #regionCopy,#recordRoom .rs-tools #regionPaste{display:none}}
+@media(max-width:1560px){#recordRoom .rs-tools:has(#takeActions:not([hidden])) #regionCopy,#recordRoom .rs-tools:has(#takeActions:not([hidden])) #regionPaste{display:none}}
+@media(min-width:671px){#recordRoom #clipMenu .rs-compact-action{display:none}}
+#clipMenu #compactTakes{border-top:1px solid #ffffff20;border-radius:0}
+
+.rs-new-lane-zone{position:relative}
+.rs-extra-strip{position:absolute;top:0;bottom:0;pointer-events:none}
+#roomLanes:not(:has(.rs-lane.rs-dragging)) .rs-drag-only{display:none}
+#roomLanes .rs-new-lane-zone.rs-drop-ok{color:var(--lime);border-color:var(--lime);background:var(--accent-glass)}
+.rs-new-lane-zone.rs-drop-ok>span:first-child{visibility:hidden}

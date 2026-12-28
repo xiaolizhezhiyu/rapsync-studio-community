@@ -1,0 +1,123 @@
+/* Group edits and history separately from transport and device controls. */
+.editHistoryBtns{display:inline-flex;align-items:center;gap:1px;border:1px solid #ffffff1b;background:#ffffff05;border-radius:9px;flex:none;padding:2px}
+.editHistoryBtns button,#recordRoom .editHistoryBtns button{display:flex;gap:6px;height:30px;width:auto;min-width:34px;padding:0 9px;font-size:13px;font-weight:560;line-height:1;color:#e0e6ee;border-radius:6px;white-space:nowrap}
+.editHistoryBtns button+button{position:relative}
+.editHistoryBtns button+button:before{content:"";position:absolute;left:-1px;height:14px;width:1px;background:#ffffff23}
+.editHistoryBtns button svg,#recordRoom .editHistoryBtns button svg{height:17px;width:17px;stroke-width:2}
+.editHistoryBtns button:hover:enabled,#recordRoom .editHistoryBtns button:hover:enabled{color:var(--lime);background:#ffffff0c}
+.editHistoryBtns button:disabled,#recordRoom .editHistoryBtns button:disabled{opacity:.55}
+.rs-brand .editHistoryBtns{margin-left:6px}
+#panelHistory{margin-left:auto;margin-right:10px}
+#panelHistory button{font-size:12px}
+#panelHistory button:enabled,#recordRoom .editHistoryBtns button:enabled,.editHistoryBtns button:enabled{color:#edf1f5}
+#panelHistory button:hover:enabled,#recordRoom .editHistoryBtns button:hover:enabled,.editHistoryBtns button:hover:enabled{color:var(--lime)}
+#recordRoom #cutRange:enabled{color:#ffe0ba;background:#ffbf6d0a}
+@media(max-width:1190px){#recordRoom #cutRange span{display:none}}
+@media(max-width:500px){
+  #panelHistory{margin-right:5px}
+  #panelHistory button{padding-inline:5px;min-width:29px;height:27px}
+  #panelHistory button span{display:none}
+}
+@media(max-width:400px){
+  #recordRoom .rs-tools:has(#cutRange:not([hidden])) #zoomFit{display:none}
+}
+#recordRoom .rs-clip-tools{flex:none;display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid #ffffff13;background:#0b0c0f40}
+#recordRoom .rs-clip-tools button{height:26px;min-width:29px;gap:6px;padding:0 7px;color:#d9e0ea;border-radius:5px}
+#recordRoom #splitClip:enabled{color:var(--lime);background:#c2fc5210}
+#recordRoom #deleteClip:hover:enabled{color:#ff8185;background:#ff737811}
+#recordRoom #clipMore[aria-expanded=true]{background:#ffffff17;color:white}
+#recordRoom .rs-lock{margin-left:auto;width:21px;height:21px;color:#8a96a9;flex:none;border-radius:4px}
+#recordRoom .rs-lock svg{width:14px;height:14px}
+#recordRoom .rs-lock[aria-pressed=false]{color:var(--lime)}
+#recordRoom .rs-lock:hover:enabled{background:#ffffff14;color:#fff}
+#recordRoom .rs-tracktitle .rs-lock+.rs-options{margin-left:0}
+#recordRoom .rs-selected .rs-trackhead{background:color-mix(in srgb,var(--t) 9%,#191b20)}
+#recordRoom .rs-selected .rs-trackname{color:var(--t)}
+#recordRoom .rs-trackname.rs-sortable:enabled{cursor:grab;touch-action:none}
+#recordRoom .rs-trackname.rs-sortable:before{content:"";display:inline-block;width:7px;height:13px;margin-right:5px;vertical-align:-1px;background:radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 0/4px 4px;opacity:.55}
+#recordRoom .rs-ordering .rs-trackname:enabled{cursor:grabbing}
+.rs-lane.rs-ordering{opacity:.62}
+.rs-lane:is(.rs-place-before,.rs-place-after){position:relative}
+.rs-lane:is(.rs-place-before,.rs-place-after):after{content:"";position:absolute;height:3px;left:3px;right:3px;background:var(--lime);border-radius:4px;z-index:3;pointer-events:none}
+.rs-lane.rs-place-before:after{top:0}
+.rs-lane.rs-place-after:after{bottom:0}
+.rs-pieces{position:absolute;inset:6px 0;pointer-events:none;overflow:hidden}
+.rs-piece{position:absolute;top:0;bottom:0;min-width:2px;pointer-events:auto;cursor:grab;border-radius:4px;user-select:none;touch-action:pan-y}
+.rs-piece.part{box-shadow:inset 1px 0 #121418,inset -1px 0 #121418}
+.rs-piece:hover{background:color-mix(in srgb,var(--t) 8%,transparent);box-shadow:inset 0 0 0 1px var(--t)}
+.rs-piece.selected{z-index:1;background:color-mix(in srgb,var(--t) 10%,transparent);box-shadow:inset 0 0 0 2px var(--t)}
+.rs-piece:focus-visible{outline-offset:-3px}
+.rs-piece [data-edge]{display:none;position:absolute;top:0;bottom:0;width:12px;background:color-mix(in srgb,var(--t) 84%,#171a1f);color:#101217;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none}
+.rs-piece.selected [data-edge]{display:flex}
+.rs-piece [data-edge]:after{content:"";height:42%;width:2px;background:currentColor;border-radius:2px;opacity:.78}
+.rs-piece [data-edge=left]{left:0;border-radius:4px 1px 1px 4px}
+.rs-piece [data-edge=right]{right:0;border-radius:1px 4px 4px 1px}
+.rs-piece [data-edge]:hover{filter:brightness(1.32)}
+#recordRoom .rs-strip{cursor:crosshair}
+#recordRoom .rs-locked .rs-piece{cursor:crosshair}
+#recordRoom .rs-locked .rs-piece.selected{box-shadow:inset 0 0 0 1px var(--t)}
+#recordRoom .rs-dragging .rs-piece{cursor:grabbing}
+#recordRoom:is([data-stage=live],[data-stage=count],[data-stage=connecting],[data-stage=finishing]) .rs-pieces{pointer-events:none}
+#recordRoom:is([data-stage=live],[data-stage=count],[data-stage=connecting],[data-stage=finishing]) .rs-piece{pointer-events:none}
+#recordRoom .rs-empty{position:absolute;top:50%;left:12px;transform:translateY(-50%);min-height:25px;padding:0 9px;border:1px dashed #ffffff40;border-radius:6px;color:#b8becb;font-size:12px}
+#recordRoom .rs-empty:hover{color:white;background:#ffffff10}
+#clipMenu{position:fixed;z-index:25;display:grid;width:222px;max-height:calc(100dvh - 12px);overflow:auto;padding:6px;background:#202329;border:1px solid #ffffff20;border-radius:12px;box-shadow:0 10px 34px #0008}
+#clipMenuName{padding:8px 10px 10px;color:#a9b7ca;font-size:12px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;border-bottom:1px solid #ffffff12;margin-bottom:4px}
+#recordRoom #clipMenu button{justify-content:space-between;padding:0 11px;min-height:34px;font-weight:500;border-radius:6px}
+#clipMenu button:hover:enabled,#clipMenu button:focus-visible{background:#ffffff0d;color:var(--lime);outline-offset:-2px}
+#clipMenu kbd{color:#9ea9b9;font:11px var(--mono)}
+#clipMenu button[data-clip-action=delete]{color:#ff8e91}
+#clipMenu button[data-clip-action=restore]{border-top:1px solid #ffffff0d}
+#roomHover{max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1230px){
+  #playerHeader .editHistoryBtns span{display:none}
+  #playerHeader .editHistoryBtns button{padding-inline:6px}
+  .rs-tools:has(#takeActions:not([hidden])) .rs-toolbar-left button span{display:none}
+  #recordRoom .rs-tools{gap:6px}
+  #recordRoom .rs-nav{gap:2px}
+}
+@media(max-width:1080px){
+  #recordRoom .editHistoryBtns button{padding:0 7px}
+  #recordRoom .editHistoryBtns button span{display:none}
+  #recordRoom .rs-clip-tools #splitClip span{display:none}
+  #recordRoom .rs-toolbar-left button span{display:none}
+  #recordRoom .rs-clip-tools button{padding:0 5px}
+  #playerHeader nav{gap:5px}
+}
+@media(min-width:741px) and (max-width:920px){
+  #recordRoom .rs-tools{padding-inline:9px}
+  #recordRoom .rs-tools button,#recordRoom #roomAdd{padding-inline:5px}
+  #recordRoom .rs-tools:has(#takeActions:not([hidden])) #takeActions button span{display:none}
+  #recordRoom .rs-tools:has(#takeActions:not([hidden])) #takeActions button{padding-inline:8px}
+}
+@media(max-width:740px){
+  .rs-brand .editHistoryBtns{margin-left:2px;padding:1px}
+  #recordRoom .editHistoryBtns button{min-width:28px;height:27px;padding:0 4px}
+  #recordRoom .rs-clip-tools{gap:0;padding:1px}
+  #recordRoom .rs-clip-tools button{min-width:26px;padding:0 4px}
+  #recordRoom .rs-toolbar-left,#recordRoom .rs-tools,#recordRoom .rs-zoom{gap:2px}
+  #recordRoom .rs-tools{padding-inline:5px}
+  #recordRoom .rs-tools button,#recordRoom #roomAdd{padding-inline:5px}
+  .rs-tracktitle:has(.rs-lock){gap:3px}
+  .rs-piece [data-edge]{width:13px}
+}
+@media(max-width:570px){
+  #recordRoom .rs-brand h2{display:none}
+  #recordRoom .rs-project{border-left:0;padding:0}
+  #recordRoom .rs-nav{gap:1px}
+  #recordRoom .rs-tools strong{display:none}
+  #recordRoom .rs-tools .rs-zoom .rs-sep{display:none}
+  #recordRoom .rs-tools #zoomValue{min-width:26px;font-size:11px}
+  #recordRoom .rs-tools .rs-zoom button{padding-inline:4px}
+  .rs-clip-tools svg{width:15px}
+  #playerHeader .editHistoryBtns{padding:1px}
+  #playerHeader .editHistoryBtns button{min-width:28px;padding-inline:4px}
+}
+@media(max-width:420px){
+  #recordRoom .rs-tools button,#recordRoom #roomAdd{padding-inline:4px}
+  #recordRoom .rs-tools .rs-clip-tools button{min-width:24px;padding-inline:3px}
+  #recordRoom .rs-tools{padding-inline:3px}
+  #recordRoom .rs-toolbar-left,#recordRoom .rs-zoom{gap:0}
+  #playerHeader .brand span{display:none}
+  #playerHeader nav{gap:2px}
+}

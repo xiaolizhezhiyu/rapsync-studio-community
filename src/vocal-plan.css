@@ -1,0 +1,188 @@
+/* Singer routing and passage automation */
+#panel:has(#vocalEditor){width:min(1120px,96vw);max-height:95dvh}
+#panel:has(#vocalEditor) .modalHead{margin-bottom:0;padding-block:12px}
+#panel:has(#vocalEditor) #panelContent{padding:0;overflow-y:auto;scrollbar-width:thin}
+#vocalEditor{padding:16px 23px 0;display:grid;min-width:0;gap:11px;--vp-a:#8ddbd5;--vp-b:#c4a6ff;--vp-line:#ffffff17;font-size:13px}
+#vocalEditor *{min-width:0}
+#vocalEditor [data-person=A]{--person:var(--vp-a)}
+#vocalEditor [data-person=B]{--person:var(--vp-b)}
+.vpTop,.vpTransport,.vpActions,.vpLine,.vpHeading,.vpFooter,.vpRecipe,.vpScrub{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.vpTop,.vpLine,.vpFooter{justify-content:space-between}
+.vpLine b{font-weight:650;font-size:14px}
+.vpLine small,.vpHeading small,#vocalEditor p,.vpFooter small,.vpPlayers small{color:#a5b1c4;line-height:1.5;font-size:12px}
+.vpActions .link,#vocalEditor .link{font-size:12px;gap:4px;color:#b7c2d5;min-height:25px}
+#vocalEditor .link svg{width:15px;height:15px}
+#vocalEditor .link:hover:not(:disabled){color:var(--lime)}
+#vocalEditor button:disabled{opacity:.4}
+.vpTransport time,.vpScrub time,.vpHeading small,#vocalRows time,#vocalEditor output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.vpTransport time{font-size:17px;color:#eaf1fb}
+#vocalNow{color:#bdcadd}
+.vpEnable{font-weight:650;min-height:34px;border-radius:9px;padding:0 13px;gap:8px;border:1px solid #ffffff18;background:#252b35}
+.vpEnable:before{content:'';height:7px;width:7px;border-radius:50%;background:#858ea0}
+.vpEnable[aria-pressed=true],#mixVocalPlan[aria-pressed=true]{background:var(--accent-glass);color:var(--lime);border-color:color-mix(in srgb,var(--lime) 26%,transparent)}
+.vpEnable[aria-pressed=true]:before{background:var(--lime)}
+.vpTimeline{position:relative;border-radius:7px}
+#vocalBars{display:flex;gap:0;overflow:hidden;border-radius:7px;background:#13161c;height:38px}
+#vocalBars button{position:relative;min-width:0;padding:0;overflow:hidden;white-space:nowrap;color:var(--person);background:color-mix(in srgb,var(--person) 15%,#171b24);border-radius:3px;box-shadow:inset 0 -2px color-mix(in srgb,var(--person) 36%,transparent)}
+#vocalBars button[data-kind=chorus]{background:color-mix(in srgb,var(--person) 31%,#171b24);color:white}
+#vocalBars button[data-duet=true]{color:white;background:linear-gradient(112deg,#355655 0 49%,#55456d 50%)}
+#vocalBars button[data-kind=intro],#vocalBars button[data-kind=outro]{opacity:.72}
+#vocalBars button[aria-pressed=true],#vocalBars button:hover,#vocalBars button:focus-visible{box-shadow:inset 0 0 0 2px var(--person)}
+#vocalBars button span{font-size:11px;overflow:hidden;white-space:nowrap;padding:0 2px}
+#vocalCursor{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--lime);pointer-events:none;box-shadow:0 0 6px #0008}
+#vocalCursor:before{content:'';width:8px;height:5px;position:absolute;top:0;left:-3px;background:var(--lime);clip-path:polygon(0 0,100% 0,50% 100%)}
+.vpScrub{gap:11px;flex-wrap:nowrap;color:#98a5ba;font-size:11px;margin:-7px 0 -3px}
+#vocalSeek{flex:1;height:18px;opacity:.9;background:linear-gradient(90deg,var(--lime) var(--v),#333c4a var(--v)) center/100% 3px no-repeat}
+#vocalSeek::-webkit-slider-thumb{box-shadow:0 1px 4px #0009}
+.vpIntent{font-size:12px;color:#9fcecd}
+#panel .vpVoiceChoice{display:flex;align-items:center;gap:7px;font-size:12px;color:#b8c4d6;min-width:0}
+#panel .vpVoiceChoice select{min-width:0;width:min(222px,52vw);padding:6px 8px;font-size:13px;min-height:33px;background:#151b24;border-color:#ffffff25}
+#panel .vpPresetTop{flex-wrap:wrap}
+#panel .vpShared{font-size:11px;color:#a5b5cb;grid-column:1/-1}
+#vocalEditor .vpSliders input[type=range]{--fill:var(--vp-a);background:linear-gradient(90deg,transparent calc(var(--vp-zero) - 1px),#b6c7d999 calc(var(--vp-zero) - 1px),#b6c7d999 calc(var(--vp-zero) + 1px),transparent calc(var(--vp-zero) + 1px)) center/100% 10px no-repeat,linear-gradient(90deg,#394252 min(var(--v),var(--vp-zero)),var(--fill) min(var(--v),var(--vp-zero)),var(--fill) max(var(--v),var(--vp-zero)),#394252 max(var(--v),var(--vp-zero))) center/100% 4px no-repeat}
+#vocalEditor .vpSliders input[type=range]::-webkit-slider-thumb{box-shadow:0 1px 5px #0008;width:11px;height:11px}
+#vocalEditor .vpSliders input[type=range]:focus-visible{outline-offset:3px}
+#vocalEditor .vpSliders label:nth-child(even) input[type=range]{--fill:var(--vp-b)}
+.vpColumns{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:15px;align-items:stretch}
+.vpParts,#vocalPlayers,#vocalFields,#vocalRoutes{border:1px solid var(--vp-line);border-radius:12px;background:#1c212b;padding:12px 15px}
+.vpParts{display:flex;flex-direction:column;padding:11px 9px}
+.vpParts .vpLine{padding:0 5px 9px}
+#vocalRows{position:relative;flex:1;min-height:260px;max-height:min(60dvh,610px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#465163 transparent;overscroll-behavior:contain}
+#vocalRows button{display:grid;width:100%;grid-template-columns:62px 22px minmax(0,1fr);gap:9px;text-align:left;align-items:center;padding:7px 9px;border:1px solid transparent;border-radius:8px;position:relative}
+#vocalRows button+button{margin-top:3px}
+#vocalRows button:hover{background:#ffffff08}
+#vocalRows button[aria-pressed=true]{background:color-mix(in srgb,var(--person) 10%,transparent);border-color:color-mix(in srgb,var(--person) 37%,transparent)}
+#vocalRows .isPlaying:after{content:'';position:absolute;left:1px;top:13px;bottom:13px;width:3px;background:var(--lime);border-radius:4px}
+#vocalRows time{color:#acb7c8;font-size:12px}
+#vocalRows i,.vpPerformer i{display:grid;place-items:center;background:color-mix(in srgb,var(--person) 12%,transparent);color:var(--person);font:600 12px var(--mono);height:22px;width:22px;border-radius:6px}
+#vocalRows b,#vocalRows small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#vocalRows b{font-size:13px;font-weight:580}
+#vocalRows small{font-size:11px;margin-top:3px;color:var(--person)}
+.vpDetail{display:grid;gap:10px;align-content:start}
+.vpPerformer{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:end;margin-top:9px}
+.vpPerformer i{margin-bottom:6px}
+#vocalEditor label{display:grid;gap:4px;min-width:0;font-size:12px;color:#b8c2d3}
+#vocalEditor :is(select,input[type=number]){width:100%;max-width:100%;min-height:33px;padding:4px 7px;font-size:12px;border:1px solid #ffffff1c;border-radius:7px;color:#f0f3fa;background-color:#121720}
+#vocalSecond{margin-top:5px}
+#vocalFields .vpHeading strong{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.vpAssignment,.vpInputs{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:8px}
+.vpAdjust{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--vp-line)}
+.vpSingerTabs{display:flex;flex:1;gap:4px;padding:3px;border-radius:8px;background:#11161e}
+.vpSingerTabs button{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1;padding:0 6px;min-height:29px;font-size:12px;border-radius:6px;color:#a8b5c7}
+.vpSingerTabs button[aria-pressed=true]{color:var(--person);background:color-mix(in srgb,var(--person) 16%,transparent)}
+#vocalEditor .vpOneOff{display:flex;align-items:center;gap:8px;flex:1;white-space:nowrap}
+#vocalEditor .vpOneOff select{flex:1}
+.vpRecipe{gap:13px;margin:5px 0 7px}
+.vpRecipe span{margin-right:auto;font-weight:600;color:#e2e8f5;overflow-wrap:anywhere}
+.vpSliders{display:grid;grid-template-columns:1fr 1fr;gap:9px 25px}
+.vpSliders span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vpSliders input[type=range]{margin:0;width:100%;height:15px;--fill:var(--lime)}
+#vocalEditor output{color:var(--lime);font-size:12px}
+#vocalRoutes summary{cursor:pointer;color:#d0daeb;font-weight:550}
+#vocalRoutes .vpNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+#vocalRoutes .vpNames input{padding:7px 9px;max-width:100%;border-radius:7px;background:#121720}
+#vocalRoutes .vpInputs{grid-template-columns:repeat(3,minmax(0,1fr));margin:11px 0}
+#vocalRoutes p{margin:6px 0 0}
+.vpFooter{padding:12px 0 14px;position:sticky;bottom:0;z-index:4;background:#171a21;border-top:1px solid var(--vp-line)}
+.vpFooter small{flex:1;min-width:200px}
+.vpFooter .row{margin-left:auto}
+#vocalEditor .vpFooter button{min-height:34px}
+#vocalEditor :focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+#vocalEditor #vocalSeek{--fill:var(--lime)}
+#mixVocalPlan{white-space:nowrap}
+#mixVocalLabel{min-width:0}
+#panel .mxSummary{min-width:0}
+#panel .mxLinks{flex-wrap:wrap}
+#panel .fxArtists{grid-template-columns:repeat(auto-fit,minmax(87px,1fr))}
+#panel .fxArtists button{overflow-wrap:anywhere;white-space:normal;line-height:1.25;padding:5px 3px;height:auto;min-height:34px;font-size:12px}
+#panel .fxPanel .vpPresetTop{gap:8px;flex-wrap:wrap}
+#artistVocalPlan[aria-pressed=true]{color:var(--lime);background:var(--accent-glass)}
+.rs-voice-line{grid-column:1/-1;display:flex;min-width:0;align-items:center;gap:7px}
+#recordRoom .rs-voice-line #roomVoice{flex:1;min-width:0;width:0}
+#recordRoom #roomVocalPlan{font-size:11px;white-space:nowrap;min-height:22px;color:#b4bfd0;border:1px solid #ffffff20;border-radius:6px;padding:0 7px;background:#111620}
+#recordRoom #roomVocalPlan[data-active=true]{color:var(--lime);border-color:#bbec752e}
+#recordRoom [data-arm-singer]{font-style:normal;overflow:hidden;text-overflow:ellipsis;color:#aecadc;white-space:nowrap;min-width:0;font-size:11px}
+#recordRoom .rs-inputname span{flex:none}
+.mxStrip [data-track-route]{text-align:left;width:100%;display:block;font-size:11px;color:#c4cee0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:4px 6px;background:#ffffff06;border-radius:5px}
+.mxStrip [data-track-route]:hover{color:var(--lime)}
+@media(max-width:1020px){.mxIntro:has(#mixVocalPlan){flex-wrap:wrap;gap:10px}#panel .mxLinks:has(#mixVocalPlan){gap:5px}#panel .mxLinks:has(#mixVocalPlan) .rxButton{font-size:12px;padding:0 9px}.vpColumns{grid-template-columns:minmax(210px,31%) minmax(0,1fr);gap:10px}}
+@media(max-width:780px){
+  #vocalEditor{padding:12px 12px 0;gap:8px}
+  .vpColumns{grid-template-columns:minmax(0,1fr)}
+  .vpParts{padding:8px}
+  #vocalRows{min-height:0;max-height:none;flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+  #vocalRows button{flex:0 0 150px;grid-template-columns:21px minmax(0,1fr);grid-template-rows:14px auto;gap:3px 6px;padding:7px}
+  #vocalRows button+button{margin:0}
+  #vocalRows time{grid-area:1/1/2/3}
+  .vpPerformer{gap:6px;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)}
+  .vpPerformer label:first-of-type{grid-column:2/-1}
+  .vpPerformer i{grid-row:1/3;align-self:center}
+  .vpSliders{gap:9px 15px}
+  #vocalPlayers,#vocalFields,#vocalRoutes{padding:10px}
+  .vpFooter{gap:6px;padding:8px 0 10px}
+  #vocalEditor .vpFooter small{min-width:100%;font-size:11px;line-height:1.35}
+  .vpFooter .row{justify-content:flex-end;flex-wrap:wrap}
+  #vocalBars button span{font-size:0}
+  #vocalBars{height:24px}
+  .vpTop{gap:8px}.vpTransport,.vpActions{gap:7px}
+  .vpTransport time{font-size:14px}
+  .vpLine{gap:4px}
+  .vpRecipe{gap:4px 9px}
+  .vpAssignment,.vpInputs{gap:5px}
+  #vocalEditor .vpInputs{grid-template-columns:1fr}
+  #vocalEditor .vpSliders label,#vocalEditor .vpSliders output{font-size:11px}
+  #vocalEditor .vpSliders span{gap:3px;flex-wrap:wrap}
+}
+@media(max-width:880px){.vpAdjust{flex-wrap:wrap;gap:7px}.vpSingerTabs,#vocalEditor .vpOneOff{flex:1 0 100%}}
+@media(max-width:450px){.vpAssignment{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.vpAssignment label:last-child{grid-column:1/-1}.vpTransport{width:100%}.vpActions{width:100%;justify-content:space-between}#panel .mxLinks:has(#mixVocalPlan){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#panel .mxLinks:has(#mixVocalPlan) .rxButton{width:100%;justify-content:center}}
+@media(max-height:480px){.vpFooter{position:static}}
+
+#vocalEditor [data-person=C]{--person:#edab75}
+#vocalEditor [data-person=D]{--person:#cd97f9}
+.vpSingerTabs,.vpSingerTabs button,#vocalEditor .vpOneOff{min-width:0}
+.vpSingerTabs:has(button:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vocalEditor .vpReference{margin-top:8px;border:1px solid var(--vp-line);border-radius:8px;padding:7px 11px;line-height:1.55;font-size:12px}
+#vocalEditor .vpReference summary{cursor:pointer;color:var(--accent,#c1f769);overflow-wrap:anywhere}
+#vocalEditor .vpReference p{margin:6px 0 0}
+
+/* Harmony controls share the input lane so the two mic channels stay independent. */
+#recordRoom #roomHarmony{flex:none;gap:0;min-height:22px;white-space:nowrap;padding:0 7px;background:#271f39;color:#d5beff;border:1px solid #a88aea61;border-radius:6px;font-size:11px}
+#recordRoom #roomHarmony:is(:hover,[data-active=true]){background:#3a2f55;color:#ebdbff;border-color:#b59ce2}
+#recordRoom .rs-voice-line:has(#roomHarmony:not([hidden])){gap:5px;container-type:inline-size}
+#recordRoom #roomHarmony span{max-width:72px;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:230px){#recordRoom #roomHarmony span{display:none}}
+#recordRoom .rs-voice-line:has(#roomHarmony:not([hidden])) #roomVoice{justify-content:center;gap:4px;padding-inline:4px}
+#recordRoom .rs-voice-line:has(#roomHarmony:not([hidden])) #roomProfile{display:none}
+#recordRoom .rs-inputname:has([data-harmony-arm]){gap:6px;min-width:0;container-type:inline-size}
+@container(max-width:153px){
+  #recordRoom .rs-inputname:has([data-harmony-arm])>span{font-size:0}
+  #recordRoom .rs-inputname .rs-arm-state{font-size:10px}
+}
+#recordRoom .rs-inputname:has([data-harmony-arm])>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 1 auto}
+#recordRoom .rs-inputname:has([data-harmony-arm])>svg{display:none}
+#recordRoom .rs-inputname select[data-harmony-arm]{flex:1 0 77px;min-width:0;width:0;max-width:144px;margin-left:auto;height:22px;padding:0 16px 0 6px;font-size:11px;line-height:20px;color:#e2d3ff;background-color:#34294a;border:1px solid #bb9aff47;border-radius:6px;background-position:calc(100% - 9px) 50%,calc(100% - 5px) 50%}
+#panel .harmonyChannels,#panel .harmonyGrid{display:grid;gap:8px}
+#panel .harmonyChannels{grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;margin-bottom:12px}
+#panel .harmonyChannels button,#panel .harmonyGrid button{height:auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;white-space:normal;text-align:left;border-radius:10px;gap:5px;line-height:1.45;padding:12px;background:#1e222b;border:1px solid #ffffff15;color:#f4f4f7}
+#panel .harmonyChannels button{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#abb1bf;font-size:12px}
+#panel .harmonyChannels button b{color:#efebff}
+#panel .harmonyChannels button[aria-pressed=true]{border-color:#b6df763d;background:#b6df7611}
+#panel .harmonyChannels button[aria-pressed=true] b{color:var(--lime)}
+#panel .harmonyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .harmonyGrid button:last-child{grid-column:1/-1;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+#panel .harmonyGrid button span{font-size:12px;font-weight:400;color:#adb5c7}
+#panel .harmonyGrid button:hover{border-color:#be9fea80}
+#panel .harmonyGrid button[aria-pressed=true]{border-color:#b59ce2;background:#8861cb23}
+#panel .harmonyGrid button[aria-pressed=true] b{color:#dbc6ff}
+#panel .harmonyGrid button[aria-pressed=true] b:after{content:" ✓"}
+#panel .harmonyPanel .hint{margin:12px 0 0}
+#panel .rxLibraries button{flex:1 0 auto;padding-inline:5px;white-space:nowrap}
+@media(max-width:780px){
+  #recordRoom .rs-voice-line:has(#roomHarmony:not([hidden])) :is(#roomVocalPlan,#roomHarmony){padding:0 4px;font-size:10px}
+  #recordRoom .rs-voice-line:has(#roomHarmony:not([hidden])) #roomVoice i{display:none}
+  #panel .rxLibraries button{font-size:12px;padding-inline:3px}
+}
+@media(max-width:440px){
+  #panel .harmonyGrid{gap:6px}
+  #panel .harmonyGrid button,#panel .harmonyChannels button{padding:9px}
+}

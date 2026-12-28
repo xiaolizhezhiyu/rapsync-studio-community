@@ -1,0 +1,62 @@
+.scanImport{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:9px}
+#importReport{width:100%;line-height:1.6;color:#b8c9df}
+#importReport:empty{display:none}
+body:is([data-mcp=read],[data-mcp=edit]) :is(#projectsBtn,#roomProjects){box-shadow:inset 0 -2px #82d8e5}
+body[data-mcp=edit] :is(#projectsBtn,#roomProjects){box-shadow:inset 0 -2px #ccf981}
+#analysisStudio{display:grid;grid-template-columns:minmax(0,1.73fr) minmax(240px,1fr);gap:16px;text-align:left}
+#analysisStudio section{border:1px solid #383f4d;background:#191e27;border-radius:14px;padding:18px;min-width:0}
+.anHead,.anLine,.anDrop,.anModes{display:flex;align-items:center;gap:9px}
+.anHead{justify-content:space-between;margin-bottom:14px}
+.anHead h3,#mcpControls h4{margin:0;font-size:16px}
+.anHead span,.anNote,.anDrop span,.anMetrics span,.anMetrics small,#mcpControls p,#mcpLog,#mcpConfig label{color:#acb8ce;font-size:12px;line-height:1.65}
+.anHead span{color:#a2dece;font-weight:600}
+.anDrop{position:relative;cursor:pointer;border:1px dashed #495a6c;border-radius:9px;padding:15px;background:#222a36;font-size:13px;flex-wrap:wrap}
+.anDrop:hover,.anDrop.drag,.anDrop:focus-within{border-color:#b7e580;background:#29342d}
+.anDrop svg{width:19px;height:19px;color:#c6ed83}
+.anDrop input{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.anLine{margin:12px 0;flex-wrap:wrap}
+.anLine select{min-width:90px;flex:1;width:0;text-overflow:ellipsis}
+#analysisReport{font-size:13px;line-height:1.6;color:#bdc9dd;margin:14px 0}
+.anMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.anMetrics>div{background:#11161e;padding:10px 12px;border-radius:9px;display:grid}
+.anMetrics b{font-size:21px;letter-spacing:-.4px;color:#edf3ff;font-variant-numeric:tabular-nums}
+.anMetrics>div:nth-child(-n+2) b{color:#cef58a}
+.anHints{font-size:12px;margin-top:10px;color:#dfcfac}
+.anNote{display:block}
+.anModes{background:#10151d;border-radius:9px;padding:4px;gap:3px}
+.anModes button{flex:1;min-width:0;white-space:nowrap;padding:9px 3px;background:none;color:#bdc8dc;font-size:13px;border:0;border-radius:6px}
+.anModes button[aria-pressed=true]{background:#394457;color:white;opacity:1}
+.anModes [data-grant=read][aria-pressed=true]{color:#9ce4ed;background:#20393d}
+.anModes [data-grant=edit][aria-pressed=true]{color:#ccf981;background:#34412c}
+#mcpControls h4{font-size:13px;margin:16px 0 6px}
+#mcpLog{white-space:pre-line;font-variant-numeric:tabular-nums}
+#mcpConfig{border-block:1px solid #36404c;padding:12px 0}
+#mcpConfig summary{cursor:pointer;font-size:13px;color:#d9e6fa}
+#mcpConfig label{display:block;margin:10px 0 4px}
+#mcpConfig :is(textarea,input){font:12px/1.5 Consolas,monospace;display:block;width:100%;padding:8px;margin-top:3px}
+#mcpConfig .link{font-size:12px;padding:2px 0}
+@media(max-width:780px){#analysisStudio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.anMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.singlePicker,.singleParts{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}
+.singlePicker small,.singleParts span{color:#aab9cd;font-size:12px;line-height:1.6}
+.singlePicker svg{width:16px;height:16px}
+.singleParts span{background:#243040;color:#c0d9e6;border-radius:6px;padding:3px 7px}
+.singleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.singleFields label,.singleFields :is(input,select){min-width:0;width:100%}
+#singleReview .anHead{margin:0}
+#singleReview .anHead h3{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:72%}
+#singleReview .anMetrics b{font-size:18px}
+#singleReview .anMetrics>div{background:#161c26}
+#singleReview .anHints{margin:4px 0}
+
+#panel:has(#analysisStudio){width:min(920px,96vw)}
+#panel:has(#singleReview){width:min(820px,96vw)}
+#singleReview{gap:12px}
+#singleReview .foot,#panel:has(#analysisStudio) .foot{position:sticky;bottom:-1px;background:var(--panel,#1c2028);padding:12px 0;z-index:2}
+@media(min-width:730px){
+  #singleReview .anMetrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #singleReview .anMetrics>div{padding:8px}
+  #singleReview .anMetrics b{font-size:16px}
+  #singleReview .singleFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

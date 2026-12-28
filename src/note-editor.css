@@ -1,0 +1,190 @@
+/* Pitch-roll surface and the compact entry next to the recording mode. */
+.rs-pitch-line{display:flex;gap:6px;align-items:center;min-width:0;grid-column:1/-1;grid-row:4}
+#recordRoom .rs-pitch-line #recordTone{min-width:0;flex:1 1 0;width:0}
+#recordRoom .rs-pitch-line #roomPitch,#panel .trackNoteEdit,#panel #mixNoteEdit{gap:5px;background:#83bff510;border:1px solid #83bff533;color:#a5d4ff;border-radius:7px;white-space:nowrap}
+#recordRoom .rs-pitch-line #roomPitch{font:600 11px var(--base);height:25px;flex:none;padding:0 8px}
+#recordRoom .rs-pitch-line #roomPitch:hover,#panel .trackNoteEdit:hover,#panel #mixNoteEdit:hover{background:#87c5ff24}
+#recordRoom .rs-pitch-line #roomPitch svg,#panel .trackNoteEdit svg{width:14px;height:14px}
+#panel .trackNoteEdit{height:28px;font-size:12px}
+#panel #editPitch{margin-top:3px;color:#a3d5ff;border-color:#88bfff35;background:#82b9ff0c}
+#panel:has(#noteEditor){width:min(1240px,96vw);max-height:96dvh;overflow:hidden;background:#16191f;border:1px solid #363d48;border-radius:18px}
+#panel:has(#noteEditor) .modalHead{min-height:52px;padding:12px 19px 12px 22px;border-bottom:1px solid #ffffff13}
+#panel:has(#noteEditor) #panelName{font-size:19px;letter-spacing:.01em}
+#panel:has(#noteEditor) #panelContent{padding:0 20px;overflow-x:hidden;overflow-y:auto;min-height:0;scroll-padding-bottom:80px}
+#noteEditor{--np-weak:#a1acbe;--np-line:#ffffff14;--np-blue:#8ccaff;--np-surface:#1e232d;--np-row:clamp(335px,46dvh,540px);font-size:13px;line-height:1.45;font-family:var(--base);font-variant-numeric:tabular-nums}
+#noteEditor *{box-sizing:border-box}
+#noteEditor [hidden]{display:none!important}
+#noteEditor :is(button,select,input){font-family:inherit;font-size:13px}
+#noteEditor button:disabled,#noteEditor input:disabled{opacity:.38;cursor:not-allowed}
+#noteEditor :is(button,select,input,canvas):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#noteEditor :where(.npTop,.npTools,.npFoot,.npAudition,.npSubmit,.npInspectorHead,.npMeta,.npUnder,.npGroup,.npLegend,.npPitchRead,.npParam>span){display:flex;align-items:center;gap:10px;min-width:0}
+#noteEditor .npPush{flex:1}
+#noteEditor .npBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:35px;min-width:33px;border:1px solid #ffffff17;border-radius:8px;background:#222731;color:#d6deeb;font-weight:550;padding:0 11px;white-space:nowrap;flex:none;line-height:1.25}
+#noteEditor button svg{width:16px;height:16px;flex:none}
+#noteEditor .npBtn:hover:enabled{background:#303846;color:white}
+#noteEditor .npBtn[aria-pressed=true]{color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,#171a20);border-color:color-mix(in srgb,var(--lime) 22%,transparent)}
+#noteEditor .npGroup{background:#101318;box-shadow:inset 0 0 0 1px #ffffff12;border-radius:9px;padding:3px;gap:2px;flex:none}
+#noteEditor .npGroup .npBtn{background:transparent;border-color:transparent;color:#aeb8ca;height:30px;border-radius:6px}
+#noteEditor .npGroup .npBtn:enabled:hover{color:#fff;background:#ffffff0c}
+#noteEditor .npGroup .npBtn[aria-pressed=true]{background:color-mix(in srgb,var(--lime) 12%,#11151b);color:var(--lime);border-color:color-mix(in srgb,var(--lime) 14%,transparent)}
+#noteEditor .npBtn:not(:has(span)){padding-inline:7px}
+#noteEditor select{display:block;max-width:100%;min-width:0;margin:0;text-overflow:ellipsis;border:1px solid #ffffff18;background:#222731;color:#f0f3f8;height:36px;border-radius:8px;padding:0 9px;font-weight:500}
+#noteEditor select:hover{border-color:#525e72}
+#noteEditor .npTop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(140px,.78fr) minmax(140px,.78fr) auto;gap:14px;padding:15px 0}
+#noteEditor .npTop label{display:flex;gap:8px;min-width:0;align-items:center;color:var(--np-weak);font-size:12px;white-space:nowrap}
+#noteEditor .npTop select{flex:1;width:0;min-width:0}
+#noteEditor .npUndo .npBtn{font-size:12px}
+#noteEditor .npTools{padding:0 0 12px;gap:8px;flex-wrap:wrap}
+#noteEditor .npLegend{font-size:12px;gap:13px;color:#c6cfdd;margin-right:6px}
+.npLegend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.npLegend span:before{display:block;content:"";width:14px;height:2px;border-radius:3px;background:#77c2fb}
+.npLegend span+span:before{background:var(--lime)}
+#noteEditor .npZoom .npBtn{min-width:30px}
+.npWork{display:grid;grid-template-columns:minmax(0,1fr) 249px;align-items:stretch;gap:12px;min-height:0}
+.npMain{display:flex;flex-direction:column;gap:8px;min-width:0}
+.npCanvasHost{min-width:0;min-height:var(--np-row);flex:1;position:relative;background:#13171e;overflow:hidden;border:1px solid #ffffff1d;border-radius:11px}
+#npCanvas,#npOverview{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;outline:none}
+#npCanvas:focus-visible{outline:none!important}
+.npCanvasHost:has(#npCanvas:focus-visible){border-color:#78b0e699}
+#npTip{pointer-events:none;position:absolute;padding:5px 8px;white-space:nowrap;background:#070b11f2;border:1px solid #ffffff24;border-radius:6px;color:white;font-size:11px;box-shadow:0 4px 12px #0004;z-index:4}
+#npPlayLine{position:absolute;left:0;top:25px;bottom:0;width:2px;background:var(--lime);box-shadow:0 0 7px #b8f26d55;pointer-events:none}
+#npPlayLine:before{position:absolute;content:"";top:-4px;left:-3px;width:8px;height:8px;background:var(--lime);transform:rotate(45deg);border-radius:2px}
+.npShade{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:#bac5d6;background:#151a22de;backdrop-filter:blur(3px);font-size:14px;pointer-events:none}
+.npLoading .npShade:before{content:"";position:absolute;top:calc(50% - 46px);width:20px;height:20px;border-radius:50%;border:2px solid #c2fc5230;border-top-color:var(--lime);animation:npSpin .9s linear infinite}
+@keyframes npSpin{to{transform:rotate(1turn)}}
+#noteEditor .npLoading :is(.npInspector,.npTools){pointer-events:none;opacity:.45}
+.npOverview{height:42px;min-width:0;position:relative;background:#11151c;border:1px solid #ffffff14;overflow:hidden;border-radius:8px;cursor:grab}
+#npOverview:active{cursor:grabbing}
+#noteEditor .npUnder{font-weight:400;color:var(--np-weak);font-size:11.5px;justify-content:space-between;flex-wrap:wrap;row-gap:2px;min-height:19px}
+#npSpan{font-family:var(--mono);color:#c3ccdd}
+.npInspector{display:flex;flex-direction:column;gap:13px;padding:14px;border-radius:12px;border:1px solid var(--np-line);background:var(--np-surface);min-width:0}
+#noteEditor .npInspectorHead{justify-content:space-between;gap:5px}
+#noteEditor .npInspectorHead strong{font-size:14px;font-weight:650}
+#noteEditor .npInspectorHead .npBtn{min-width:26px;height:23px;padding-inline:5px}
+#noteEditor .npPitchRead{display:grid;grid-template-columns:1fr 20px 1fr 30px;gap:5px;align-items:center;padding:10px 9px 10px 13px;background:#141820;border:1px solid #ffffff0d;border-radius:9px}
+#noteEditor .npPitchRead small{display:block;color:var(--np-weak);font-size:11px}
+#noteEditor .npPitchRead strong{display:block;font-size:23px;font-weight:680;letter-spacing:-.035em;color:var(--np-blue);line-height:1.3;white-space:nowrap}
+#noteEditor #npTarget{color:var(--lime)}
+.npArrow{font-size:16px;color:#7f899c}
+.npNudge{display:grid;gap:3px}
+#noteEditor .npNudge button.npBtn{min-width:26px;width:28px;height:22px;padding:0;background:#272d39;border:1px solid var(--np-line);border-radius:5px}
+#noteEditor .npNudge button.npBtn:hover{background:#364153}
+#npFineHint{font-size:11.5px;color:var(--np-weak);min-height:16px;margin-top:-7px}
+.npParam{display:block;min-width:0}
+#noteEditor .npParam>span{justify-content:space-between;gap:5px;margin-bottom:7px;font-size:13px;color:#e4e7ef;font-weight:550}
+#noteEditor .npParam output{color:var(--lime);font-weight:630;font-size:12px}
+#noteEditor .npParam input[type=range]{display:block;width:100%;margin:7px 0 4px;--fill:var(--lime);height:5px;border-radius:6px}
+#noteEditor .npParam input[type=range]::-webkit-slider-runnable-track{height:5px}
+#noteEditor .npParam input[type=range]::-webkit-slider-thumb{margin-top:-4px}
+.npFixes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto}
+#noteEditor .npFixes .npBtn{padding-inline:6px;height:32px;font-size:12px}
+#noteEditor #npTune{grid-column:1/-1;color:var(--lime);border-color:color-mix(in srgb,var(--lime) 19%,transparent);background:color-mix(in srgb,var(--lime) 8%,transparent)}
+#noteEditor #npTune:hover{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+#noteEditor #npDry[aria-pressed=true]{color:#d1b4ff;border-color:#c9aaff55;background:#caaaff15}
+#noteEditor .npMeta{min-height:43px;gap:12px;flex-wrap:wrap;padding-block:6px;row-gap:4px}
+#noteEditor .npMeta .npBtn{background:none;border:0;padding:0;height:25px;font-size:12px;color:#b8d5f4}
+#noteEditor #npClear{color:#f6b3a6}
+.npState{font-size:12px;color:var(--np-weak)}
+.npState.warn{color:#f1bf8c}
+#noteEditor .npFoot{position:sticky;bottom:0;background:#16191ffd;justify-content:space-between;align-items:center;z-index:6;padding:13px 0 16px;border-top:1px solid var(--np-line);flex-wrap:wrap}
+#noteEditor .npAudition{gap:12px;flex-wrap:wrap}
+#noteEditor .npAudition label{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;font-size:12.5px;color:#d7deea}
+#noteEditor .npAudition input{appearance:auto;margin:0;accent-color:var(--lime);width:15px;height:15px}
+#noteEditor .npFoot .npBtn:not(.npAB button){height:38px;padding:0 15px}
+#noteEditor .npFoot .npSubmit{margin-left:auto;flex:none}
+#noteEditor .npFoot #npApply{color:#11170c;background:var(--lime);border:1px solid #ffffff13;font-weight:700;min-width:110px}
+#noteEditor .npFoot #npApply:hover:enabled{filter:brightness(1.07)}
+#noteEditor #npPlay{min-width:107px;color:var(--lime)}
+#noteEditor #npA[aria-pressed=true]{color:var(--np-blue);background:#87c3ff1a;border-color:#87c3ff32}
+#noteEditor .npAB button{min-width:68px}
+#noteEditor #npLoop{font-size:12px;height:35px}
+#npEmpty{text-align:center;padding:clamp(36px,9vh,100px) 15px;background:radial-gradient(ellipse at 50% 0,#a1cdfc0a,transparent)}
+#npEmpty h3{font-size:21px;margin:12px 0 8px}
+#npEmpty p{font-size:14px;line-height:1.7;margin:0;color:#b0bbcc}
+.npEmblem{display:grid;place-items:center;width:54px;height:54px;margin:0 auto;border-radius:15px;background:#87c3ff14;color:var(--np-blue);border:1px solid #87c3ff2b}
+.npEmblem svg{width:30px;height:30px}
+#npGo{display:inline-flex;margin:20px auto 0}
+@media(max-height:810px) and (min-width:801px){
+  #noteEditor{--np-row:clamp(263px,43dvh,355px)}
+  #panel:has(#noteEditor) .modalHead{min-height:44px;padding-block:8px}
+  #noteEditor .npTop{padding-block:11px}#noteEditor .npTools{padding-bottom:9px}
+  #noteEditor .npInspector{gap:10px;padding:12px}#noteEditor .npFoot{padding-block:10px}
+  #noteEditor .npMeta{min-height:36px;padding-block:4px}
+  #noteEditor .npParam>span{margin-bottom:5px}.npOverview{height:36px}
+}
+@media(max-width:1120px){
+  #panel:has(#noteEditor) #panelContent{padding-inline:14px}
+  #noteEditor .npTop{gap:9px;grid-template-columns:minmax(0,1fr) minmax(120px,.68fr) minmax(135px,.7fr) auto}
+  #noteEditor .npTop label{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  #noteEditor .npTop select{flex:auto;width:100%}
+  #noteEditor .npUndo{align-self:end}
+  #noteEditor .npWork{grid-template-columns:minmax(0,1fr) 224px}
+  #noteEditor .npInspector{padding:11px;gap:10px}
+  #noteEditor .npAudition{gap:8px}
+  #noteEditor .npFoot .npBtn:not(.npAB button){padding-inline:10px}
+}
+@media(max-width:882px){
+  #noteEditor .npLegend{gap:7px;margin-right:0}.npLegend span:before{width:9px}
+  #noteEditor .npTools{gap:5px}#noteEditor .npTools .npBtn{font-size:12px;padding-inline:7px;min-width:28px}
+  #noteEditor .npUndo .npBtn{padding-inline:7px}#noteEditor .npUndo span{display:none}
+  #noteEditor .npFoot .npSubmit{margin-left:auto}
+  #panel:has(#noteEditor) #panelContent{scroll-padding-bottom:124px}
+}
+@media(max-width:800px){
+  #recordRoom .rs-pitch-line #roomPitch{padding-inline:6px}
+  #noteEditor .npWork{grid-template-columns:minmax(0,1fr);gap:9px}
+  #noteEditor{--np-row:clamp(285px,43dvh,410px)}
+  #noteEditor .npInspector{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1fr) minmax(0,1fr);gap:11px 18px;align-items:center}
+  #noteEditor .npInspectorHead{grid-column:1;grid-row:1}
+  #noteEditor .npPitchRead{grid-column:1;grid-row:2/4;padding:6px}
+  #noteEditor #npFineHint{grid-column:1;grid-row:4}
+  #noteEditor .npFixes{grid-column:2/4;grid-template-columns:repeat(3,1fr);margin:0}
+  #noteEditor #npTune{grid-column:auto}
+  #noteEditor .npFoot{gap:8px;padding-block:10px;justify-content:flex-start}
+  #noteEditor .npAudition{gap:6px}
+  #noteEditor .npAudition label{font-size:12px}
+  #noteEditor .npFoot .npBtn{font-size:12px}
+  #noteEditor .npFoot .npSubmit{gap:6px}
+}
+@media(max-width:740px){
+  #recordRoom .rs-pitch-line{grid-column:1;grid-row:4;gap:4px}
+  #recordRoom .rs-pitch-line #roomPitch span{display:none}
+  #recordRoom .rs-pitch-line #roomPitch{padding-inline:5px}
+  #noteEditor .npTop{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-block:10px}
+  #noteEditor .npTake{grid-column:1/3}.npUndo{grid-column:3;grid-row:1}
+  #noteEditor .npMode{grid-column:2/4}
+  #noteEditor .npTools .npLegend{order:7}
+}
+@media(max-width:590px){
+  #panel:has(#noteEditor) #panelContent{padding-inline:10px;scroll-padding-bottom:165px}
+  #noteEditor .npInspector{grid-template-columns:1fr 1fr;gap:13px}
+  #noteEditor .npInspectorHead{grid-column:1;grid-row:1}#noteEditor .npPitchRead{grid-column:2;grid-row:1/3}
+  #noteEditor #npFineHint{grid-column:1;grid-row:2}
+  #noteEditor .npFixes{grid-column:1/3;gap:5px}
+  #noteEditor .npFixes .npBtn{font-size:11px;padding-inline:5px}
+  #noteEditor .npActions .npBtn{gap:3px}#noteEditor .npTools{row-gap:7px}
+  #noteEditor .npTools .npPush{display:none}
+  #noteEditor .npLegend{margin-left:auto}
+  #noteEditor .npTop,.npWork{gap:7px}
+  #noteEditor .npFoot{display:grid;grid-template-columns:1fr auto;gap:6px 9px}
+  #noteEditor .npFoot .npAudition{display:contents}
+  #noteEditor .npFoot .npSubmit{grid-column:1/-1;justify-content:flex-end}
+  #noteEditor .npAB{justify-self:end}#noteEditor #npPlay{width:100%;min-width:0}
+  #noteEditor #npLoop{grid-column:1;min-width:0}
+  #noteEditor .npFoot .npAudition label{grid-column:2;grid-row:2;justify-self:start;gap:4px}
+  #noteEditor .npFoot .npAudition label:last-of-type{justify-self:end}
+  #noteEditor .npMeta{gap:8px;row-gap:1px}
+  #noteEditor .npMeta .npPush{flex-basis:100%;height:0}
+  #noteEditor .npFoot #npApply{flex:1}
+  #noteEditor .npUnder{font-size:11px}
+}
+@media(max-width:395px){
+  #noteEditor .npTools .npBtn{padding-inline:5px;gap:3px}
+  #noteEditor .npPitchRead{padding-inline:6px;grid-template-columns:1fr 13px 1fr 25px;gap:3px}
+  #noteEditor .npPitchRead strong{font-size:18px}
+  #noteEditor .npInspector{gap:10px}
+  #noteEditor .npFixes .npBtn svg{display:none}
+  #noteEditor .npAB button{min-width:58px;padding-inline:8px}
+  #noteEditor #npPlay{padding-inline:7px}
+  #noteEditor .npFoot .npAudition label{font-size:11px}
+}

@@ -1,0 +1,82 @@
+#voice60{padding-bottom:12px}
+#voice60 .v60Toolbar,#voice60 .v60Actions,#voice60 .v60Title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#voice60 .v60Toolbar{padding:13px 0}
+#voice60 .v60Toolbar select{flex:1;max-width:260px}
+#v60Person{margin-left:auto}
+#voice60 .v60Head,#voice60 .v60Work,#voice60 .v60Columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#voice60 .v60Head{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:center;background:linear-gradient(110deg,#25342c,#1b242c 70%);border:1px solid #b5eaaa24;padding:16px 21px;margin:0 0 14px;border-radius:14px}
+#voice60 .v60Kicker{letter-spacing:.12em;font:600 11px var(--mono);color:var(--lime)}
+#voice60 h3{font-size:23px;line-height:1.28;margin:8px 0 5px;letter-spacing:-.02em}
+#voice60 h4{font-size:15px;margin:0;letter-spacing:0}
+#voice60 .v60Plot .v49Plot{height:47px;padding:0;background:none}
+#voice60 .v60Plot .v49Plot i{background:linear-gradient(#bcec85,#61a6a1)}
+#voice60 .v60Scale,#voice60 .v60Plot .v49Scale{margin:3px 0 8px}
+#voice60 .v60Graph{min-width:0}
+#voice60 .v60Blank{padding:10px 0}
+#voice60 .v60Blank b{font-size:17px;font-weight:620}
+#voice60 .v60Blank p{margin-top:6px;line-height:1.7;color:#c2cbd8}
+#voice60 .v60Numbers{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#voice60 .v60Numbers strong{display:block;line-height:1.5;color:#f2f5fb;font:600 15px var(--mono);margin-top:4px}
+#voice60 .v60Card{padding:17px;min-width:0;display:flex;flex-direction:column;gap:13px;background:#1e222a;border:1px solid var(--v49line);border-radius:13px}
+#voice60 .v60Title{justify-content:space-between}
+#voice60 .v60Title select{font-size:12px;min-height:30px}
+#voice60 .v60Card .v60Numbers{grid-template-columns:1fr 1fr}
+#voice60 .v60Card .v60Numbers>div{border-radius:9px;background:#171b22;padding:12px}
+#voice60 .v60Card .v60Numbers strong{font-size:18px;color:#d6e7fa}
+#voice60 .v60Dials,#voice60 .v60Preferences,#voice60 .v60Modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+#voice60 .v60Dials{grid-template-columns:1fr;gap:10px}
+#voice60 .v60Preferences .v49Slider:last-child{grid-column:1/-1}
+#voice60 .v49Slider{padding:0;background:none;border:none}
+#voice60 .v49Slider small{display:none}
+#voice60 .v49Slider>span{justify-content:space-between}
+#voice60 .v49Slider output{color:var(--lime)}
+#voice60 .v49Slider input[type=range]{margin-bottom:4px}
+#voice60 .v60List>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--v49line);padding:10px 0;gap:12px}
+#voice60 .v60List span{color:#aab8cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#voice60 .v60List b{max-width:210px}
+#voice60 .v60List strong{font:500 12px var(--mono);color:var(--lime)}
+#voice60 .v60Card .primary{align-self:flex-start;margin-top:auto}
+#voice60 .v60Card input[type=text]{width:100%;display:block;margin-top:5px;background:#16191f;padding:9px 11px;border:1px solid #ffffff20;border-radius:8px;color:inherit}
+#voice60 .v60Card .link{color:var(--lime);padding:0;align-self:flex-start;min-height:22px}
+#voice60 #v60Forget{color:#ffabaa}
+#voice60 #v49Message{font-size:12px;min-height:23px;line-height:1.55;padding:8px 1px 0}
+#voice60 footer{margin-top:12px;padding:10px 0;position:static}
+#voice60 #v60Apply{margin-left:auto}
+#voice60 #v60Review{line-height:1.65}
+#voice60 .v60Toolbar .v49Listen{flex-wrap:nowrap}
+#roomVoice60,#mixVoice60,#railVoice60 i{color:var(--lime)}
+#recordRoom .rs-nav #roomVoice60{color:var(--lime);background:var(--accent-glass);padding-inline:9px}
+#recordRoom #roomVoice60 svg{height:16px;width:16px}
+#panel .mixActions:has(#mixVoice60)>.row{flex-wrap:wrap}
+#voiceFitStudio .vfTop .vfRow{flex-wrap:wrap}
+@media(max-width:1510px){#recordRoom .rs-nav #roomVoice60 span{display:none}}
+@media(max-width:1100px){#recordRoom .rs-nav #roomVoice60{padding:0 5px}}
+@media(max-width:760px){
+  #voice60 .v60Head,#voice60 .v60Work,#voice60 .v60Columns{grid-template-columns:minmax(0,1fr);gap:10px}
+  #voice60 .v60Head,#voice60 .v60Card{padding:12px}
+  #voice60 .v60Numbers{grid-template-columns:1fr 1fr}
+  #voice60 .v60Toolbar .v49Listen{width:100%}
+  #voice60 .v60Toolbar .v49Listen button{flex:1;padding-inline:3px;font-size:12px}
+  #voice60 .v60Toolbar select{max-width:none}
+  #voice60 .v60List b{max-width:115px}
+  #voice60 .v60List>div{gap:6px}
+  #voice60 .v60Modes button{padding:0 4px}
+  #voice60 #v60Apply{margin-left:0}
+  #voice60 h3{font-size:19px}
+}
+@media(max-width:535px){
+  #playerHeader #railVoice60{display:none}
+  #recordRoom .rs-nav #roomVoice60{display:inline-flex;padding:0}
+  #recordRoom .rs-top{grid-template-columns:auto minmax(0,1fr) auto}
+  #recordRoom .rs-project{min-width:0;overflow:hidden}
+  #voice60 .v60Toolbar .v49Listen button{font-size:11px}
+}
+@media(max-height:740px) and (min-width:781px){#playerHeader nav .navBtn{height:37px}}
+
+@media(max-width:460px){
+  #recordRoom .rs-top{grid-template-columns:auto minmax(0,1fr);gap:6px}
+  #recordRoom .rs-project{display:none}
+  #recordRoom .rs-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;min-width:0}
+  #recordRoom .rs-nav button,#recordRoom .rs-nav #roomExport,#recordRoom .rs-nav #roomVoiceColor{width:100%;min-width:0;padding:0}
+}
+@media(max-width:367px){#recordRoom .rs-brand .rs-logo{display:none}#recordRoom .rs-nav{gap:1px}}

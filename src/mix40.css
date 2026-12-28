@@ -1,0 +1,77 @@
+/* Group channels and the shared output strip use the same draft controls. */
+#rackOverview .mxLinks:has(#openMix40){flex-wrap:wrap;justify-content:flex-end}
+#openMix40[aria-pressed=true]{background:#c5f86614;color:var(--lime);border-color:#c5f86642}
+@media(max-width:860px){
+  #rackOverview .mxIntro:has(#openMix40){flex-direction:column;align-items:stretch;gap:12px}
+  #rackOverview .mxLinks:has(#openMix40){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));width:100%;gap:6px}
+  #rackOverview .mxLinks:has(#openMix40) button{min-width:0;justify-content:center;font-size:12px;padding-inline:5px}
+  #rackOverview .mxLinks:has(#openMix40) button svg{width:14px;height:14px}
+  #rackOverview .mxLinks:has(#openMix40) #openRack{grid-column:auto/span 1}
+}
+@media(max-width:490px){
+  #rackOverview .mxLinks:has(#openMix40) #openRack{grid-column:1/-1}
+}
+#panel:has(#mix40Studio){width:min(1110px,96vw);max-height:95dvh;background:#16181e;overflow:hidden}
+#panel:has(#mix40Studio) .modalHead{min-height:52px;padding:12px 20px;border-bottom:1px solid #ffffff14}
+#panel:has(#mix40Studio) #panelContent{padding:0 20px;overflow-x:hidden;scroll-padding-bottom:78px}
+#mix40Studio{--b40line:#ffffff17;--b40dim:#abb5c6;letter-spacing:0;line-height:1.35;font-size:13px}
+#mix40Studio [hidden]{display:none!important}
+.b40Toolbar,.b40Compare,.b40StripTop,.b40Meta,.b40Analysis,#mix40Studio .foot{display:flex;align-items:center;gap:10px}
+.b40Toolbar{padding:14px 0 13px;flex-wrap:wrap}
+.b40Toolbar button,.b40Analysis button{font-size:13px;min-height:35px;white-space:nowrap}
+.b40Toolbar #mix40Reset{margin-left:auto}
+.b40Compare{border:1px solid var(--b40line);gap:2px;padding:3px;border-radius:10px;background:#101216}
+.b40Compare button.chip{border-color:transparent;background:none;color:var(--b40dim);min-height:29px}
+.b40Compare button.chip[aria-pressed=true],#mix40On[aria-pressed=true]{background:#c8f75a1c;color:var(--lime)}
+.b40Main{display:grid;grid-template-columns:minmax(0,4fr) minmax(176px,1.12fr);gap:14px}
+.b40Strips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.b40Strip,.b40Master{--accent:#92d4fe;min-width:0;border:1px solid var(--b40line);border-radius:14px;padding:13px 14px 19px;background:#1e2129;box-shadow:inset 0 2px 0 var(--accent)}
+.b40Strip[data-strip=harmony]{--accent:#c2abff}
+.b40Strip[data-strip=adlib]{--accent:#ffa879}
+.b40Strip[data-strip=bed]{--accent:#73dbbd}
+.b40Master{--accent:var(--lime);background:linear-gradient(155deg,#293023,#1d2221 72%)}
+.b40StripTop,.b40Meta{justify-content:space-between;gap:4px}
+.b40StripTop{min-height:30px;color:var(--accent);font-size:14px}
+.b40StripTop button{width:27px;height:27px;min-height:0;display:grid;place-items:center;border:1px solid var(--b40line);border-radius:7px;background:#ffffff08;color:#cad2df;font:600 12px/1 system-ui}
+.b40StripTop button[aria-pressed=true]{background:#f7af7d;color:#2c1308}
+.b40Strip.muted .b40Control{opacity:.57}
+.b40Meta,.b40StripTop small{font-size:11px;color:var(--b40dim);font-variant-numeric:tabular-nums;margin:5px 0}
+.b40Bar{height:5px;border-radius:4px;overflow:hidden;background:#0d1016;margin:8px 0 12px}
+.b40Bar i{display:block;width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform 90ms linear}
+.b40Master .b40Bar{margin-top:28px}
+.b40Control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 3px;padding:9px 0 8px;min-width:0;color:#c1cad9;font-size:12px}
+.b40Control output{color:var(--accent);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.b40Control input[type=range]{--fill:var(--accent);grid-column:1/-1;width:100%;min-width:0;margin:6px 0 3px}
+.b40Control:nth-last-child(2){border-top:1px solid var(--b40line);margin-top:6px;padding-top:12px}
+.b40Analysis{margin-top:14px;border:1px solid var(--b40line);border-radius:12px;background:#1b1e25;padding:11px 16px;justify-content:space-between;gap:12px}
+.b40Grid{display:grid;grid-template-columns:repeat(3,1fr);flex:1;min-width:0;gap:15px}
+.b40Grid>div{display:grid;gap:3px;min-width:0}
+.b40Grid small,.b40Grid i{color:var(--b40dim);font-size:11px;font-style:normal}
+.b40Grid b{font-size:15px;font-variant-numeric:tabular-nums}
+#mix40Progress{width:100%;height:5px;accent-color:var(--lime);display:block;margin-top:10px}
+#mix40Status{font-size:12px;color:#b9c2d1;line-height:1.55;padding:10px 0}
+#mix40Studio .foot{position:sticky;bottom:0;z-index:2;background:#16181efa;justify-content:space-between;padding:12px 0 15px}
+#mix40Studio .foot button{font-size:14px}
+@media(max-width:920px){
+  .b40Main{grid-template-columns:1fr;gap:10px}
+  .b40Master{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 14px;padding-bottom:12px}
+  .b40Master .b40StripTop{grid-column:1/3}
+  .b40Master .b40Bar{grid-column:3/-1;margin:12px 0}
+  .b40Master .b40Control{margin:0;border:0;padding:4px 0}
+  .b40Master .b40Control output{grid-column:1/-1;text-align:left}
+  .b40Strip,.b40Master{padding-inline:11px}
+}
+@media(max-width:680px){
+  #panel:has(#mix40Studio) #panelContent{padding:0 12px}
+  .b40Strips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b40Master{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b40Master .b40Bar,.b40Master .b40StripTop{grid-column:1/-1}
+  .b40Master .b40Bar{margin:0}
+  .b40Analysis{display:block;padding:11px}
+  .b40Analysis button{width:100%;margin-top:12px}
+  .b40Grid{gap:7px}
+  .b40Grid b{font-size:12px}
+  .b40Control{font-size:11px}
+  .b40Toolbar{gap:6px}
+  .b40Toolbar button{font-size:12px}
+}
