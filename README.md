@@ -1,5 +1,11 @@
 <p align="center">
-  <img src="docs/showcase/rapsync.png" width="100%" alt="RapSync 合拍 · 多轨人声工作站">
+  <a name="studio-top"></a>
+  <a href="#快速开始">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/studio-still.webp">
+      <img src="docs/showcase/studio-motion.webp" width="100%" alt="RapSync Studio 合拍，多轨人声工作站。转动的透明磁带、录音电平与波形。点击查看快速开始。">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -8,36 +14,68 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v6.1.4"><strong>v6.1.4 正式版</strong></a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张功能动图</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a> &nbsp;·&nbsp; <a href="LICENSE">MIT</a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v6.1.4"><strong>v6.1.4</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张动图</strong></a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a>
+</p>
+
+<p align="center">
+  <a href="#studio-record"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/chapter-record-still.webp"><img src="docs/showcase/chapter-record-motion.webp" width="32%" alt="01 录音与剪辑"></picture></a>
+  <a href="#studio-pitch"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/chapter-pitch-still.webp"><img src="docs/showcase/chapter-pitch-motion.webp" width="32%" alt="02 修音与和声"></picture></a>
+  <a href="#studio-mix"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/chapter-mix-still.webp"><img src="docs/showcase/chapter-mix-motion.webp" width="32%" alt="03 混音与母带"></picture></a>
+</p>
+
+<p align="center">
+  录音、剪辑、混音，全在本机完成。<br>
+  <sub>社区版　·　无需注册　·　支持离线使用</sub>
 </p>
 
 <br>
 
+<a name="studio-record"></a>
 <h2 align="center">录下主唱，再和自己合唱。</h2>
 <p align="center">
-  循环录一句，挑出最喜欢的那一遍。<br>
-  按住 Ctrl 拖到另一轨，原片段留在原位。
+  框住一句，循环唱几遍，挑出最喜欢的那一遍。<br>
+  按住 <kbd>Ctrl</kbd> 拖到和声轨，松手时吸附到同一拍。
 </p>
 
 <p align="center">
-  <a href="docs/showcase/timeline.png">
+  <a href="docs/guide/editing.md#demo-timeline">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/timeline.png">
-      <img src="docs/showcase/timeline.gif" width="100%" alt="跨轨复制演示。将绿色主唱片段拖到和声轨，吸附到相同时间，再点撤回复原。">
+      <img src="docs/showcase/timeline.gif" width="100%" alt="在时间线上把绿色主唱片段复制到和声轨，对齐起点，再撤回操作。">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="docs/guide/takes.md#demo-loop">循环录制</a>　 ·　 <a href="docs/guide/editing.md#demo-clip">片段剪辑</a>　 ·　 <a href="docs/guide/takes.md#demo-whole">录音对齐</a>
+  <a href="docs/guide/takes.md#demo-loop">循环录音</a>　·　<a href="docs/guide/takes.md#demo-comp">多遍选句</a>　·　<a href="docs/guide/editing.md#demo-timeline">跨轨剪辑</a>　·　<a href="docs/guide/takes.md#demo-whole">录音对齐</a>
 </p>
 
 <br>
 
-<h2 align="center">到了副歌，换一个人唱。</h2>
+<a name="studio-pitch"></a>
+<h2 align="center">只修偏掉的音，留下喜欢的滑音。</h2>
+<p align="center">
+  在钢琴卷帘里选中一个音，上下拖动调整音高。<br>
+  按住 <kbd>Shift</kbd> 微调，前后的唱法都保留。
+</p>
+
+<p align="center">
+  <a href="docs/guide/pitch.md#demo-notes">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/demos/notes.webp">
+      <img src="docs/demos/notes.gif" width="100%" alt="在音高编辑器里选中一段主唱，查看音高曲线，单独调整音符。">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/guide/pitch.md#demo-key">确认调式</a>　·　<a href="docs/guide/pitch.md#demo-autotone">Auto Tone</a>　·　<a href="docs/guide/pitch.md#demo-notes">逐音修整</a>　·　<a href="docs/guide/creative.md#demo-chords">生成和声</a>
+</p>
+
+<h3 align="center">到了副歌，换一个人唱。</h3>
 <p align="center">
   在两句之间切开，给下一段选歌手 B。<br>
-  同一个人唱主歌和副歌，也能用两套声音。
+  一个人唱完整首歌，也能让主歌和副歌各用一套混音。
 </p>
 
 <p align="center">
@@ -50,75 +88,88 @@
 </p>
 
 <p align="center">
-  <a href="docs/guide/vocal.md#demo-plan">双人分段</a>　 ·　 <a href="docs/guide/vocal.md#demo-fit">个性化混音</a>　 ·　 <a href="docs/guide/vocal.md#demo-upgrade">旧工程更新</a>
+  <a href="docs/guide/vocal.md#demo-plan">双人分段</a>　·　<a href="docs/guide/vocal.md#demo-fit">个性化混音</a>　·　<a href="docs/guide/vocal.md#demo-upgrade">旧工程更新</a>
 </p>
 
 <br>
 
-<h2 align="center">想要的音色，自己拧出来。</h2>
-<p align="center">
-  从 26 组人声预设里挑一个起点。<br>
-  先调中频，再试试压缩和混响。
-</p>
-
-<p align="center">
-  <a href="docs/showcase/effects.png">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/effects.png">
-      <img src="docs/showcase/effects.gif" width="100%" alt="效果器工作台演示。拖动中频旋钮，观察均衡曲线变化，再切换到压缩器和空间混响。">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="docs/guide/pitch.md#demo-notes">逐音修整</a>　 ·　 <a href="docs/guide/pitch.md#demo-voices">声音档案</a>　 ·　 <a href="docs/guide/creative.md#demo-rap">说唱特效</a>
-</p>
-
-<br>
-
+<a name="studio-mix"></a>
 <h2 align="center">主唱近一点，和声远一点。</h2>
 <p align="center">
-  推起和声，向左挪一点声像。<br>
-  点一下「独听」，只听这一轨的细节。
+  从 26 组人声预设里选一个起点，试着削一点低中频。<br>
+  接上压缩和混响，再用 A/B 对比两种声音。
 </p>
 
 <p align="center">
-  <a href="docs/showcase/mixer.png">
+  <a href="docs/guide/mix.md#demo-effects">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/mixer.png">
-      <img src="docs/showcase/console.gif" width="100%" alt="调音台演示。推高和声轨音量，左右调整声像，开启独听后恢复全部声部。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/effects.png">
+      <img src="docs/showcase/effects.gif" width="100%" alt="拖动中频旋钮，观察均衡曲线变化，再切换到压缩器和空间混响。">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="docs/guide/mix.md#demo-console">调音台</a> &nbsp;·&nbsp; <a href="docs/showcase/mastering.png">查看母带界面</a> &nbsp;·&nbsp; <a href="docs/guide/mix.md#demo-bus">分组总线</a>
+  <a href="docs/guide/pitch.md#demo-voices">声音档案</a>　·　<a href="docs/guide/creative.md#demo-rap">说唱特效</a>　·　<a href="docs/guide/mix.md#demo-rack">效果链排序</a>　·　<a href="docs/guide/mix.md#demo-ab">A/B 对比</a>
 </p>
 
-<br>
-
-<h2 align="center">一间小屋，还是一座大厅？</h2>
+<h3 align="center">给每条轨道留个位置。</h3>
 <p align="center">
-  先听字头，再听声音消失的那一刻。<br>
-  从近场小屋切到明亮板式，拧长尾音，再试空旷大厅。
+  推起和声，向左挪一点声像。点一下「独听」，只听这一轨。<br>
+  准备导出时，关掉独听，再检查全曲响度和峰值。
 </p>
+
+<p align="center">
+  <a href="docs/guide/mix.md#demo-console">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/mixer.png">
+      <img src="docs/showcase/console.gif" width="100%" alt="推高和声轨音量，左右调整声像，开启独听后恢复全部声部。">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/guide/mix.md#demo-console">调音台</a>　·　<a href="docs/guide/mix.md#demo-bus">分组总线</a>　·　<a href="docs/guide/mix.md#demo-master">母带响度</a>　·　<a href="docs/guide/studio.md#demo-export">混音与分轨导出</a>
+</p>
+
+<details>
+<summary><strong>再看两段演示</strong>　混响空间与母带限幅</summary>
+
+#### 一间小屋，还是一座大厅？
+
+先听字头，再听声音消失的那一刻。从近场小屋切到明亮板式，拧长尾音，再试空旷大厅。
 
 <p align="center">
   <a href="docs/guide/fx-space.md#demo-fx-reverb">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/demos/fx-reverb.webp">
-      <img src="docs/demos/fx-reverb.gif" width="100%" alt="空间混响设备的三组起点和尾音旋钮演示。">
+      <img src="docs/demos/fx-reverb.gif" width="100%" alt="空间混响设备的三组快捷设置和尾音旋钮演示。">
     </picture>
   </a>
 </p>
 
+[空间混响](docs/guide/fx-space.md#demo-fx-reverb)　·　[节拍延迟](docs/guide/fx-space.md#demo-fx-delay)　·　[空间 XY](docs/guide/mix.md#demo-space)
+
+#### 给最后一版留出余量
+
+设置目标响度和限幅上限，点「分析全曲并生成母带」。切回原混音比较，听听鼓点和人声的起伏是否还在。
+
 <p align="center">
-  <a href="docs/guide/fx-space.md#demo-fx-reverb">空间混响</a>　 ·　 <a href="docs/guide/fx-space.md#demo-fx-delay">节拍延迟</a>　 ·　 <a href="docs/guide/mix.md#demo-space">空间 XY</a>
+  <a href="docs/guide/mix.md#demo-master">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/demos/master.webp">
+      <img src="docs/demos/master.gif" width="100%" alt="母带面板中调整响度目标和限幅设置的操作演示。">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><sub>以上动图录自社区版，使用合成测试数据。完整图鉴提供静态大图和逐项操作说明。</sub></p>
+[母带大图](docs/showcase/mastering.png)　·　[导出前检查](docs/guide/studio.md#demo-check)　·　[导出视频](docs/guide/studio.md#demo-video)
 
-<p align="center"><img src="docs/showcase/signal.svg" width="72%" alt=""></p>
+</details>
+
+<p align="center"><sub>实机演示使用合成测试工程，全部静音。开启系统的「减少动态效果」后，支持该设置的浏览器会显示静态图。</sub></p>
+
+<p align="center"><a href="#studio-top"><img src="docs/showcase/signal.svg" width="72%" alt="回到合拍首页顶部"></a></p>
 
 ## 功能图鉴
 
@@ -249,5 +300,5 @@ python -m http.server 8765 --bind 127.0.0.1
 <br>
 
 <p align="center">
-  <sub>RapSync Community &nbsp;·&nbsp; <a href="LICENSE">MIT 许可证</a> &nbsp;·&nbsp; <a href="THIRD_PARTY.md">第三方许可</a></sub>
+  <sub><a href="#studio-top">↑ 回到顶部</a> &nbsp;·&nbsp; RapSync Community &nbsp;·&nbsp; <a href="LICENSE">MIT 许可证</a> &nbsp;·&nbsp; <a href="THIRD_PARTY.md">第三方许可</a></sub>
 </p>
