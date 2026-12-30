@@ -6,7 +6,7 @@ function mixSceneSafe(raw){
     id:Number.isSafeInteger(x?.id)?x.id:null,index:i,name:mixSceneText(x?.name),volume:clamp(Number(x?.volume)||0,0,1.5),pan:clamp(Number(x?.pan)||0,-100,100),mute:!!x?.mute,solo:!!x?.solo,
     fitOrigin:Number.isFinite(x?.fitOrigin)&&Math.abs(x.fitOrigin)<=3600?x.fitOrigin:null,
     bypassVoiceTools:typeof x?.bypassVoiceTools==='boolean'?x.bypassVoiceTools:undefined,
-    automation:safeAutomation(x?.automation),fxBypass:!!x?.fxBypass,macro:safeTrackMacro(x?.macro),polish:vpSafe(x?.polish),profile:typeof x?.profile==='string'?x.profile.slice(0,80):'',singer:mixSceneText(x?.singer).slice(0,16),pluginChain:Array.isArray(x?.pluginChain)?x.pluginChain.slice(0,32):null,rack:typeof safeRack==='function'?safeRack(x?.rack):null,autoTone:historyClone(x?.autoTone||null),voiceFit:typeof vfSafeFit==='function'?vfSafeFit(x?.voiceFit):null,voiceColor:vcSafe(x?.voiceColor)
+    route64:storedRoute64(x?.route64),automation:safeAutomation(x?.automation),fxBypass:!!x?.fxBypass,macro:safeTrackMacro(x?.macro),polish:vpSafe(x?.polish),profile:typeof x?.profile==='string'?x.profile.slice(0,80):'',singer:mixSceneText(x?.singer).slice(0,16),pluginChain:Array.isArray(x?.pluginChain)?x.pluginChain.slice(0,32):null,rack:typeof safeRack==='function'?safeRack(x?.rack):null,autoTone:historyClone(x?.autoTone||null),voiceFit:typeof vfSafeFit==='function'?vfSafeFit(x?.voiceFit):null,voiceColor:vcSafe(x?.voiceColor)
   })):[];
   const name=mixSceneText(raw.name);if(!name)return null;
   return {id:mixSceneText(raw.id)||crypto.randomUUID(),name,createdAt:Number.isFinite(raw.createdAt)?raw.createdAt:Date.now(),tracks,fxBypass:!!raw.fxBypass,fx:typeof safeFX==='function'?safeFX(raw.fx):historyClone(raw.fx),mixProfile:typeof raw.mixProfile==='string'?raw.mixProfile:null,vocalPlan:historyClone(raw.vocalPlan)};
@@ -28,7 +28,7 @@ function projectMixScenes(info,tracks){
   return scenes;
 }
 function mixSceneCapture(name){
-  return mixSceneSafe({id:crypto.randomUUID(),name,createdAt:Date.now(),fxBypass:state.fxBypass,fx:state.fx,mixProfile:state.mixProfile,vocalPlan:state.vocalPlan,tracks:state.tracks.map((t,i)=>({id:t.id,index:i,name:t.name,automation:t.automation,volume:t.volume,pan:t.pan,mute:t.mute,solo:t.solo,fxBypass:t.fxBypass,macro:trackMacro(t),polish:vpSafe(t.polish),profile:t.profile,singer:t.singer,pluginChain:t.pluginChain,rack:t.rack,autoTone:t.autoTone,voiceFit:t.voiceFit,fitOrigin:t.offset,bypassVoiceTools:!!t.bypassVoiceTools,voiceColor:t.voiceColor}))});
+  return mixSceneSafe({id:crypto.randomUUID(),name,createdAt:Date.now(),fxBypass:state.fxBypass,fx:state.fx,mixProfile:state.mixProfile,vocalPlan:state.vocalPlan,tracks:state.tracks.map((t,i)=>({id:t.id,index:i,name:t.name,route64:t.route64,automation:t.automation,volume:t.volume,pan:t.pan,mute:t.mute,solo:t.solo,fxBypass:t.fxBypass,macro:trackMacro(t),polish:vpSafe(t.polish),profile:t.profile,singer:t.singer,pluginChain:t.pluginChain,rack:t.rack,autoTone:t.autoTone,voiceFit:t.voiceFit,fitOrigin:t.offset,bypassVoiceTools:!!t.bypassVoiceTools,voiceColor:t.voiceColor}))});
 }
 function mixSceneApply(scene){
   const safe=mixSceneSafe(scene);if(!safe)return false;
@@ -38,7 +38,7 @@ function mixSceneApply(scene){
     for(const [i,entry] of safe.tracks.entries()){
       const t=entry.id==null?state.tracks[i]:state.tracks.find(x=>!used.has(x)&&x.id===entry.id);
       if(!t)continue;used.add(t);
-      Object.assign(t,{automation:safeAutomation(entry.automation,state.duration),volume:entry.volume,pan:entry.pan,mute:entry.mute,solo:entry.solo,fxBypass:entry.fxBypass,macro:safeTrackMacro(entry.macro),polish:voiceEligible(t)?vpSafe(entry.polish):null,profile:entry.profile,singer:entry.singer,pluginChain:entry.pluginChain?.slice()||null,rack:safeRack(entry.rack),autoTone:historyClone(entry.autoTone),voiceFit:vfSafeFit(entry.voiceFit),voiceColor:voiceEligible(t)?vcSafe(entry.voiceColor):null});
+      Object.assign(t,{route64:storedRoute64(entry.route64),automation:safeAutomation(entry.automation,state.duration),volume:entry.volume,pan:entry.pan,mute:entry.mute,solo:entry.solo,fxBypass:entry.fxBypass,macro:safeTrackMacro(entry.macro),polish:voiceEligible(t)?vpSafe(entry.polish):null,profile:entry.profile,singer:entry.singer,pluginChain:entry.pluginChain?.slice()||null,rack:safeRack(entry.rack),autoTone:historyClone(entry.autoTone),voiceFit:vfSafeFit(entry.voiceFit),voiceColor:voiceEligible(t)?vcSafe(entry.voiceColor):null});
       if(t.fitFollowsTrack&&entry.fitOrigin!=null)t.voiceFit=vfShiftRanges(t.voiceFit,t.offset-entry.fitOrigin);
       if(entry.bypassVoiceTools!=null)t.bypassVoiceTools=entry.bypassVoiceTools;
       if(!autoToneActive(t)||!toneReady(t))clearAutoTone(t);

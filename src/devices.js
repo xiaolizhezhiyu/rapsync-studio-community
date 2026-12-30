@@ -221,6 +221,9 @@ async function setOutputDevice(id,notify=true,manual=true){
   try{
     await action;
     if(room.outputPromise!==action)return false;
+    if(value!==previous&&room.retro62){
+      releaseInput().catch(deviceError);roomTransport();
+    }
     room.outputDevice=value;room.outputManual=manual;
     room.outputLabel=room.audioDevices?.find(d=>d.deviceId===value)?.label||'';
     if(manual)projectSettingsChanged("伴奏输出","output");

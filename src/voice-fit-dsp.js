@@ -405,6 +405,7 @@ function vfPost(ctx,node,dest,fit,env,local,when,rate,seconds,songStart,weight=1
   else output.gain.value=vfAmp(fit.trim);
 }
 function vfGroupGain(t,buses){
+  if(typeof mixLevel64==='function')return mixLevel64(t,buses);
   const group=buses?.on&&typeof mix40Group==='function'?buses.groups?.[mix40Group(t)]:null;
   return group?.mute?0:group?vfAmp(group.level):1;
 }

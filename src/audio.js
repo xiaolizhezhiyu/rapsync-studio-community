@@ -91,10 +91,17 @@ function audibleWithSolo(t,solo){
 function audible(t){return audibleWithSolo(t,activeSolo())}
 function mixValue(t){return audible(t)?t.volume:0}
 function batchGain(t,solo){return audibleWithSolo(t,solo)?t.volume:0}
+function monitorGain62(t,solo){
+  if(typeof mix40Session!=='undefined'&&mix40Session?.focus64&&!autoGroup64(t))return 0;
+  return batchGain(t,solo)*(typeof cueFactor62==='function'?cueFactor62(t):1);
+}
 function updateGains(){
   if($('vfUpgrade'))vfUpgradeRefresh();
   const solo=activeSolo(),now=ac.currentTime;
-  for(const t of state.tracks)if(t.gain)t.gain.gain.setTargetAtTime(batchGain(t,solo),now,.009);
+  for(const t of state.tracks)if(t.gain){
+    t.gain.gain.setTargetAtTime(monitorGain62(t,solo),now,.009);
+    if(t.gain._pre64)t.gain._pre64.gain.setTargetAtTime(preLevel64(t,solo),now,.009);
+  }
   out.gain.setTargetAtTime(state.muted?0:state.level,ac.currentTime,.009);
   vfRefreshDucking();
   if(nativeDesktop)windowsSound.monitor();
@@ -145,14 +152,15 @@ function beatTime(n){
   const prev=s.anchor+(next.beat-1-s.beat)*60/s.bpm;
   return prev+(n-next.beat+1)*(next.start-prev);
 }
-let lastClockPaint=null;
+let lastClockPaint=null,lastKeyPaint65=null;
 function paintSongClock(){
   const seg=clockAt();
+  const key=songKeyMap65()?.findLast(r=>r.start<=state.time);
+  if(key!==lastKeyPaint65){lastKeyPaint65=key;paintSongKey()}
   if(lastClockPaint===seg)return;
   lastClockPaint=seg;
   const label=bpmAt()+' BPM';
   $('tempo').textContent=label;$('roomBpm').textContent=label;
-  if(state.keySource==='library')paintSongKey();
   paintMetro();
 }
 function connectTrack(ctx,source,output,t,when=0,start=null,rate=1){
@@ -162,6 +170,42 @@ function connectTrack(ctx,source,output,t,when=0,start=null,rate=1){
   source.connect(p);p.connect(output);
   if(ctx===ac)source._stripPan=p;
 }
+// Canonical strip order for live, mixdown and bus prints. Cached sources
+// already include the instrument/rack, never the send taps or automation.
+function wireTrack70(ctx,t,src,gain,{when,songAt,rate=1,cfg,solo=false,fade=0,at=when,side=null,cached=false,insert=false,lag=0,output}){
+  const strip=faderInput64(ctx,gain,t,cfg,solo,at,fade);
+  const input=insert?ctx.createGain():strip;
+  let graph=null;
+  if(cached){src.connect(input);src._frozen=true}
+  else graph=voiceChain(ctx,src,input,t,when,songAt,rate,side,cfg);
+  if(insert)liveRoute47(input,t).connect(strip);
+  connectTrack(ctx,gain,output(gain._pre64),t,when+lag,songAt,rate);
+  return graph;
+}
+function planTracks70(tracks,cfg){
+  const solo=tracks.some(t=>trackFrames(t)&&t.solo);
+  const audible=t=>!!trackFrames(t)&&!t.mute&&(!solo||t.solo)&&(t.volume>0||hasPre64(t,cfg));
+  const routed=tracks.filter(audible);
+  return {solo,audible,routed,side:routed.filter(t=>t.volume>0)};
+}
+async function prepareBatch70(list){
+  let next=0,failed=false;
+  async function pump(){
+    while(!failed&&next<list.length){
+      try{await prepareTrackAudio(list[next++])}catch(e){failed=true;throw e}
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(3,list.length)},pump));
+}
+function engineState70(){
+  const io=windowsSound?.counters(),instruments=state.tracks.filter(t=>t.score68);
+  return {host:nativeDesktop?'Windows':'Web',sampleRate:ac.sampleRate,exportRate:48000,
+    context:ac.state,playing:!!state.playing,recording:!!state.recording,tracks:state.tracks.length,
+    instruments:instruments.length,notes:instruments.reduce((a,t)=>a+t.score68.notes.length,0),
+    sources:sources.length,outputQueueMs:timingQueue61()??null,
+    underruns:io?.output?io.xruns:null,inputDroppedFrames:io?.input?io.drops:null,
+    realtimeInsert:!!liveActive47(),insertDelaySamples:Math.round(renderLag47*48000)};
+}
 function startTrackSource(t,at,position,fade=0,solo=activeSolo()){
   const local=position-t.offset;
   const frozen=state.rate===1&&typeof cachedFreeze==='function'&&!t._macroPreview?cachedFreeze(t):null;
@@ -169,15 +213,12 @@ function startTrackSource(t,at,position,fade=0,solo=activeSolo()){
   if(!trackFrames(t)||local>=(frozen?.duration??stream?.duration??trackDuration(t)))return;
   const s=stream?diskSource47(t,stream):ac.createBufferSource(),gain=ac.createGain(),when=at+Math.max(0,-local)/state.rate;
   if(!stream)s.buffer=frozen||bufferForTrack(t);s.playbackRate.value=state.rate;
-  if(fade){gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(batchGain(t,solo),at+fade)}
-  else gain.gain.value=batchGain(t,solo);
+  if(fade){gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(monitorGain62(t,solo),at+fade)}
+  else gain.gain.value=monitorGain62(t,solo);
   const live=typeof liveActive47==='function'?liveActive47():null;
-  const input=live||renderLag47>0?ac.createGain():gain;
-  if(frozen||stream){s.connect(input);s._frozen=true}
-  else s._rackGraph=voiceChain(ac,s,input,t,when,Math.max(t.offset,position),state.rate);
-  const group=typeof mix40Destination==='function'?mix40Destination(ac,bus,t):bus;
-  if(live||renderLag47>0)liveRoute47(input,t).connect(gain);
-  connectTrack(ac,gain,group,t,when+renderLag47,Math.max(t.offset,position),state.rate);
+  s._rackGraph=wireTrack70(ac,t,s,gain,{when,songAt:Math.max(t.offset,position),at,fade,solo,
+    rate:state.rate,cfg:mix40SideConfig(ac),cached:!!(frozen||stream),insert:!!live||renderLag47>0,
+    lag:renderLag47,output:pre=>mix40Destination(ac,bus,t,pre)});
   t.gain=gain;t._source=s;s.start(when,Math.max(0,local));sources.push(s);
 }
 function schedule(at=0){
@@ -186,6 +227,7 @@ function schedule(at=0){
   resetMotion();vpPrimeTracks();
   const solo=activeSolo();
   anchor=Math.max(ac.currentTime+.018,at);startPoint=state.time;lastBeat=Math.ceil(beatIndex(startPoint)-.005)-1;
+  if(room.retro62)anchorRetro62(room.retro62);
   for(const t of state.tracks){
     // An edit can land between a transport seek and the offline color pass.
     // Never substitute the dry take for a still-pending conversion.
@@ -206,8 +248,10 @@ function refreshTrackSound(t){
   if(!old||!gain)return;
   gain.gain.cancelScheduledValues(at);gain.gain.setValueAtTime(gain.gain.value,at);
   gain.gain.linearRampToValueAtTime(0,at+fade);
+  const pre=gain._pre64?.gain;
+  if(pre){pre.cancelScheduledValues(at);pre.setValueAtTime(pre.value,at);pre.linearRampToValueAtTime(0,at+fade)}
   try{old.stop(at+fade+.002)}catch{}
-  setTimeout(()=>{old._rackGraph?.dispose();old.disconnect();gain.disconnect();const i=sources.indexOf(old);if(i!==-1)sources.splice(i,1)},Math.max(50,1000*(at+fade-ac.currentTime)+25));
+  setTimeout(()=>{old._rackGraph?.dispose();old.disconnect();gain._pre64?.disconnect();gain.disconnect();const i=sources.indexOf(old);if(i!==-1)sources.splice(i,1)},Math.max(50,1000*(at+fade-ac.currentTime)+25));
 }
 function paintPlay(){
   if($('mix40Play'))mix40PaintPlay();
@@ -233,12 +277,16 @@ function play(at=0){
     const request=++playbackRequest;playPending=true;paintPlay();
     if(typeof primeDisk47==='function')primeDisk47(state.time);
     if(pending.length)toast('正在准备人声回听…');
-    Promise.all([ensureMonitorOutput(),...pending.map(prepareTrackAudio)]).then(()=>{
+    Promise.all([ensureMonitorOutput(),prepareBatch70(pending)]).then(()=>{
       if(request!==playbackRequest)return;
       playPending=false;
       if(!state.playing)play(at);
     }).catch(e=>{
-      if(request===playbackRequest){playPending=false;paintPlay();deviceError(e)}
+      if(request===playbackRequest){
+        playPending=false;
+        if(room.seamPreview63!=null){state.time=room.seamPreview63;room.seamPreview63=null;state.reviewEnd=null;paintTime()}
+        paintPlay();deviceError(e);
+      }
     });
     return;
   }
@@ -247,15 +295,18 @@ function play(at=0){
   state.playing=true;schedule(Number.isFinite(at)?at:0);paintPlay();paintTime();
 }
 function pause(){
-  playbackRequest++;playPending=false;state.reviewEnd=null;
+  playbackRequest++;playPending=false;state.reviewEnd=null;room.seamPreview63=null;
   if(!$('recordRoom').hidden)room.rangePlaying=false;
-  if(state.playing)state.time=clamp(current(),0,state.duration);
+  if(state.playing){
+    state.time=clamp(current(),0,state.duration);
+    if(room.retro62)pauseRetro62(room.retro62);
+  }
   state.playing=false;stopSources();paintPlay();paintTime();
 }
 function toggle(){if(state.recording)return;state.playing||playPending?pause():play()}
 function seek(t){
   if(state.recording)return;
-  state.reviewEnd=null;
+  state.reviewEnd=null;room.seamPreview63=null;
   state.time=clamp(t,0,state.duration);
   if(state.playing)schedule();
   else if(typeof primePaused47==='function')primePaused47();
@@ -307,9 +358,13 @@ function paintSong(){
   paintWorkspace();showLyrics();drawWave(true);paintTime();paintLoop();paintMetro();paintVolume();
 }
 function setSong(data){
-  pause();stopSources();Object.assign(state,{freeTimeline:false,libraryId:null,beatOffset:0,tempoMap:null,mixProfile:null,mixScenes:[],vocalPlan:null,fxBypass:false,fx:safeFX(null)},data,{filter:'',loop:false,metro:false,rate:1});
+  songKeyDetection++;
+  if(room.retro62)releaseInput();
+  pause();stopSources();Object.assign(state,{freeTimeline:false,libraryId:null,beatOffset:0,tempoMap:null,key:null,scale:null,keySource:'auto',keyConfidence:0,keyMap65:null,mixProfile:null,mixScenes:[],vocalPlan:null,fxBypass:false,fx:safeFX(null)},data,{filter:'',loop:false,metro:false,rate:1});
 state.mixScenes=safeMixScenes(state.mixScenes);
   state.tempoMap=safeTempoMap(state.tempoMap,state.duration,state.bpm,state.beatOffset);
+  state.keyMap65=safeKeyMap65(state.keyMap65,state.duration);
+  if(state.keyMap65){state.key=state.keyMap65[0].key;state.scale=state.keyMap65[0].scale}
   lastClockPaint=undefined;
   state.mixProfile=voiceById(state.mixProfile)?.id||null;
   state.fx=safeFX(state.fx);
@@ -317,7 +372,6 @@ state.mixScenes=safeMixScenes(state.mixScenes);
   for(const tr of state.tracks)tr.singer=safeSinger(tr.singer);
   state.groups=parseLyrics(state.raw,state.duration);paintRate();paintSong();paintProjectTabs();
 }
-// A new profile needs neither a bundled song nor microphone permission.
 function startBlankStudio(initial=false){
   newSession(initial?'home':'open');
   const tracks=['主唱','和声','Ad-lib'].map(role=>makeBlankLane(role,role));
@@ -334,13 +388,16 @@ function buildWave(w){
   if(lastPixel>=0&&cached?.n===n&&cached.frames===frames&&cached.origin===origin){
     waveData=cached.data;return;
   }
-  const a=source.getChannelData(0);
+  const a=source.getChannelData(0),b=source.numberOfChannels>1?source.getChannelData(1):null;
   let high=0;
   for(let i=0;i<n;i++){
     const at=Math.max(0,Math.floor(i*frames/n)-origin),end=Math.min(a.length,Math.floor((i+1)*frames/n)-origin);
     let s=0,count=0,peak=0;
     const step=Math.max(1,Math.floor((end-at)/600));
-    for(let j=at;j<end;j+=step){const x=Math.abs(a[j]);s+=x*x;peak=Math.max(peak,x);count++}
+    for(let j=at;j<end;j+=step){
+      const x=Math.abs(a[j]),y=b?Math.abs(b[j]):x;
+      s+=(x*x+y*y)*.5;peak=Math.max(peak,x,y);count++;
+    }
     const level=Math.sqrt(s/Math.max(1,count))*.91+peak*.09;
     waveData.push(level);high=Math.max(high,level);
   }
@@ -393,12 +450,23 @@ function drawWave(force=false,position=state.time){
 new ResizeObserver(()=>{if(!$('playerPage').hidden)drawWave(true)}).observe($('waveform'));
 function clickBeat(when,num){
   const o=ac.createOscillator(),g=ac.createGain();
-  o.frequency.value=num%4?920:1320;g.gain.setValueAtTime(.15,when);g.gain.exponentialRampToValueAtTime(.0001,when+.053);
+  o.frequency.value=num%4?920:1320;const level=.15*(typeof cueLevel62==='function'?cueLevel62('click'):1);
+  g.gain.setValueAtTime(level,when);if(level)g.gain.exponentialRampToValueAtTime(.0001,when+.053);
   o.connect(g);g.connect(out);o.start(when);o.stop(when+.06);return o;
 }
 // Audio time is authoritative for recording, loops, seeks and the metronome.
 // Only the displayed cursor interpolates between quantized audio callbacks.
-function resetMotion(){clearCursorGuide();motionStamp=null;lastDetailAt=-Infinity}
+function resetMotion(){clearCursorGuide();motionStamp=null;lastDetailAt=-Infinity;paintDeadline68=0}
+// Only gate visual work. The audio clock, end checks and metronome above
+// the gate still run for every callback, including background guard ticks.
+let motionMode68='auto',paintDeadline68=0;
+function motionFrame68(stamp){
+  if(motionMode68!=='eco')return true;
+  if(paintDeadline68>stamp+.45&&paintDeadline68-stamp<19)return false;
+  const step=1000/60;
+  paintDeadline68=(paintDeadline68>0&&Math.abs(stamp-paintDeadline68)<step?paintDeadline68:stamp)+step;
+  return true;
+}
 function displayTime(t,stamp){
   const dt=(stamp-motionStamp)/1000,rate=state.rate;
   const predicted=motionTime+dt*rate,drift=t-predicted;
@@ -420,9 +488,9 @@ function tick(stamp){
     return;
   }
   if(state.reviewEnd&&t>=state.reviewEnd){
-    const end=state.reviewEnd;pause();state.time=end;paintTime();return;
+    const end=room.seamPreview63??state.reviewEnd;pause();state.time=end;paintTime();return;
   }
-  if(state.loop&&state.active>=0&&t>=(state.shown[state.active+1]?.time??state.duration)){
+  if(room.seamPreview63==null&&state.loop&&state.active>=0&&t>=(state.shown[state.active+1]?.time??state.duration)){
     seek(state.shown[state.active].time);return;
   }
   if(t>=state.duration){
@@ -434,11 +502,12 @@ function tick(stamp){
     const n=Math.floor(beatIndex(t+.08*state.rate));
     if(n>lastBeat){lastBeat=n;clickBeat(Math.max(ac.currentTime,anchor+renderLag47+(beatTime(n)-startPoint)/state.rate),n)}
   }
-  if(stamp==null)return;
+  if(stamp==null||!motionFrame68(stamp))return;
   const position=displayTime(t,stamp);
-  // Update text, cues, and range controls at most once per 1/30 s. Movement
-  // stays at display cadence even during recording and on high refresh panels.
-  if(stamp-lastDetailAt>=1000/30-.5){
+  // Wavehead movement follows the display. Text and controls cost more,
+  // so run them independently even on 144/165/240 Hz displays.
+  const detailHz=motionMode68==='smooth'?60:motionMode68==='eco'?20:30;
+  if(stamp-lastDetailAt>=1000/detailHz-.5){
     lastDetailAt=stamp;paintTime(position);
   }else if(room.active)movePlayhead(position,false);
   else positionWaveHead(position);

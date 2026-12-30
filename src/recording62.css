@@ -1,0 +1,60 @@
+/* Live controls share the transport, but stay available during a take. */
+#recordRoom #cueDesk62{position:relative;height:34px;padding:0 10px;border:1px solid #74799055;border-radius:9px;font-size:12px;white-space:nowrap;color:#d5dce9;background:#222631}
+#recordRoom #cueDesk62 svg{width:17px;height:17px}
+#recordRoom #cueDesk62:is(.trimmed62,[aria-expanded=true]){color:var(--lime);border-color:#b9ec6370;background:#2b3325}
+#recordRoom #cueDesk62.armed62{border-color:#ff8585;color:#ffabab}
+#cueBadge62{position:absolute;right:-4px;top:-10px;font:700 10px var(--mono);padding:2px 4px;border-radius:5px;background:#ff8585;color:#331212}
+#recordRoom .rs-transport button#again62:not(#goTake){width:auto;min-width:40px;padding:0 10px;color:#ffd597;background:#513924;border-radius:16px;white-space:nowrap}
+#cuePanel62{position:fixed;right:clamp(10px,1.6vw,28px);bottom:clamp(79px,11.8vh,122px);width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - clamp(95px,14vh,144px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:35;box-sizing:border-box;background:#191c23;border:1px solid #414653;box-shadow:0 18px 76px #000a;border-radius:18px;padding:18px;color:#f5f6fa;line-height:1.5}
+#cuePanel62 .r62-head,#cuePanel62 .r62-row,#cuePanel62 .r62-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#cueTitle62{font-size:18px;letter-spacing:.02em}
+#cuePanel62 p{margin:9px 0 0;font-size:12px;color:#aeb5c5;line-height:1.6}
+#recordRoom #cuePanel62 button,#recordRoom #cuePanel62 select{padding:6px 10px;font-size:12px;min-height:32px;background:#282d37;border:1px solid #ffffff16;border-radius:8px;color:#dce2ee}
+#recordRoom #cuePanel62 select{padding-right:24px;width:auto}
+#recordRoom #cuePanel62 button:hover:enabled{background:#38404d}
+#recordRoom #cuePanel62 #cueClose62{background:none;border:0;font-size:22px;padding:0;width:30px;color:#bbc4d2}
+#cuePanel62 .r62-buffer{margin:13px 0 16px;background:#101319;border-radius:13px;padding:14px}
+#retroTime62{color:#adb7c3;font:12px var(--mono)}
+#retroBar62{height:5px;background:#343946;border-radius:3px;overflow:hidden;margin:10px 0 14px}
+#retroBar62 i{display:block;height:100%;background:#ff8585}
+#recordRoom #cuePanel62 #retroArm62[aria-pressed=true]{color:#ffb2b2;background:#42262c}
+#recordRoom #cuePanel62 #retroSave62{background:var(--lime);color:#192211;font-weight:700}
+#cueSliders62{display:grid;gap:2px;margin-top:7px}
+#cueSliders62 label{display:grid;align-items:center;gap:10px;grid-template-columns:82px minmax(0,1fr) 43px;min-height:30px;font-size:12px;color:#d5d9e4}
+#recordRoom #cueSliders62 input{width:100%;cursor:pointer;margin:0;--fill:var(--lime)}
+#cueSliders62 output{font:12px var(--mono);text-align:right;color:#cdf496}
+#cuePanel62 .r62-foot{border-top:1px solid #ffffff17;padding-top:13px;margin-top:14px}
+#cuePanel62 kbd{color:#d9dbec88;font:11px var(--mono)}
+@media(max-width:1460px){#recordRoom .rs-monitor{gap:7px}#recordRoom #roomMute span,#recordRoom #roomMonoBtn span{display:none}#recordRoom #roomVolume{width:min(7vw,100px)}}
+@media(max-width:1160px){#cueDesk62 span,#again62 span,#monitorValue{display:none}#recordRoom #cueDesk62{padding:0 7px}#recordRoom .rs-transport button#again62:not(#goTake){padding:0;width:34px;min-width:0}}
+@media(max-width:840px){#recordRoom .rs-monitor{gap:4px}#recordRoom #roomVolume{width:47px}#recordRoom #cueDesk62{padding:0 5px}#recordRoom .rs-transport button#again62:not(#goTake){width:27px}}
+@media(max-width:690px){#recordRoom #roomVolume{display:none}#cuePanel62{padding:13px}#cuePanel62 .r62-buffer{padding:10px}#recordRoom #cuePanel62 button,#recordRoom #cuePanel62 select{font-size:11px;padding:5px 7px}#recordRoom #cuePanel62 select{padding-right:20px}}
+@media(max-width:438px){#recordRoom #cueDesk62{padding:0;width:25px;height:31px}#recordRoom .rs-monitor{gap:1px}#recordRoom .rs-dock{gap:3px}#recordRoom #roomStart{display:none}#recordRoom .rs-transport button#again62:not(#goTake){width:22px}#recordRoom .rs-transport{gap:4px}}
+@media(max-width:379px){#recordRoom #roomNow{font-size:15px}#recordRoom #roomStatus{font-size:10px;gap:3px}#recordRoom .rs-clock{min-width:0;max-width:76px}#recordRoom #goTake{min-width:84px;padding:0 6px;gap:4px}#recordRoom #roomMute,#recordRoom #roomMonoBtn{width:21px}#recordRoom .rs-transport{gap:2px}}
+/* The take picker and the accessible per-segment selects edit one draft. */
+#panel.wide:has(#compLanes62){width:min(1070px,96vw)}
+#compPanel:has(#compLanes62){max-width:none}
+#compPanel:has(#compLanes62)>.between:first-child{flex-wrap:wrap;gap:6px}
+#compPanel:has(#compLanes62)>.between:first-child .hint{margin:0}
+#compPanel:has(#compLanes62)>.between:first-child button{flex-shrink:0}
+#compLanes62{--name:clamp(95px,13vw,172px);border-radius:14px;background:#101319;padding:15px;border:1px solid #ffffff12;min-width:0}
+.c62-top,.c62-buttons,.c62-ruler>div,.c62-buttons label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.c62-top,.c62-ruler>div{justify-content:space-between}
+#compLanes62 .chip,#compLanes62 select{min-height:29px;padding:4px 10px;font-size:12px}
+#compLanes62 select{padding-right:24px;width:auto}
+.c62-buttons label,#compTip62{font-size:12px;color:#aab5c8}
+.c62-row{display:grid;align-items:center;gap:12px;grid-template-columns:var(--name) minmax(0,1fr);padding:3px 0}
+.c62-row>b{font-size:12px;color:var(--take,#c5cbda);font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.c62-ruler{font:11px var(--mono);color:#adb8cb;margin-top:8px}
+.c62-sum>div,.c62-wave{position:relative;overflow:hidden;background:#1c202a;border-radius:5px;height:16px}
+.c62-row i,.c62-wave em{position:absolute;top:0;bottom:0;box-sizing:border-box;pointer-events:none}
+.c62-sum i{box-shadow:inset -1px 0 #13151c}
+#compScroll62{max-height:clamp(128px,31vh,340px);overflow-y:auto;scrollbar-width:thin;margin:4px 0 7px}
+.c62-wave{height:57px;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 12.5%),#181c24}
+.c62-wave i{background:color-mix(in srgb,var(--take) 17%,transparent);border-bottom:3px solid var(--take)}
+.c62-wave canvas{display:block;position:relative;width:100%;height:100%;pointer-events:none}
+.c62-wave em{background:#ffffff29;border:1px solid white;min-width:2px}
+#compScrollTime62{width:100%}
+#compDetails62 summary{cursor:pointer;color:#cbd2e0;font-size:13px;padding:6px 0}
+#compTip62{display:block;line-height:1.6}
+@media(max-width:590px){#compLanes62{padding:10px;--name:77px}.c62-row{gap:6px}.c62-row>b{font-size:11px}.c62-buttons{gap:4px}#compLanes62 .chip{padding:5px 8px}.c62-wave{height:52px}.c62-ruler>div{font-size:10px}}

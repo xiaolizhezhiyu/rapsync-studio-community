@@ -1,5 +1,22 @@
 // Use the separated vocal, not the mastered mix, for dynamics and tone.
 // Performer names are credits. A timbre change is a suggestion, not identification.
+function confirmStemKey65(r,data,k){
+  // Verified user fields never participate in an automatic rewrite. The
+  // native estimate uses separated bass, so keep it as independent evidence.
+  const previous=data.key,auto=r.automatic;
+  data.key=null;
+  if(r.fields.key&&!Object.hasOwn(auto,'key'))return;
+  const conflicts=previous?.key&&previous.keyConfidence>=.6&&k&&
+    (autoToneRoot(previous.key)!==k.root||previous.scale!==k.scale);
+  if(k?.reliable&&(!conflicts||k.gap>.2)){
+    data.key={key:keyRootNames[k.root],scale:k.scale,keyConfidence:analysisRound(k.confidence)};
+  }else if(k?.segments.length||conflicts||k&&r.fields.key&&k.gap>.07&&
+      (autoToneRoot(r.fields.key)!==k.root||r.fields.scale!==k.scale)){
+    for(const field of ['key','scale','keyConfidence'])if(Object.hasOwn(auto,field)){
+      delete auto[field];delete r.fields[field];
+    }
+  }
+}
 function ingestArrange(r,data){
   const f=r.fields,env=data.envelope,auto=r.automatic;
   const assign=(k,v)=>{if(!Object.hasOwn(f,k)||Object.hasOwn(auto,k)){auto[k]=v;f[k]=v}};

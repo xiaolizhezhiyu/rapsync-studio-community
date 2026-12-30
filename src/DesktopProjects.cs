@@ -63,7 +63,10 @@ internal sealed class DesktopProjects {
             if(op=="projectWrite"&&bytes!=null&&args.length>0&&args.length<=bytes.Length)
                 Marshal.Copy(transfer.Buffer,bytes,0,args.length);
             object result=await Task.Run(()=>store.Handle(op,args,bytes));
-            if(op=="projectRead"&&!closing)Marshal.Copy(bytes,0,transfer.Buffer,(int)result);
+            if(op=="projectRead"&&!closing){
+                var piece=result as DesktopProjectStore.TransferPart;
+                Marshal.Copy(bytes,0,transfer.Buffer,piece==null?(int)result:piece.length);
+            }
             Send(new {reply=msg.seq,value=result});
         }catch(DesktopProjectStore.Invalid e){
             Send(new {reply=msg.seq,error=e.Message});
@@ -128,7 +131,13 @@ internal sealed class DesktopProjectStore:IDisposable {
     volatile bool saving;
     internal bool Saving{get{return saving;}}
     internal sealed class Invalid:Exception{internal Invalid(string text):base(text){}}
+    public sealed class TransferPart {
+        public string hash{get;set;}
+        public int length{get;set;}
+    }
     public sealed class Args {
+        public bool aligned{get;set;}
+        public TransferPart[] parts{get;set;}
         public bool deep{get;set;}
         public bool localOnly{get;set;}
         public bool pooled{get;set;}
@@ -321,7 +330,7 @@ internal sealed class DesktopProjectStore:IDisposable {
     string Pool{get{return Path.Combine(root,"MediaPool");}}
     static string Hex(byte[] hash){return BitConverter.ToString(hash).Replace("-","").ToLowerInvariant();}
     static string HashBlock(byte[] data,int count){
-        using(var sha=SHA256.Create())return Hex(sha.ComputeHash(data,0,count));
+        using(var sha=new SHA256Cng())return Hex(sha.ComputeHash(data,0,count));
     }
     string BlockFile(string hash){
         if(hash==null||hash.Length!=64||!ValidId(hash.Substring(0,32))||!ValidId(hash.Substring(32)))throw new Invalid(Broken);
@@ -356,11 +365,19 @@ internal sealed class DesktopProjectStore:IDisposable {
         if(size>=0&&remaining!=0)throw new Invalid(Broken);
         return list;
     }
-    byte[] CheckedBlock(string hash,int length){
+    byte[] CheckedBlock(string hash,int length,byte[] reuse=null){
         string path=BlockFile(hash);Regular(path);
         if(new FileInfo(path).Length!=length)throw new Invalid(Broken);
-        var data=File.ReadAllBytes(path);
-        if(data.Length!=length||HashBlock(data,length)!=hash)throw new Invalid(BlockMismatch);
+        var data=reuse!=null&&reuse.Length>=length?reuse:new byte[length];
+        using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,65536,FileOptions.SequentialScan)){
+            if(input.Length!=length)throw new Invalid(BlockMismatch);
+            for(int at=0;at<length;){
+                int count=input.Read(data,at,length-at);
+                if(count<=0)throw new Invalid(BlockMismatch);
+                at+=count;
+            }
+        }
+        if(HashBlock(data,length)!=hash)throw new Invalid(BlockMismatch);
         return data;
     }
     bool AppendBlock(Args a,byte[] bytes){
@@ -407,6 +424,14 @@ internal sealed class DesktopProjectStore:IDisposable {
         public override bool CanWrite{get{return false;}}
         public override long Length{get{return size;}}
         public override long Position{get{return pos;}set{Seek(value,SeekOrigin.Begin);}}
+        internal TransferPart ReadPiece(byte[] buffer){
+            if(offset!=0||pos>=size||index>=pieces.Count)throw new Invalid(Broken);
+            var p=pieces[index];
+            if(buffer==null||buffer.Length<p.length)throw new Invalid(Broken);
+            store.CheckedBlock(p.hash,p.length,buffer);
+            data=null;pos+=p.length;index++;
+            return new TransferPart{hash=p.hash,length=p.length};
+        }
         public override long Seek(long at,SeekOrigin origin){
             long target=origin==SeekOrigin.Begin?at:origin==SeekOrigin.End?size+at:pos+at;
             if(target<0||target>size)throw new Invalid(Broken);
@@ -574,6 +599,26 @@ internal sealed class DesktopProjectStore:IDisposable {
             rows.Add(new {id,name="无法读取的项目 · "+id.Substring(0,8),unreadable=true});
         }
         return rows;
+    }
+    object PoolStats67(){
+        long logical=0,unique=0;int maps=0;
+        var sizes=new Dictionary<string,int>();
+        if(Directory.Exists(root)){
+            Regular(root);
+            using(Lease()){
+                foreach(var map in Directory.EnumerateFiles(root,"*.rsmap")){
+                    foreach(var part in ReadMap(map,-1,false)){
+                        int n;
+                        if(sizes.TryGetValue(part.hash,out n)){
+                            if(n!=part.length)throw new Invalid(Broken);
+                        }else{sizes.Add(part.hash,part.length);unique+=part.length;}
+                        logical+=part.length;
+                    }
+                    maps++;
+                }
+            }
+        }
+        return new {logical,unique,maps,blocks=sizes.Count};
     }
     object ProjectCapacity(){
         try{
@@ -825,6 +870,7 @@ internal sealed class DesktopProjectStore:IDisposable {
     }
     internal object Handle(string op,Args a,byte[] block){
         if(op=="projectCapacity")return ProjectCapacity();
+        if(op=="projectPoolStats")return PoolStats67();
         if(op=="projectHealthList")return HealthList();
         if(op=="projectAudit")return Audit(a);
         if(op=="projectReleasePreview"){DropPreview();return true;}
@@ -849,6 +895,16 @@ internal sealed class DesktopProjectStore:IDisposable {
         if(stream==null||token==null||token!=a.token)throw new Invalid("项目读写已结束，请重试。");
         try{
             if(op=="projectReuse"&&saving&&pooled)return AppendBlock(a,null);
+            if(op=="projectReuseBatch"&&saving&&pooled){
+                if(a.parts==null||a.parts.Length<1||a.parts.Length>64)throw new Invalid(Broken);
+                int reused=0;
+                foreach(var part in a.parts){
+                    if(part==null)throw new Invalid(Broken);
+                    if(!AppendBlock(new Args{hash=part.hash,length=part.length},null))break;
+                    reused++;
+                }
+                return reused;
+            }
             if(op=="projectWrite"&&saving&&pooled)return AppendBlock(a,block);
             if(op=="projectWrite"&&saving){
                 if(a.length<1||a.length>Capacity||a.length>pending.size-stream.Position)throw new Invalid(Broken);
@@ -858,6 +914,12 @@ internal sealed class DesktopProjectStore:IDisposable {
                 try{return Commit();}finally{End();}
             }
             if(op=="projectRead"&&!saving){
+                var reader=stream as ProjectReader;
+                if(a.aligned&&reader!=null){
+                    var part=reader.ReadPiece(block);
+                    if(stream.Position==pending.size)End();
+                    return part;
+                }
                 int want=(int)Math.Min(Capacity,pending.size-stream.Position),got=0;
                 while(got<want){
                     var n=stream.Read(block,got,want-got);

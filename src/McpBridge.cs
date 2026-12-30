@@ -35,7 +35,22 @@ static class McpStdio {
     static readonly object Percent=new {type="number",minimum=0,maximum=100};
     static readonly object SongId=new {type="string",description="来自 hepai_library_list 的单曲编号"};
     static readonly object Note=new {type="string",maxLength=200};
+    static object Bounded70(int low,int high){return new {type="integer",minimum=low,maximum=high};}
     static readonly object[] Tools={
+        Tool("engine_status","查询引擎采样率、乐器数量、插入延迟、欠载和丢帧。未连接的计数为 null。",true,new Map{{"session",Session}},"session"),
+        Tool("arrangement","按 32 轨分页读取编曲、乐器与鼓组映射，start 为零基索引。",true,new Map{{"session",Session},{"start",Bounded70(0,100000)}},"session"),
+        Tool("midi_notes","按 128 个音符分页读取当前乐器轨。p 音高、t 起点、d 时长、v 力度。每拍 480 tick。",true,
+            new Map{{"session",Session},{"trackId",NumberId},{"start",Bounded70(0,2048)}},"session","trackId"),
+        Tool("midi_preview","只预览，不播放或写入。新建用 create，已有轨可 replace、append 或 transform。除 transform 外应提供音符。每小节 1920 tick。采样只能沿用已有采样轨。",true,
+            new Map{{"session",Session},{"trackId",NumberId},{"operation",new {type="string",@enum=new[]{"create","replace","append","transform"}}},
+                {"kind",new {type="string",@enum=new[]{"keys","pluck","bass","sub","pad","lead","organ","bell","sample","drums"}}},
+                {"offset",new {type="number",minimum=0,maximum=3600}},{"bars",Bounded70(1,16)},{"repeat",Bounded70(1,8)},
+                {"grid",new {type="integer",@enum=new[]{60,80,120,160,240,480}}},{"swing",Bounded70(0,75)},{"transpose",Bounded70(-24,24)},{"quantize",Flag},
+                {"attack",Bounded70(0,1200)},{"release",Bounded70(5,2400)},{"brightness",Bounded70(0,100)},
+                {"notes",new {type="array",minItems=1,maxItems=64,items=new {type="object",additionalProperties=false,required=new[]{"p","t","d","v"},
+                    properties=new {p=Bounded70(0,127),t=Bounded70(0,30719),d=Bounded70(1,30720),v=Bounded70(1,127)}}}}},"session","operation"),
+        Tool("midi_apply","确认写入最新的编曲预览。需编辑权限、有效的 planId 和 confirm=true，五分钟内仅可用一次。",false,
+            new Map{{"session",Session},{"planId",Note},{"confirm",Flag}},"session","planId","confirm"),
         Tool("library_list","列出本机自建单曲、缺失字段和版本。不会打开或切换项目。",true,
             new Map{{"offset",new {type="integer",minimum=0}}}),
         Tool("library_import","把分析面板中选定的素材保存为本机单曲，保留原始音频与标签。",false,
@@ -89,7 +104,7 @@ static class McpStdio {
             new Map{{"session",Session},{"seconds",new {type="number",minimum=0}}},"session","seconds"),
         Tool("undo","仅撤回本次授权下最近的一次 AI 混音或加轨。不会撤回手动编辑。",false,new Map{{"session",Session}},"session")
     };
-    static readonly HashSet<string> Allowed=new HashSet<string>{"hepai_mix_overview","hepai_mix_propose","hepai_mix_apply","hepai_mix_bus","hepai_creative_draft","hepai_status","hepai_analyze_track","hepai_list_imports","hepai_analyze_import",
+    static readonly HashSet<string> Allowed=new HashSet<string>{"hepai_midi_preview","hepai_midi_apply","hepai_arrangement","hepai_engine_status","hepai_midi_notes","hepai_mix_overview","hepai_mix_propose","hepai_mix_apply","hepai_mix_bus","hepai_creative_draft","hepai_status","hepai_analyze_track","hepai_list_imports","hepai_analyze_import",
         "hepai_add_track","hepai_set_track","hepai_seek","hepai_undo","hepai_library_list","hepai_library_import","hepai_library_analyze","hepai_library_complete",
         "hepai_vocal_diagnose","hepai_assistant_plan","hepai_assistant_apply"};
     [DllImport("kernel32.dll",SetLastError=true)]
@@ -248,7 +263,7 @@ sealed class McpBridge:IDisposable {
                 var args=McpStdio.Get(req,"args") as Map;
                 var answer=new TaskCompletionSource<string>();
                 form.BeginInvoke((Action)(()=>{
-                    bool read=tool=="hepai_vocal_diagnose"||tool=="hepai_assistant_plan"||tool=="hepai_mix_overview"||tool=="hepai_mix_propose"||tool=="hepai_library_list"||tool=="hepai_library_analyze"||tool=="hepai_status"||tool=="hepai_analyze_track"||tool=="hepai_list_imports"||tool=="hepai_analyze_import";
+                    bool read=tool=="hepai_midi_preview"||tool=="hepai_arrangement"||tool=="hepai_engine_status"||tool=="hepai_midi_notes"||tool=="hepai_vocal_diagnose"||tool=="hepai_assistant_plan"||tool=="hepai_mix_overview"||tool=="hepai_mix_propose"||tool=="hepai_library_list"||tool=="hepai_library_analyze"||tool=="hepai_status"||tool=="hepai_analyze_track"||tool=="hepai_list_imports"||tool=="hepai_analyze_import";
                     if(listener!=pipe||answer.Task.IsCompleted||mode=="off"||(!read&&mode!="edit")||args==null){
                         answer.TrySetResult(Failure("当前为只读或未授权，请在合拍里允许编辑。"));return;
                     }

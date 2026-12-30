@@ -2,13 +2,13 @@
 // buffer, never the playback clock or a microphone. Each channel contributes
 // power independently so stereo cancellation cannot disable the detector.
 const vpStyles={
-  close:['贴耳主唱','稳住轻声，保留呼吸',46,62,34,52],
-  flow:['密集快嘴','字头清楚，收紧回声',62,76,75,81],
-  hook:['旋律副歌','保留起伏，让尾音展开',33,53,28,66],
-  stack:['和声铺底','平稳托底，收敛字头',59,62,9,34],
-  ad:['回应点缀','咬字靠前，留更多回声',32,64,63,26]
+  close:['贴耳主唱','稳住轻声，保留呼吸',46,62,34,52,52,44],
+  flow:['密集快嘴','字头清楚，收紧回声',62,76,75,81,63,52],
+  hook:['旋律副歌','保留起伏，让尾音展开',33,53,28,66,36,59],
+  stack:['和声铺底','平稳托底，收敛字头',59,62,9,34,58,65],
+  ad:['回应点缀','咬字靠前，留更多回声',32,64,63,26,40,35]
 };
-const vpFields=['ride','pop','bite','duck'];
+const vpFields=['ride','pop','bite','duck','mud','harsh'];
 function vpPreset(mode){
   const row=vpStyles[mode];
   return {on:true,mode,...Object.fromEntries(vpFields.map((key,i)=>[key,row[i+2]]))};
@@ -16,6 +16,8 @@ function vpPreset(mode){
 function vpSafe(value){
   if(!value||typeof value!=='object'||!Object.hasOwn(vpStyles,value.mode))return null;
   const out=vpPreset(value.mode);out.on=value.on===true;
+  // Absence means legacy automation. Do not opt an existing take into new EQ.
+  out.mud=out.harsh=0;
   for(const key of vpFields)if(Number.isFinite(value[key]))out[key]=clamp(Math.round(value[key]),0,100);
   return out;
 }
@@ -38,33 +40,47 @@ function vpAllowed(t){
 }
 function vpActive(t){return !!(t.polish?.on&&vpAllowed(t)&&vpFields.some(key=>t.polish[key]>0))}
 const vpCache=new WeakMap();
+// Constant-peak band pass. Power is accumulated per channel before linking.
+function vpBand66(sr,hz,q){
+  const w=2*Math.PI*hz/sr,alpha=Math.sin(w)/(2*q);
+  return [alpha/(1+alpha),2*Math.cos(w)/(1+alpha),(alpha-1)/(1+alpha)];
+}
 function vpAnalyze(buf){
   let result=vpCache.get(buf);if(result)return result;
   const sr=buf.sampleRate,hop=Math.max(1,Math.round(sr*.01)),count=Math.ceil(buf.length/hop);
   const make=()=>new Float32Array(count),power=make(),bass=make(),edge=make();
+  const warm=make(),hard=make(),[a,b,c]=vpBand66(sr,315,1.25),[d,e,f]=vpBand66(sr,3370,1.48);
   const channels=Math.min(2,buf.numberOfChannels);
   const lowK=1-Math.exp(-2*Math.PI*116/sr),topK=1-Math.exp(-2*Math.PI*4950/sr);
-  for(let c=0;c<channels;c++){
-    const data=buf.getChannelData(c);
-    let low=0,sub=0,top=0;
+  for(let channel=0;channel<channels;channel++){
+    const data=buf.getChannelData(channel);
+    let low=0,sub=0,top=0,w1=0,w2=0,h1=0,h2=0;
     for(let i=0;i<count;i++){
       const start=i*hop,stop=Math.min(buf.length,start+hop);
-      let p=0,b=0,h=0;
+      let p=0,bottom=0,h=0,u=0,v=0;
       for(let j=start;j<stop;j++){
         const x=data[j];low+=lowK*(x-low);sub+=lowK*(low-sub);top+=topK*(x-top);
-        p+=x*x;b+=sub*sub;h+=(x-top)*(x-top);
+        p+=x*x;bottom+=sub*sub;h+=(x-top)*(x-top);
+        const y=a*x+w1,z=d*x+h1;
+        w1=b*y+w2;w2=c*y-a*x;h1=e*z+h2;h2=f*z-d*x;
+        u+=y*y;v+=z*z;
       }
       const n=(stop-start)*channels;
-      power[i]+=p/n;bass[i]+=b/n;edge[i]+=h/n;
+      power[i]+=p/n;bass[i]+=bottom/n;edge[i]+=h/n;warm[i]+=u/n;hard[i]+=v/n;
     }
   }
   const peak=vfQuantile(power,.997),gate=Math.max(6.3e-7,peak*.0008);
-  const active=[],ratios=[];
+  const active=[],ratios=[],warmRatios=[],hardRatios=[];
   for(let i=0;i<count;i++)if(power[i]>gate){
     active.push(power[i]);ratios.push(bass[i]/power[i]);
+    warmRatios.push(warm[i]/power[i]);hardRatios.push(hard[i]/power[i]);
   }
   const ref=vfDb(vfQuantile(active,.6)),floor=vfDb(gate);
   const normalBass=clamp(vfQuantile(ratios,.50),.018,.44);
+  const warmRef=clamp(vfQuantile(warmRatios,.55),.09,.85);
+  const hardRef=clamp(vfQuantile(hardRatios,.55),.025,.82);
+  const mud=make(),harsh=make();
+  let box=0,ring=0,age=0;
   const ride=make(),pop=make(),bite=make(),duck=make(),level=make();
   const strength=(x,lo,span)=>clamp((x-lo)/span,0,1);
   let body=0,past=0,thump=0,word=0,focus=0,correction=0,hold=0;
@@ -74,6 +90,15 @@ function vpAnalyze(buf){
     const bassRatio=clamp(bass[i]/p,0,1);
     const excessive=strength(bassRatio,normalBass+.09,.33);
     const burst=excessive*strength(db,ref-3,10)*voiced;
+    // Follow departures from this voice's usual spectral balance. A short
+    // onset guard keeps consonants, and bass bursts stay with the pop filter.
+    age=voiced>.35?age+1:0;
+    const present=voiced*strength(db,ref-19,13)*strength(age,1,3);
+    const cloudy=present*(1-burst)*strength(warm[i]/p,warmRef+.09,.32);
+    const sharp=present*strength(hard[i]/p,hardRef+.066,.32)*(1-strength(air,.35,.23));
+    box+=(cloudy-box)*(cloudy>box?.27:.155);
+    ring+=(sharp-ring)*(sharp>ring?.48:.21);
+    mud[i]=-4.8*box;harsh[i]=-4.2*ring;
     // A slow estimate follows syllables, not individual waveform peaks.
     // Do not compensate the thumps being removed, sibilants, or the noise floor.
     const musical=p*(1-.85*burst);
@@ -100,7 +125,7 @@ function vpAnalyze(buf){
     pop[i]=Math.min(pop[i],pop[i+1]*.9);
     duck[i]=Math.min(duck[i],duck[i+1]*.94,(duck[i+2]||0)*.72);
   }
-  result={ride,pop,bite,duck,level,step:hop/sr,duration:buf.duration,ref};
+  result={ride,pop,bite,duck,mud,harsh,level,step:hop/sr,duration:buf.duration,ref};
   vpCache.set(buf,result);return result;
 }
 function vpRead(env,key,t){
@@ -148,6 +173,12 @@ function vpBuild(ctx,src,t,when,songStart,rate){
   }
   if(cfg.bite){
     input=vfBand(ctx,input,'peaking',2850,.87,0);schedule(input.gain,'bite',false);
+  }
+  if(cfg.mud){
+    input=vfBand(ctx,input,'peaking',315,1.1,0);schedule(input.gain,'mud',false);
+  }
+  if(cfg.harsh){
+    input=vfBand(ctx,input,'peaking',3370,1.52,0);schedule(input.gain,'harsh',false);
   }
   return {input,wet(node){
     if(!cfg.duck)return node;

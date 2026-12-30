@@ -17,7 +17,7 @@ function drawPieceBoxes(row,width,pieces=trackPieces(row.track),place=true){
   if(!host)return;
   const locked=editLocked(t);
   width??=host.clientWidth;
-  row.el.classList.toggle('rs-selected',room.selectedClip?.track===t.id);
+  row.el.classList.toggle('rs-selected',room.selectedClip?.multi63?.has(t.id)||room.selectedClip?.track===t.id);
   row.el.classList.toggle('rs-locked',locked);
   const leftEdge=surfaceLeft(),rightEdge=leftEdge+surfaceLength();
   const visible=pieces.filter(c=>pieceEnd(t,c)>leftEdge&&pieceStart(t,c)<rightEdge);
@@ -89,7 +89,8 @@ function drawPieceBoxes(row,width,pieces=trackPieces(row.track),place=true){
     }
     const l=locked||pixels<27||x<-.000001,r=locked||pixels<27||y>1.000001;
     if(paint.hideL!==l){el.firstElementChild.hidden=l;paint.hideL=l}
-    if(paint.hideR!==r){el.lastElementChild.hidden=r;paint.hideR=r}
+    if(paint.hideR!==r){el.children[1].hidden=r;paint.hideR=r}
+    if(typeof handles63==='function'&&editing63())handles63(el,t,c,active,locked,pixels,x,y);
   }
   const empty=row.el.querySelector('.rs-empty');
   if(empty){
@@ -129,6 +130,7 @@ function paintClipTools(){
     b.disabled=blocked||!enabled;
   }
   if(blocked)closeClipMenu();
+  if(typeof paintDesk63==='function')paintDesk63();
 }
 function closeClipMenu(){
   $('clipMenu').hidden=true;$('clipMore').setAttribute('aria-expanded','false');
@@ -227,6 +229,7 @@ function bindClipTools(){
   $('arrange').addEventListener('dblclick',e=>{
     // Pointer capture on the timeline can retarget a double click to the host.
     const hit=document.elementFromPoint(e.clientX,e.clientY);
+    if(typeof editing63==='function'&&editing63()&&(tool63!=='select'||hit?.closest('[data-grip63]')||room.selectedClip?.multi63))return;
     if(hit?.closest('.rs-piece')&&!hit.closest('[data-edge]')&&!room.editDrag)clipAction('focus');
   });
   $('clipMore').onclick=()=>$('clipMenu').hidden?openClipMenu():closeClipMenu();
@@ -237,7 +240,7 @@ function bindClipTools(){
     if(!room.active||state.recording||state.busy||!e.target.closest('.rs-strip'))return;
     e.preventDefault();
     const clip=movableTrackAt(e);
-    if(clip){selectPiece(clip.track,clip.piece);roomSeek(viewTime(e.clientX),false)}
+    if(clip){if(!room.selectedClip?.multi63||!clipIsSelected(clip.track,clip.piece))selectPiece(clip.track,clip.piece);roomSeek(viewTime(e.clientX),false)}
     else{
       const target=room.rows.find(r=>r.el===e.target.closest('.rs-lane'))?.track;
       if(target)selectPiece(target,null);roomSeek(viewTime(e.clientX),false);
@@ -267,7 +270,8 @@ function bindClipTools(){
     if(e.altKey&&(key==='arrowleft'||key==='arrowright')){
       const sel=getClipSelection();if(!sel?.c||editLocked(sel.t))return;
       e.preventDefault();e.stopImmediatePropagation();
-      nudgePiece(sel,(key==='arrowleft'?-1:1)*(e.shiftKey?.001:.01));return;
+      if(typeof editing63==='function'&&editing63())stepEdit63(key==='arrowleft'?-1:1,e.shiftKey);
+      else nudgePiece(sel,(key==='arrowleft'?-1:1)*(e.shiftKey?.001:.01));return;
     }
     if(e.altKey)return;
     const action=(e.ctrlKey||e.metaKey)?({x:'cut',c:'copy',v:'paste',d:'duplicate',e:'split'})[key]:({s:'split',delete:'delete',backspace:'delete'})[key];
@@ -287,7 +291,7 @@ function movePieceFrom(d,delta,snap){
   const t=d.track,c=d.piece,sr=t.buffer.sampleRate,base=d.base;
   const right=d.edge==='right',at=base+(c.at+(right?c.frames:0))/sr;
   if(snap)delta=snapTrackOffset(at+delta,t)-at
-  const min=Math.max(1,Math.min(c.frames,Math.round(.005*sr)));
+  const min=typeof editing63==='function'&&editing63()?1:Math.max(1,Math.min(c.frames,Math.round(.005*sr)));
   let frames=Math.round(delta*sr);
   const head=c.reverse?pieceSource(t,c).length-c.from-c.frames:c.from;
   const tail=c.reverse?c.from:pieceSource(t,c).length-c.from-c.frames;

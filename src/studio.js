@@ -170,7 +170,7 @@ function importSong(){
       newSession();setSong({title,artist,bpm,raw,time:0,duration:audio.duration,tracks:[track('伴奏','伴奏',audio,.85)],demo:false,key:null,scale:null,keySource:'auto',keyConfidence:0});
       if(info.cover)await useMedia(info.cover).catch(()=>resetPhoto());
     });
-    detectSongKey(audio).then(k=>k&&toast('已识别调式 · '+k.key+' '+(k.scale==='minor'?'小调':'大调'))).catch(()=>{});
+    detectSongKey(audio).then(k=>k&&toast(k.applied?'已识别调式 · '+k.key+' '+(k.scale==='minor'?'小调':'大调'):k.segments.length?'可能存在转调，请在录音台确认分段。':'调式待确认，请在录音台查看候选。')).catch(()=>{});
     $('panel').close();toast(raw?'歌曲与歌词已载入':'歌曲已载入，可继续添加歌词。');
   });
   $('demoBtn').onclick=()=>action($('demoBtn'),async()=>{await flushLocalProject();startBlankStudio();$('panel').close();toast('已新建空白录音')});
@@ -209,8 +209,8 @@ function editLyrics(){
 $('editBtn').onclick=editLyrics;
 function mixPanel(){
   modal('声部混音','<div class="stack mixSurface"><div class="between wrapRow mixActions"><div class="row"><button class="chip" id="previewMix"></button><button class="chip" id="mixNoteEdit">'+npIcon('piano')+'音高编辑</button><button class="chip" id="mixVoiceColor" title="人声音色转换">'+vcIcon()+'音色转换</button><button class="chip" id="mixScenes">场景</button><button class="chip" id="mixVoice60">'+icon('heart')+'我的声音</button><button class="chip" id="mixVoiceFit">'+icon('fxBox')+'智能混音</button><button class="chip" id="resetMix">重置混音</button></div><div class="row"><button class="chip" id="masterBtn" title="使用专业软件导出的完整混音">'+icon('upload')+'导入成品混音</button><button class="chip" id="addTrack">'+icon('plus')+'添加音轨</button></div></div>'+
-    vfUpgradeMarkup()+fxOverview()+'<div class="between wrapRow mxModeBar"><div class="mxModes" role="group" aria-label="混音视图"><button data-mix-view="tracks">'+icon('layers')+'轨道列表</button><button data-mix-view="console">'+icon('mixer')+'调音台</button></div>'+(state.tracks.some(t=>t.guide)?'<button class="chip" id="guideMute"></button>':'')+'</div>'+
-    '<div id="tracks" class="tracks"></div><div id="stripBank" hidden></div><p class="hint" id="stripHelp" hidden>双击推杆还原到 0 dB，双击声像滑块回到中央。按住 Shift 滚动可横向浏览更多轨道。</p><p class="hint" id="trackHelp">偏移为正会推迟该声部，负值会提前。独听可多选。'+'</p>'+
+    vfUpgradeMarkup()+fxOverview()+'<div class="between wrapRow mxModeBar"><div class="mxModes" role="group" aria-label="混音视图"><button data-mix-view="tracks">'+icon('layers')+'轨道列表</button><button data-mix-view="console">'+icon('mixer')+'调音台</button><button id="matrixShortcut64" title="分配声部总线与共享空间发送">'+icon('layers')+'路由矩阵</button></div>'+(state.tracks.some(t=>t.guide)?'<button class="chip" id="guideMute"></button>':'')+'</div>'+
+    '<div id="tracks" class="tracks"></div><div id="stripBank" hidden></div><p class="hint" id="stripHelp" hidden>双击推杆还原到 0 dB，双击声像滑块回到中央。按住 Shift 滚动可横向浏览更多轨道。</p><p class="hint" id="trackHelp">偏移为正会推迟该声部，负值会提前。独听可多选。'+(state.demo?'示例主唱为合成导唱，默认静音。':'')+'</p>'+
     errBox+'<div class="foot mixFooter"><label class="row hint">节拍器 BPM <input type="number" id="bpm" min="30" max="300" value="'+state.bpm+'"></label><button id="mixSave" class="link">保存项目</button><button id="openExport" class="secondary">导出混音 / 分轨</button><button class="primary" id="doneMix">完成</button></div></div>',true);
   paintPlay();bindMixerViews();renderTracks();bindVoice();bindRackOverview();
   if($('guideMute'))$('guideMute').onclick=()=>{historyAction('提示轨静音',()=>{
@@ -220,6 +220,7 @@ function mixPanel(){
   })};
   $('previewMix').onclick=toggle;
   $('mixScenes').onclick=()=>mixScenePanel();
+  $('matrixShortcut64').onclick=()=>openMix40('routes');
   $('mixVoice60').onclick=()=>openVoice60();
   $('mixVoiceFit').onclick=()=>openVoiceFit(null,'mix');
   if($('vfUpgrade'))$('vfUpgrade').onclick=vfUpgradeProject;
@@ -232,7 +233,7 @@ function mixPanel(){
     state.mixProfile=voiceById(song?.presetId)?.id||null;state.fxBypass=false;state.fx={...fxDefaults};
     for(const [i,t] of state.tracks.entries()){
       const orig=song?.tracks.find(s=>t.guide?s.role===t.role:i===0&&s.role==='伴奏');
-      t.mute=!!t.master||!!orig?.mute;t.solo=false;t.volume=orig?.volume??(t.role==='伴奏'?.75:1);t.profile='';t.singer='';t.fxBypass=false;t.macro=null;t.polish=null;t.pluginChain=null;t.rack=null;t.voiceFit=null;t.voiceColor=null;t._vcAudio=null;t.pan=0;t.automation=null;
+      t.mute=!!t.master||!!orig?.mute;t.solo=false;t.volume=orig?.volume??(t.role==='伴奏'?.75:1);t.profile='';t.singer='';t.fxBypass=false;t.route64=null;t.macro=null;t.polish=null;t.pluginChain=null;t.rack=null;t.voiceFit=null;t.voiceColor=null;t._vcAudio=null;t.pan=0;t.automation=null;
     }
     refreshVoice();mixPanel();
   });

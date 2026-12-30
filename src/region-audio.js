@@ -37,6 +37,9 @@ function validatePieces(raw,buffer,duration,pitchCache=new WeakMap()){
       // A split may start part-way through a fade longer than this child.
       c[key]=Math.min(input.length,part[key]);
     }
+    for(const key of ['fadeInCurve','fadeOutCurve']){
+      if(part[key]==='power'||part[key]==='smooth')c[key]=part[key];
+    }
     if(Array.isArray(part.pitchEdits)){
       let edits=pitchCache.get(part.pitchEdits);
       if(!edits){
@@ -65,13 +68,20 @@ function validatePieces(raw,buffer,duration,pitchCache=new WeakMap()){
 function regionLevel(c){
   return Number.isFinite(c.gainDb)?10**(Math.max(-48,Math.min(18,c.gainDb))/20):1;
 }
+// A complementary pair sums to unity in linear and S modes. With two
+// uncorrelated takes, power mode preserves the sum of squared gains.
+function regionFadeShape(fraction,shape){
+  if(shape==='power')return Math.sin(fraction*Math.PI/2);
+  if(shape==='smooth')return fraction*fraction*(3-2*fraction);
+  return fraction;
+}
 // Manual fades follow the displayed clip, including when played backwards.
 // Callers drawing a waveform can use the same envelope as the PCM renderer.
 function regionGain(c,j,level=regionLevel(c)){
   if(!(j>=0&&j<c.frames))return 0;
   const head=j+(c.fadeInSkip||0),tail=c.frames-1-j+(c.fadeOutSkip||0);
-  if(head<c.fadeIn)level*=head/c.fadeIn;
-  if(tail<c.fadeOut)level*=tail/c.fadeOut;
+  if(head<c.fadeIn)level*=regionFadeShape(head/c.fadeIn,c.fadeInCurve);
+  if(tail<c.fadeOut)level*=regionFadeShape(tail/c.fadeOut,c.fadeOutCurve);
   return level;
 }
 function regionArrangementMatches(cached,t,source){
@@ -81,27 +91,28 @@ function regionArrangementMatches(cached,t,source){
     const c=t.regions[p.index];
     return c&&p.source===c.source&&p.at===c.at&&p.from===c.from&&p.frames===c.frames&&
       p.gainDb===c.gainDb&&p.reverse===c.reverse&&p.fadeIn===c.fadeIn&&p.fadeOut===c.fadeOut&&
-      p.fadeInSkip===c.fadeInSkip&&p.fadeOutSkip===c.fadeOutSkip;
+      p.fadeInSkip===c.fadeInSkip&&p.fadeOutSkip===c.fadeOutSkip&&
+      p.fadeInCurve===c.fadeInCurve&&p.fadeOutCurve===c.fadeOutCurve;
   });
 }
 // Rejoin aligned slices for rendering only. A cut inside a manual fade keeps
 // its phase, and even a very short child retains the original 2 ms edge ramp.
 function regionRenderRuns(plan,fade){
   const joins=new Map(),runs=[];
-  const phase=(n,offset)=>offset<n?n+'/'+offset:'';
+  const phase=(n,offset,shape)=>offset<n?n+'/'+offset+'/'+(shape||'linear'):'';
   for(const p of plan){
     const {input,at,from,frames,reverse,level,fadeIn,fadeOut}=p;
     let ends=joins.get(input);
     if(!ends){ends=new Map();joins.set(input,ends)}
     const enter=reverse?from+frames:from,leave=reverse?from:from+frames;
     const tag=(reverse?'-':'+')+level+':';
-    const key=(j,pos)=>tag+(at+j)+':'+pos+':'+phase(fadeIn,j+(p.fadeInSkip||0))+':'+phase(fadeOut,frames-j+(p.fadeOutSkip||0));
+    const key=(j,pos)=>tag+(at+j)+':'+pos+':'+phase(fadeIn,j+(p.fadeInSkip||0),p.fadeInCurve)+':'+phase(fadeOut,frames-j+(p.fadeOutSkip||0),p.fadeOutCurve);
     // Consume each end once so stacked copies cannot share a single join.
     let run=ends.get(key(0,enter))?.pop();
     if(run){
       run.frames+=frames;
       if(reverse)run.from=from;
-      run.fadeOut=fadeOut;run.fadeOutSkip=p.fadeOutSkip;
+      run.fadeOut=fadeOut;run.fadeOutSkip=p.fadeOutSkip;run.fadeOutCurve=p.fadeOutCurve;
     }else{
       run={...p};runs.push(run);
     }
@@ -141,11 +152,11 @@ function arrangedBuffer(t,source=t.buffer){
   let length=0,channels=source.numberOfChannels;
   const plan=t.regions.map((c,index)=>{
     const original=pieceSource(t,c),input=original===t.buffer?source:original;
-    const {at,from,frames,gainDb,reverse,fadeIn,fadeOut,fadeInSkip,fadeOutSkip}=c;
+    const {at,from,frames,gainDb,reverse,fadeIn,fadeOut,fadeInSkip,fadeOutSkip,fadeInCurve,fadeOutCurve}=c;
     if(!regionInputOK(input,sr)||![at,from,frames].every(Number.isSafeInteger)||at<0||from<0||frames<1||
       from>input.length-frames||at>0xffffffff-frames)throw Error('片段超出音源范围。');
     length=Math.max(length,at+frames);channels=Math.max(channels,input.numberOfChannels);
-    return {index,source:c.source,input,at,from,frames,gainDb,reverse,fadeIn,fadeOut,fadeInSkip,fadeOutSkip,level:regionLevel(c)};
+    return {index,source:c.source,input,at,from,frames,gainDb,reverse,fadeIn,fadeOut,fadeInSkip,fadeOutSkip,fadeInCurve,fadeOutCurve,level:regionLevel(c)};
   }).sort((a,b)=>a.at-b.at);
   const first=plan[0]?.input;
   let buffer;

@@ -6,6 +6,29 @@ const projectVersionKey=(id,stamp)=>id+':'+stamp;
 // Stable boundaries at each asset keep a header edit from shifting the PCM.
 // The weak cache does not retain a project after its buffers have been freed.
 const poolBlockSize=2*1024*1024,poolDigests=new WeakMap();
+// Trust only a verified store read, never indices supplied by a portable file.
+// A project header may grow or shrink. Asset boundaries must still match the
+// original pool block offsets and lengths exactly before carrying a hash over.
+const verifiedRanges67=new WeakMap();
+function rememberBlocks67(blob,parts){
+  const refs=new Map();let at=0;
+  for(const [hash,length] of parts){
+    if(!/^[a-f0-9]{64}$/.test(hash)||!Number.isSafeInteger(length)||length<1||length>poolBlockSize)return;
+    refs.set(at,[hash,length]);at+=length;
+  }
+  if(at===blob.size)verifiedRanges67.set(blob,refs);
+}
+function assetSlice67(container,start,length,type){
+  const part=container.slice(start,start+length,type),refs=verifiedRanges67.get(container);
+  if(!refs)return part;
+  const hashes=[];
+  for(let offset=0;offset<length;offset+=poolBlockSize){
+    const pair=refs.get(start+offset);
+    if(!pair||pair[1]!==Math.min(poolBlockSize,length-offset))return part;
+    hashes.push(pair[0]);
+  }
+  poolDigests.set(part,hashes);return part;
+}
 const poolKey=hash=>'media:'+hash;
 const pooledVersion=data=>data?.format==='RSPOOL01'&&Array.isArray(data.parts);
 let lastPoolWrite=null;
@@ -19,8 +42,9 @@ async function* projectBlocks(blob){
     if(!hashes)poolDigests.set(item,hashes=[]);
     for(let at=0,i=0;at<item.size;at+=poolBlockSize,i++){
       const block=item.slice(at,at+poolBlockSize);
+      const known=hashes[i]!=null;
       const hash=hashes[i]??(hashes[i]=await mediaHash(block));
-      yield {hash,block};
+      yield {hash,block,known};
     }
   }
 }
@@ -42,6 +66,7 @@ async function verifyBrowserRead(result){
   }
   const data=new Blob(parts,{type:'application/x-hepai-project'});
   if(data.size!==meta.size)throw Error('项目内容不完整。');
+  rememberBlocks67(data,blob.parts);
   return {meta,blob:data};
 }
 async function projectDB(){
@@ -68,6 +93,7 @@ async function projectDB(){
 }
 async function projectStore(method,args={},blob=null){
   if(method==='Capacity')return browserProjectCapacity();
+  if(method==='PoolStats')return browserPoolStats67();
   if(method==='HealthList')return projectStore('List');
   const db=await projectDB(),write=!['List','Open','OpenVersion','Versions','Audit'].includes(method);
   const pool=method==='Save'&&blob&&crypto.subtle&&typeof projectParts!=='undefined'&&projectParts.has(blob)?await pooledBrowserSave(blob):null;
@@ -201,13 +227,28 @@ async function projectNative(method,args,blob){
     if(writing){
       let written=0;
       if(pooled){
-        for await(const {hash,block} of projectBlocks(blob)){
+        const send=async({hash,block})=>{
           const part={token,hash,length:block.size};
-          if(await projectCall('Reuse',part))continue;
+          if(await projectCall('Reuse',part))return;
           if(block.size>bytes.byteLength)throw Error('项目传输区容量不足。');
           bytes.set(new Uint8Array(await block.arrayBuffer()));
           await projectCall('Write',part);written+=block.size;
+        };
+        const batch=[];
+        const flush=async()=>{
+          if(!batch.length)return;
+          // The host checks every block and stops at the first missing one.
+          // Fall back to the ordinary transfer path for the uncommitted tail.
+          const count=await projectCall('ReuseBatch',{token,parts:batch.map(x=>({hash:x.hash,length:x.block.size}))});
+          if(!Number.isSafeInteger(count)||count<0||count>batch.length)throw Error('共享素材回执无效。');
+          for(let i=count;i<batch.length;i++)await send(batch[i]);
+          batch.length=0;
+        };
+        for await(const part of projectBlocks(blob)){
+          if(!part.known){await flush();await send(part);continue}
+          batch.push(part);if(batch.length>=64)await flush();
         }
+        await flush();
       }else for(let pos=0;pos<blob.size;pos+=bytes.byteLength){
         const chunk=new Uint8Array(await blob.slice(pos,pos+bytes.byteLength).arrayBuffer());
         bytes.set(chunk);await projectCall('Write',{token,length:chunk.length});
@@ -216,13 +257,18 @@ async function projectNative(method,args,blob){
       if(pooled)lastPoolWrite={id:saved.id,size:blob.size,written};
       return saved;
     }
-    let left=meta.size;const parts=[];
+    let left=meta.size;const parts=[],verified=[];
     while(left>0){
-      const n=await projectCall('Read',{token});
+      const reply=await projectCall('Read',{token,aligned:true});
+      const n=typeof reply==='number'?reply:reply?.length;
       if(!Number.isInteger(n)||n<1||n>Math.min(left,bytes.length))throw Error('项目内容不完整。');
-      parts.push(new Blob([bytes.slice(0,n)]));left-=n;
+      // The Blob constructor snapshots our transfer view before the next read.
+      parts.push(new Blob([bytes.subarray(0,n)]));left-=n;
+      if(reply?.hash)verified.push([reply.hash,n]);
     }
-    finished=true;return {meta,blob:new Blob(parts,{type:'application/x-hepai-project'})};
+    const data=new Blob(parts,{type:'application/x-hepai-project'});
+    if(verified.length===parts.length)rememberBlocks67(data,verified);
+    finished=true;return {meta,blob:data};
   }finally{if(!finished)try{await projectCall('Abort',{token})}catch{}}
 }
 function projectIO(method,args={},blob=null){

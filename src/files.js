@@ -85,60 +85,90 @@ function prepareProjectSource(audio){
   }
   return work;
 }
-async function mixAudio(start=0,end=state.duration,excludeGuides=false,report=null){
+// Dither only the final fixed-point delivery. Project sources, stems and the
+// floating-point bus never acquire new noise on a save/reopen cycle.
+async function deliveryWav66(audio,float=false){
+  if(audio.numberOfChannels!==2||audio.sampleRate!==48000)throw Error('成品需要 48 kHz 双声道。');
+  const n=audio.length,l=audio.getChannelData(0),r=audio.getChannelData(1);
+  if(n*(float?8:6)+56>0xffffffff)throw Error('混音 WAV 超过 4 GB，请缩短导出范围。');
+  const chunks=[float?floatHeader64(n):wavChunks(audio,n,0,1).next().value];
+  let seed=0x51b23ae9,deadline=performance.now()+12;
+  function random(){
+    seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+    return (seed>>>0)/4294967296;
+  }
+  for(let at=0;at<n;at+=65536){
+    const end=Math.min(at+65536,n);
+    const data=float?new Float32Array((end-at)*2):new Uint8Array((end-at)*6);
+    let j=0;
+    for(let i=at;i<end;i++){
+      if(float){data[j++]=l[i];data[j++]=r[i];continue}
+      for(let ch=0;ch<2;ch++){
+        const x=ch?r[i]:l[i];
+        const q=x===0?0:Math.max(-8388608,Math.min(8388607,Math.round(x*8388608+random()-random())));
+        data[j++]=q;data[j++]=q>>8;data[j++]=q>>16;
+      }
+    }
+    chunks.push(new Blob([data]));
+    if(performance.now()>deadline){await delayTask();deadline=performance.now()+12}
+  }
+  return new Blob(chunks,{type:'audio/wav'});
+}
+async function mixAudio(start=0,end=state.duration,excludeGuides=false,report=null,mode='linked'){
   const tracks=state.tracks.filter(t=>!excludeGuides||!t.guide);
-  const solo=tracks.some(t=>trackFrames(t)&&t.solo),level=t=>!t.mute&&(!solo||t.solo)?t.volume:0;
-  // Warm up dynamics and time-based returns before cropping a selected range.
-  await Promise.all(tracks.filter(t=>level(t)).map(prepareTrackAudio));
+  const cfg=mix40SideConfig(null),{audible:audible64,routed,side:activeTracks}=planTracks70(tracks,cfg);
+  await prepareBatch70(routed);
   const frames=Math.max(1,Math.round((end-start)*48000)),first=Math.round(start*48000);
-  let lead=mix40Lead(),alignment=1;
+  const busTail=mix40Lead();
+  let lead=busTail,alignment=busTail?128:1;
   if(first>0)for(const t of tracks){
-    if(!level(t)||!hasTrackFX(t))continue;
+    if(!audible64(t)||!hasTrackFX(t))continue;
     const rack=rackForTrack(t);
-    if(!rack){lead=Math.max(lead,2.5,240/state.bpm+.25);continue}
+    if(!rack){lead=Math.max(lead,busTail+Math.max(2.5,240/state.bpm+.25));continue}
     const {seconds}=rackRenderLead(rack,state.bpm);
-    lead=Math.max(lead,2.5,seconds+.25);
+    lead=Math.max(lead,busTail+Math.max(2.5,seconds+.25));
     // The graph starts its modulators at the project phase. Align the render
     // boundary to the audio quantum so time-based processors agree on blocks.
     alignment=128;
   }
   const skip=lead?first-Math.max(0,Math.floor((first-Math.ceil(lead*48000))/alignment)*alignment):0;
   start=Math.max(0,(first-skip)/48000);
-  if(!tracks.some(t=>level(t)>0&&trackIntersects(t,start,end)))throw Error('这个区间没有可听音轨，请检查混音或时间范围。');
+  if(!tracks.some(t=>audible64(t)&&trackIntersects(t,start,end)))throw Error('这个区间没有可听音轨，请检查混音或时间范围。');
   const ctx=new OfflineAudioContext(2,frames+skip,48000),graphs=[];
   let rendered;
   try{
     for(const t of tracks){
-      if(!level(t)||!trackIntersects(t,start,end))continue;
+      if(!audible64(t)||!trackIntersects(t,start,end))continue;
       const source=ctx.createBufferSource();source.buffer=bufferForTrack(t);
-      const gain=ctx.createGain();gain.gain.value=level(t);
-      const graph=voiceChain(ctx,source,gain,t,Math.max(0,t.offset-start),Math.max(start,t.offset),1,tracks.filter(x=>level(x)>0));
+      const gain=ctx.createGain(),when=Math.max(0,t.offset-start);gain.gain.value=t.volume;
+      const graph=wireTrack70(ctx,t,source,gain,{when,songAt:Math.max(start,t.offset),cfg,side:activeTracks,
+        output:pre=>mix40Destination(ctx,ctx.destination,t,pre,mode==='clean')});
       if(graph)graphs.push(graph);
-      connectTrack(ctx,gain,mix40Destination(ctx,ctx.destination,t),t,Math.max(0,t.offset-start),Math.max(start,t.offset));
       source.start(Math.max(0,t.offset-start),Math.max(0,start-t.offset));
     }
     rendered=await ctx.startRendering();
-  }finally{for(const graph of graphs)graph.dispose()}
+  }finally{
+    for(const graph of graphs)graph.dispose();
+    mix40Graphs.get(ctx)?.dispose();mix40Graphs.delete(ctx);
+  }
   const mix=skip?ctx.createBuffer(2,frames,48000):rendered;
   if(skip)for(let i=0;i<2;i++)mix.copyToChannel(rendered.getChannelData(i).subarray(skip),i);
-  let high=0;
-  for(let i=0;i<2;i++){const a=mix.getChannelData(i);for(let j=0;j<a.length;j++)high=Math.max(high,Math.abs(a[j]))}
-  if(report){report.rawPeak=high;report.attenuation=high>.97?20*Math.log10(high/.97):0}
-  if(high>.97)for(let i=0;i<2;i++){const a=mix.getChannelData(i);for(let j=0;j<a.length;j++)a[j]*=.97/high}
-  return mix;
+  const ceiling=cfg?.on?mix40Safe(cfg).ceiling:-1;
+  return finishMix66(mix,ceiling,mode,report,delayTask);
 }
 const delayTask=()=>new Promise(resolve=>setTimeout(resolve,0));
 const crcTable=Array.from({length:256},(_,k)=>{
   let v=k;for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xedb88320:0);
   return v>>>0;
 });
-async function storeZip(entries){
+async function storeZip(entries,validate=null){
   const chunks=[],directory=[];let ptr=0,dirSize=0;
   for(const [filename,blob] of entries){
     const name=textEncoder.encode(filename);
     if(ptr+blob.size+1024>0xffffffff)throw Error('分轨包超过 4 GB，请缩短音源或减少轨道。');
     let crc=-1;
     for(let pos=0;pos<blob.size;pos+=4194304){
+      if(validate)validate();
       const data=new Uint8Array(await blob.slice(pos,pos+4194304).arrayBuffer());
       for(let i=0;i<data.length;i++)crc=(crc>>>8)^crcTable[(crc^data[i])&255];
     }
@@ -164,6 +194,7 @@ async function exportStems(){
     $('stems').textContent='写入 '+(i+1)+' / '+state.tracks.length;
     await delayTask();
     const name=pad(i+1)+'_'+t.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,70)+'.wav';
+    if(t.score68)files.push([name.slice(0,-4)+'.mid',midiWrite68(t.score68,bpmAt(t.offset))]);
     const audio=arrangedBuffer(t);
     let peak=1;
     for(let ch=0;ch<audio.numberOfChannels;ch++){
@@ -174,9 +205,9 @@ async function exportStems(){
     files.push([name,makeWav(audio,Math.round(state.duration*48000),t.offset,1/peak)]);
   }
   const skippedNote=skipped.length?'\n未写入 WAV 的无片段音轨（工程中仍保留）：'+skipped.join('、')+'。':'';
-  files.push(['歌词.lrc',new Blob([toLRC(state.groups)])],['工程说明.txt',new Blob(['歌曲 '+state.title+'\n'+state.bpm+' BPM · 48 kHz / 24 bit PCM\n所有轨道都从 00:00 开始，已应用剪辑、片段增益、淡化和时间偏移。请关闭宿主自动拉伸并将各轨放到项目起点。\n分轨保留独立原声，未应用预设、音量、静音和独听。'+skippedNote+(headroom.length?'\n以下轨道为避免削波已整体衰减：\n'+headroom.join('\n'):'')])]);
+  files.push(['歌词.lrc',new Blob([toLRC(state.groups)])],['工程说明.txt',new Blob(['歌曲 '+state.title+'\n'+state.bpm+' BPM · 48 kHz / 24 bit PCM\n所有轨道都从 00:00 开始，已应用剪辑、片段增益、淡化和时间偏移。请关闭宿主自动拉伸并将各轨放到项目起点。\n分轨保留独立原声，未应用预设、音量、静音和独听。MIDI 为原始乐谱，按人声预设.json 中的 offsetSec 放置，变速工程请使用工程速度图。'+skippedNote+(headroom.length?'\n以下轨道为避免削波已整体衰减：\n'+headroom.join('\n'):'')])]);
   const mixNotes={title:state.title,bpm:state.bpm,beatOffset:state.beatOffset,tempoMap:state.tempoMap,profile:state.mixProfile,vocalPlan:state.vocalPlan,adjustments:state.fx,bypass:state.fxBypass,
-    tracks:state.tracks.map(t=>({name:t.name,role:t.role,volume:t.volume,pan:t.pan,mute:t.mute,solo:t.solo,guide:!!t.guide,blank:!!t.blank,color:t.color||null,profile:profileFor(t)?.id||null,selectedProfile:t.profile||state.mixProfile,voiceFit:vfSafeFit(t.voiceFit),polish:vpSafe(t.polish)||undefined,voiceColor:vcSafe(t.voiceColor),singer:t.singer||null,fxBypass:!!t.fxBypass,pluginChain:fxChainFor(t),rack:rackForTrack(t),autoTone:t.autoTone,pitchEdits:t.regions?.filter(c=>c.pitchEdits?.length).map(c=>({id:c.id,at:c.at,from:c.from,frames:c.frames,reverse:!!c.reverse,edits:c.pitchEdits}))||[],latencyMs:t.latencyMs||0})),
+    tracks:state.tracks.map(t=>({name:t.name,role:t.role,offsetSec:t.offset,instrument:t.score68?.kind,route64:storedRoute64(t.route64)||undefined,volume:t.volume,pan:t.pan,mute:t.mute,solo:t.solo,guide:!!t.guide,blank:!!t.blank,color:t.color||null,profile:profileFor(t)?.id||null,selectedProfile:t.profile||state.mixProfile,voiceFit:vfSafeFit(t.voiceFit),polish:vpSafe(t.polish)||undefined,voiceColor:vcSafe(t.voiceColor),singer:t.singer||null,fxBypass:!!t.fxBypass,pluginChain:fxChainFor(t),rack:rackForTrack(t),autoTone:t.autoTone,pitchEdits:t.regions?.filter(c=>c.pitchEdits?.length).map(c=>({id:c.id,at:c.at,from:c.from,frames:c.frames,reverse:!!c.reverse,edits:c.pitchEdits}))||[],latencyMs:t.latencyMs||0})),
     profiles:mixNoteProfiles()};
   files.push(['人声预设.json',new Blob([JSON.stringify(mixNotes,null,2)])]);
   $('stems').textContent='打包中…';
@@ -243,9 +274,10 @@ async function projectBlob(){
   const metadata={title:state.title,artist:state.artist,bpm:state.bpm,demo:state.demo,raw:state.raw,time:roundTime(current()),duration:state.duration,freeTimeline:state.freeTimeline===true,
     captureTrack:sourceTracks.findIndex(t=>t.id===room.captureTrack),
     sceneTrackIds:state.mixScenes?.length?allTracks.map(t=>t.id):undefined,
+    compTrackIds:allTracks.some(t=>t.comp)?allTracks.map(t=>t.id):undefined,
     selectedClip:room.selectedClip?{track:sourceTracks.findIndex(t=>t.id===room.selectedClip.track),id:room.selectedClip.id,autoTake:room.selectedClip.autoTake===true||undefined}:null,
     filter:state.filter,libraryId:state.libraryId,mixScenes:historyClone(state.mixScenes),beatOffset:state.beatOffset,tempoMap:state.tempoMap,mixProfile:state.mixProfile,vocalPlan:historyClone(state.vocalPlan),
-    fx:historyClone(state.fx),fxBypass:state.fxBypass,key:state.key,scale:state.scale,keySource:state.keySource,keyConfidence:state.keyConfidence,
+    fx:historyClone(state.fx),fxBypass:state.fxBypass,key:state.key,scale:state.scale,keySource:state.keySource,keyConfidence:state.keyConfidence,keyMap65:state.keyMap65,
     projectTags:projectTags(session.meta?.tags??session.tags),projectFavorite:!!(session.meta?.favorite??session.favorite),
     deviceConfig:projectDeviceConfig(),latencyCalibration,calibrations:projectCalibrations(latencyCalibration),
     region:state.lastRegion?.slice()||null,punch:room.range?.slice()||null,crop:historyClone(state.crop)};
@@ -266,6 +298,7 @@ async function projectBlob(){
   for(const t of tracks){
     if(performance.now()>=deadline){await yieldProjectWriter();deadline=performance.now()+4}
     await prepareProjectSource(t.buffer);
+    if(t.score68?.kind==='sample'){await prepareProjectSource(t.scoreSample68);crossSource=true}
     for(const c of t.regions||[]){
       if(c.source&&!projectAudioCache.has(c.source))await prepareProjectSource(c.source);
       if(c.videoMap46&&!projectAudioCache.has(c.videoMap46.source))await prepareProjectSource(c.videoMap46.source);
@@ -282,7 +315,7 @@ async function projectBlob(){
       }
       return out;
     });
-    serialized.push({name:t.name,role:t.role,ccMap:safeCC42(t.ccMap),lab45:t.lab45||undefined,folder50:folderName50(t.folder50)||undefined,pluginPrint:safePrint42(t.pluginPrint),volume:t.volume,pan:t.pan,automation:safeAutomation(t.automation,metadata.duration)||undefined,autoTone:t.autoTone,macro:safeTrackMacro(t.macro),fxBypass:!!t.fxBypass,pluginChain:t.pluginChain?.slice()??null,rack:t.rack??null,comp:safeComp(t.comp),latencyMs:t.latencyMs||0,smartAlignOffset:timingResidual61(t)||undefined,fitFollowsTrack:t.fitFollowsTrack===true||undefined,bypassVoiceTools:t.bypassVoiceTools===true||undefined,mute:t.mute,solo:t.solo,master:!!t.master,blank:!!t.blank,color:t.color||null,profile:t.profile,singer:t.singer,voiceFit:vfSafeFit(t.voiceFit),polish:vpSafe(t.polish)||undefined,voiceColor:vcSafe(t.voiceColor),guide:!!t.guide,offset:t.offset,regions:parts,clipOrigin:t.clipOrigin??null,locked:t.locked,scale:audioScales[data]||1,data});
+    serialized.push({name:t.name,role:t.role,score68:scoreStore(t,storeAudio),route64:storedRoute64(t.route64)||undefined,ccMap:safeCC42(t.ccMap),lab45:t.lab45||undefined,folder50:folderName50(t.folder50)||undefined,pluginPrint:safePrint42(t.pluginPrint),volume:t.volume,pan:t.pan,automation:safeAutomation(t.automation,metadata.duration)||undefined,autoTone:t.autoTone,macro:safeTrackMacro(t.macro),fxBypass:!!t.fxBypass,pluginChain:t.pluginChain?.slice()??null,rack:t.rack??null,comp:safeComp(t.comp),latencyMs:t.latencyMs||0,smartAlignOffset:timingResidual61(t)||undefined,fitFollowsTrack:t.fitFollowsTrack===true||undefined,bypassVoiceTools:t.bypassVoiceTools===true||undefined,mute:t.mute,solo:t.solo,master:!!t.master,blank:!!t.blank,color:t.color||null,profile:t.profile,singer:t.singer,voiceFit:vfSafeFit(t.voiceFit),polish:vpSafe(t.polish)||undefined,voiceColor:vcSafe(t.voiceColor),guide:!!t.guide,offset:t.offset,regions:parts,clipOrigin:t.clipOrigin??null,locked:t.locked,scale:audioScales[data]||1,data});
   }
   storePitchMaps(serialized,metadata);
   metadata.tracks=serialized.slice(0,sourceTracks.length);
@@ -319,7 +352,7 @@ async function labeledProjectBlob(blob,entry){
   let pos=12+n;
   const items=info.sizes.map(([size,type])=>{
     if(!Number.isSafeInteger(size)||size<0||size>blob.size-pos)throw Error('工程素材不完整。');
-    const item=blob.slice(pos,pos+size,type);pos+=size;return item;
+    const item=assetSlice67(blob,pos,size,type);pos+=size;return item;
   });
   if(pos!==blob.size)throw Error('工程素材不完整。');
   return packProject(info,items);
@@ -336,6 +369,50 @@ async function openProjectRaw(f){
   await flushLocalProject();
   return applyProjectData(data);
 }
+// Only recognise the canonical PCM container emitted by wavChunks. Decode a
+// bounded window at a time and keep the original immutable WAV for future
+// saves. Re-quantising a decoded 24-bit source changes its bytes and can make
+// an entire unchanged track look new to the content-addressed pool.
+const sessionPcm67=new Map();
+async function projectPCM67(blob,scale,external){
+  if(blob.size<=44||blob.type!=='audio/wav')return null;
+  const hashes=!external&&poolDigests.get(blob);
+  const key=hashes?.length&&typeof WeakRef==='function'?scale+'/'+blob.size+'/'+hashes.join('/'):'';
+  if(key){
+    const hit=sessionPcm67.get(key)?.deref();
+    sessionPcm67.delete(key);
+    if(hit){sessionPcm67.set(key,new WeakRef(hit));return hit}
+  }
+  const head=await blob.slice(0,44).arrayBuffer(),h=new DataView(head);
+  const ch=h.getUint16(22,true),rate=h.getUint32(24,true),stride=ch*3;
+  if(h.getUint32(0)!==0x52494646||h.getUint32(8)!==0x57415645||h.getUint32(12)!==0x666d7420||
+     h.getUint32(36)!==0x64617461||h.getUint32(4,true)!==blob.size-8||h.getUint32(16,true)!==16||
+     h.getUint16(20,true)!==1||!(ch===1||ch===2)||rate!==48000||rate!==ac.sampleRate||
+     h.getUint32(28,true)!==rate*stride||h.getUint16(32,true)!==stride||h.getUint16(34,true)!==24||
+     h.getUint32(40,true)!==blob.size-44||(blob.size-44)%stride)return null;
+  const frames=(blob.size-44)/stride;
+  if(frames>rate*3600)return null;
+  const audio=ac.createBuffer(ch,frames,rate),l=audio.getChannelData(0),r=ch===2?audio.getChannelData(1):null;
+  const block=262144,unit=scale/8388608,copies=external?[head]:null;
+  for(let at=0;at<frames;at+=block){
+    const end=Math.min(frames,at+block);
+    const src=new Uint8Array(await blob.slice(44+at*stride,44+end*stride).arrayBuffer());
+    if(src.length!==(end-at)*stride)throw Error('工程音频不完整。');
+    // A user-selected file can disappear after import. Give the project an
+    // owned snapshot, independent of the original file handle.
+    if(copies)copies.push(new Blob([src]));
+    for(let i=at,j=0;i<end;i++){
+      l[i]=((src[j]<<8|src[j+1]<<16|src[j+2]<<24)>>8)*unit;j+=3;
+      if(r){r[i]=((src[j]<<8|src[j+1]<<16|src[j+2]<<24)>>8)*unit;j+=3}
+    }
+  }
+  projectAudioCache.set(audio,{blob:copies?new Blob(copies,{type:'audio/wav'}):blob,scale});
+  if(key){
+    if(sessionPcm67.size>=128)sessionPcm67.delete(sessionPcm67.keys().next().value);
+    sessionPcm67.set(key,new WeakRef(audio));
+  }
+  return audio;
+}
 async function readProjectData(f){
   let info,tracks=[],blobs=[],version=1;
   try{
@@ -348,7 +425,7 @@ async function readProjectData(f){
     if(version===2&&!Array.isArray(info.audioScales))throw Error();
     for(const [size,type] of info.sizes){
       if(!Number.isSafeInteger(size)||size<0||ptr+size>f.size)throw Error();
-      blobs.push(f.slice(ptr,ptr+size,type));ptr+=size;
+      blobs.push(assetSlice67(f,ptr,size,type));ptr+=size;
     }
     if(ptr!==f.size)throw Error();
     const decoded=new Map();
@@ -356,9 +433,11 @@ async function readProjectData(f){
       if(!Number.isSafeInteger(index)||index<0||index>=blobs.length||!blobs[index]?.size)throw Error();
       // Cache the promise itself before starting another concurrent region.
       if(!decoded.has(index))decoded.set(index,(async()=>{
-        const audio=await decode(blobs[index]);
         const rawScale=version===2?info.audioScales[index]:legacyScale;
         const scale=Number.isFinite(rawScale)&&rawScale>=1&&rawScale<=64?rawScale:1;
+        const pcm=await projectPCM67(blobs[index],scale,f instanceof File);
+        if(pcm)return pcm;
+        const audio=await decode(blobs[index]);
         if(scale>1)for(let ch=0;ch<audio.numberOfChannels;ch++){
           const a=audio.getChannelData(ch);for(let j=0;j<a.length;j++)a[j]*=scale;
         }
@@ -372,6 +451,7 @@ async function readProjectData(f){
     for(const t of full){
       if(typeof t.name!=='string'||typeof t.role!=='string'||!Number.isFinite(t.volume)||!Number.isFinite(t.offset))throw Error();
       const buffer=await readAudio(t.data,t.scale),tr=track(t.name,t.role,buffer,clamp(t.volume,0,1.5),!!t.mute,t.offset);
+      if(t.score68!=null)await scoreRead(tr,t.score68,readAudio);
       tr.solo=!!t.solo;tr.master=!!t.master;tr.blank=!!t.blank;tr.color=typeof t.color==='string'?t.color:null;tr.guide=!!t.guide;tr.pan=Number.isFinite(t.pan)?clamp(t.pan,-100,100):0;
       let rawRegions=t.regions;
       if(rawRegions!=null){
@@ -397,7 +477,7 @@ async function readProjectData(f){
       if(tr.regions)tr.clipOrigin=Number.isFinite(t.clipOrigin)?t.clipOrigin:tr.offset;
       tr.autoTone={...autoToneDefaults(),midiOrigin:tr.clipOrigin??tr.offset,...(t.autoTone||{})};
       tr.rack=safeRack(t.rack);tr.comp=safeComp(t.comp);if(t.rack!=null&&!tr.rack)throw Error();
-      tr.ccMap=safeCC42(t.ccMap);tr.lab45=t.lab45?labSafe45(t.lab45):null;tr.folder50=folderName50(t.folder50);tr.pluginPrint=safePrint42(t.pluginPrint);tr.fxBypass=!!t.fxBypass;tr.macro=safeTrackMacro(t.macro);tr.pluginChain=Array.isArray(t.pluginChain)?fxChainFor(t):null;
+      tr.route64=storedRoute64(t.route64);tr.ccMap=safeCC42(t.ccMap);tr.lab45=t.lab45?labSafe45(t.lab45):null;tr.folder50=folderName50(t.folder50);tr.pluginPrint=safePrint42(t.pluginPrint);tr.fxBypass=!!t.fxBypass;tr.macro=safeTrackMacro(t.macro);tr.pluginChain=Array.isArray(t.pluginChain)?fxChainFor(t):null;
       tr.latencyMs=Number.isFinite(t.latencyMs)?clamp(t.latencyMs,-250,1000):0;
       if(Number.isFinite(t.smartAlignOffset)&&Math.abs(t.smartAlignOffset)<=3600)tr.smartAlignOffset=t.smartAlignOffset;
       tr.fitFollowsTrack=t.fitFollowsTrack===true;tr.bypassVoiceTools=t.bypassVoiceTools===true;
@@ -411,6 +491,10 @@ async function readProjectData(f){
     if(info.clip!=null&&!blobs[info.clip.data])throw Error();
     if(info.takes!=null&&(!Array.isArray(info.takes)||info.takes.some(t=>!t||!Number.isSafeInteger(t.track)||!tracks[t.track]||
        t.video!=null&&(!Number.isSafeInteger(t.video)||!blobs[t.video]))))throw Error();
+    if(Array.isArray(info.compTrackIds)&&info.compTrackIds.length===tracks.length){
+      const ids=new Map(info.compTrackIds.map((id,i)=>[id,tracks[i].id]));
+      for(const tr of tracks)if(tr.comp)for(const seg of tr.comp.segments)seg.trackId=ids.get(seg.trackId)??null;
+    }
     return {info,tracks:tracks.slice(0,info.tracks.length),allTracks:tracks,blobs};
   }catch{throw Error('工程文件不完整或格式不兼容，原工程已保留。')}
 }
@@ -420,7 +504,7 @@ async function applyProjectData({info,tracks,allTracks,blobs},replaceId=null){
     libraryId:librarySongs().find(s=>s.id===info.libraryId&&Math.abs(s.duration-info.duration)<.1&&s.title===info.title)?.id||null,
     tempoMap:info.tempoMap,beatOffset:Number.isFinite(info.beatOffset)?clamp(info.beatOffset,0,info.duration):0,
     mixProfile:info.mixProfile,mixScenes:projectMixScenes(info,allTracks),vocalPlan:info.vocalPlan,fx:safeFX(info.fx),fxBypass:!!info.fxBypass,demo:!!info.demo,duration:info.duration,time:clamp(Number(info.time)||0,0,info.duration),
-    key:typeof info.key==='string'?info.key:null,scale:info.scale==='minor'?'minor':info.scale==='major'?'major':null,keySource:info.keySource||'manual',keyConfidence:Number(info.keyConfidence)||0});
+    key:typeof info.key==='string'?info.key:null,scale:info.scale==='minor'?'minor':info.scale==='major'?'major':null,keySource:info.keySource||'manual',keyConfidence:Number(info.keyConfidence)||0,keyMap65:info.keyMap65});
   await restoreProjectRuntime(info);
   if(!state.key)detectSongKey().catch(()=>{});
   const arm=Number.isSafeInteger(info.captureTrack)?tracks[info.captureTrack]:
@@ -449,7 +533,7 @@ async function applyProjectData({info,tracks,allTracks,blobs},replaceId=null){
      state.takes.find(k=>tracks.includes(k.track))?.track===selected)room.selectedClip.autoTake=true;
   $('takesBtn').classList.toggle('ready',state.takes.length>0);
   if(Array.isArray(info.region)&&info.region.length===2&&info.region.every(Number.isFinite))state.lastRegion=info.region;
-  if(Array.isArray(info.punch)&&info.punch.length===2&&info.punch.every(Number.isFinite)&&info.punch[0]>=0&&info.punch[1]<=state.duration&&info.punch[1]-info.punch[0]>=.2)room.range=info.punch;
+  if(Array.isArray(info.punch)&&info.punch.length===2&&info.punch.every(Number.isFinite)&&info.punch[0]>=0&&info.punch[1]<=state.duration&&info.punch[1]-info.punch[0]>=.00099999)room.range=info.punch;
   if(info.crop)state.crop={x:clamp(+info.crop.x||0,0,100),y:clamp(+info.crop.y||0,0,100),zoom:clamp(+info.crop.zoom||100,100,190)};
   try{
     if(info.photo!=null)await useMedia(blobs[info.photo]);

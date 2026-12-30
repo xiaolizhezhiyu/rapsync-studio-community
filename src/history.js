@@ -6,8 +6,9 @@ function historyClone(value){
   return out;
 }
 function historyTrack(t){
-  const copy={...t,gain:null,polish:vpSafe(t.polish),automation:historyClone(t.automation),macro:historyClone(t.macro),voiceColor:vcSafe(t.voiceColor),voiceFit:vfSafeFit(t.voiceFit),rack:historyClone(t.rack),regions:t.regions?.map(c=>({...c}))??null,comp:historyClone(t.comp),autoTone:historyClone(t.autoTone),pluginChain:t.pluginChain?.slice()??null};
+  const copy={...t,gain:null,route64:historyClone(t.route64),polish:vpSafe(t.polish),automation:historyClone(t.automation),macro:historyClone(t.macro),voiceColor:vcSafe(t.voiceColor),voiceFit:vfSafeFit(t.voiceFit),rack:historyClone(t.rack),regions:t.regions?.map(c=>({...c}))??null,comp:historyClone(t.comp),autoTone:historyClone(t.autoTone),pluginChain:t.pluginChain?.slice()??null};
   for(const k of Object.keys(copy))if(k.startsWith('_'))delete copy[k];
+  if(t.score68)copy.score68=scoreValidate(t.score68);
   return copy;
 }
 // A parked project or undo entry already owns its dry PCM. Derived buffers
@@ -48,7 +49,7 @@ function historySnapshot(){
   const index=new Map(state.tracks.map((t,i)=>[t,i]));
   return {
     localSession:projects.session,freeTimeline:!!state.freeTimeline,demo:state.demo,title:state.title,artist:state.artist,bpm:state.bpm,duration:state.duration,level:state.level,muted:state.muted,
-    key:state.key,scale:state.scale,keySource:state.keySource,keyConfidence:state.keyConfidence,
+    key:state.key,scale:state.scale,keySource:state.keySource,keyConfidence:state.keyConfidence,keyMap65:state.keyMap65,
     raw:state.raw,filter:state.filter,libraryId:state.libraryId,beatOffset:state.beatOffset,tempoMap:state.tempoMap,
     mixProfile:state.mixProfile,mixScenes:historyClone(state.mixScenes),vocalPlan:historyClone(state.vocalPlan),fxBypass:state.fxBypass,fx:historyClone(state.fx),
     photo:state.photo||null,crop:historyClone(state.crop),lastRegion:state.lastRegion?.slice()||null,
@@ -96,6 +97,7 @@ function historyAction(label,fn){
   }catch(e){historyCancel();throw e}
 }
 function historyRestore(snap){
+  songKeyDetection++;
   editHistory.restoring=true;
   try{
     pause();stopSources();
@@ -103,7 +105,7 @@ function historyRestore(snap){
     if(snap.localSession&&snap.localSession!==projects.session){mcpLeaveProject();projects.session=snap.localSession;}
     Object.assign(state,{
       freeTimeline:!!snap.freeTimeline,demo:snap.demo,title:snap.title,artist:snap.artist,bpm:snap.bpm,duration:snap.duration,level:snap.level,muted:snap.muted,
-      key:snap.key,scale:snap.scale,keySource:snap.keySource,keyConfidence:snap.keyConfidence,raw:snap.raw,
+      key:snap.key,scale:snap.scale,keySource:snap.keySource,keyConfidence:snap.keyConfidence,keyMap65:snap.keyMap65||null,raw:snap.raw,
       filter:snap.filter,libraryId:snap.libraryId,beatOffset:snap.beatOffset,tempoMap:snap.tempoMap,mixProfile:snap.mixProfile,mixScenes:safeMixScenes(snap.mixScenes),vocalPlan:historyClone(snap.vocalPlan),
       fxBypass:snap.fxBypass,fx:historyClone(snap.fx),photo:snap.photo,crop:historyClone(snap.crop),
       lastRegion:snap.lastRegion?.slice()||null,unsavedTakes:snap.unsavedTakes

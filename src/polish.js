@@ -16,13 +16,15 @@ function vpPaintButton(button,t){
   button.setAttribute('aria-pressed',vpActive(t));
 }
 function vpTrackButton(t,i){
-  return '<button type="button" class="chip vpTrack" data-polish="'+i+'" title="处理喷麦、轻重句、字头和混响尾音">人声精修</button>';
+  return '<button type="button" class="chip vpTrack" data-polish="'+i+'" title="调节轻重句、喷麦、字头、尾音、闷声和刺耳感">人声精修</button>';
 }
 const vpControls={
   ride:['轻重句平衡','托住轻声，收住过重的字'],
   pop:['抑制喷麦','低频突然冲出时才压低'],
   bite:['字头清晰','突出起音，避开尖锐齿音'],
-  duck:['空间让位','开口收尾音，停顿放回声']
+  duck:['空间让位','开口收尾音，停顿放回声'],
+  mud:['动态去闷','只在低中频堆积时收紧厚度'],
+  harsh:['柔化刺耳','收住突出的中高频，保留字头']
 };
 function vpMarkup(t){
   const styles=Object.entries(vpStyles).map(([key,[title,tip]])=>
@@ -37,7 +39,7 @@ function vpMarkup(t){
     (vfSelection()?'<option value="range">录音台选区</option>':'')+'</select>'+
     '<button id="vpOn" class="chip"></button></div><div class="vpStyles">'+styles+'</div>'+
     '<div class="vpGraph"><div class="vpRow"><span id="vpBounds"></span><span class="vpLegend">人声强度</span><span class="vpLegend ride">音量调整</span><span class="vpLegend duck">空间衰减</span></div>'+
-    '<div id="vpPlot"></div><i id="vpCursor" hidden></i></div><div class="vpControls">'+controls+'</div>'+
+    '<div id="vpPlot"></div><i id="vpCursor" hidden></i></div><div class="vpControls" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))">'+controls+'</div>'+
     '<div id="vpNote"></div><div class="vpListen"><button id="vpPlay" class="secondary" disabled>'+icon('play')+'循环试听</button>'+
     '<div class="vpAB"><button id="vpBefore">A 关闭精修</button><button id="vpAfter">B 开启精修</button></div>'+
     '<label><input type="checkbox" id="vpMatch" checked>等响度</label><label><input type="checkbox" id="vpBed">带伴奏</label></div>'+
@@ -53,7 +55,7 @@ function vpHasSpace(t){
 function vpPlot(s){
   if(!s.w||!s.env)return;
   const {w,t,env,cfg}=s;
-  const wave=[],ride=[],duck=[];
+  const wave=[],ride=[],duck=[],tone=[];
   const span=w.duration/240;
   for(let i=0;i<=240;i++){
     const at=w.start-t.offset+i*span,x=i*3;
@@ -62,12 +64,15 @@ function vpPlot(s){
     const active=s.after&&vpAllowed(t);
     const g=active?vpRead(env,'ride',at)*cfg.ride/100:0;
     const wet=active&&s.wet?vpRead(env,'duck',at)*cfg.duck/100:0;
+    const cut=active?Math.min(vpRead(env,'mud',at)*cfg.mud,vpRead(env,'harsh',at)*cfg.harsh)/100:0;
+    tone.push(x+','+(44-cut*7).toFixed(2));
     wave.push('M'+x+' '+(44-30*level).toFixed(2)+'v'+(60*level).toFixed(2));
     ride.push(x+','+(44-g*5).toFixed(2));duck.push(x+','+(44-wet*3.2).toFixed(2));
   }
-  $('vpPlot').innerHTML='<svg viewBox="0 0 720 90" preserveAspectRatio="none" role="img" aria-label="人声强度、轻重句音量调整和空间衰减示意">'+
+  $('vpPlot').innerHTML='<svg viewBox="0 0 720 90" preserveAspectRatio="none" role="img" aria-label="人声强度、轻重句音量调整、动态均衡和空间衰减示意">'+
     '<path stroke="#46656a" stroke-width="2" d="'+wave.join('')+'"/><path stroke="#80959b" opacity=".6" stroke-dasharray="4 5" d="M0 44H720"/>'+
     '<polyline points="'+duck.join(' ')+'" fill="none" stroke="#c5a0ff" stroke-width="2"/>'+
+    '<polyline points="'+tone.join(' ')+'" fill="none" stroke="#ffb772" stroke-width="1.8"/>'+
     '<polyline points="'+ride.join(' ')+'" fill="none" stroke="#d4f682" stroke-width="1.65"/></svg>';
   $('vpBounds').textContent=timeText(w.start)+' – '+timeText(w.end);
 }
@@ -80,6 +85,7 @@ function vpPaint(s){
     el.disabled=key==='duck'&&!s.wet;
   }
   $('vpNote').textContent=!vpAllowed(s.t)?'本轨正在旁通或使用干声。设置可保存，启用轨道效果后再试听。':
+    (cfg.mud||cfg.harsh?'橙线显示去闷和柔化刺耳中较大的衰减。':'')+
     (s.wet?'空间让位只控制混响和节拍延迟，保留直达人声。':'本轨未启用混响或节拍延迟，空间让位暂不生效。')+
     (vfEnabled(s.t)?' 已自动减少智能混音中重复的音量调整。':'');
   $('vpBefore').setAttribute('aria-pressed',!s.after);$('vpAfter').setAttribute('aria-pressed',s.after);

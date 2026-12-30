@@ -164,6 +164,19 @@ function rackRenderLead(rack,bpm){
   return {seconds,modulated};
 }
 
+// Measure the host's oversampling filter delay once, off the device clock.
+// Chromium at 48 kHz currently returns 192 samples. Other engines can differ.
+let rackLatency66=192/48000;
+async function calibrateRack66(){
+  try{
+    const ctx=new OfflineAudioContext(1,2048,48000),src=ctx.createBufferSource(),sh=ctx.createWaveShaper();
+    src.buffer=ctx.createBuffer(1,2048,48000);src.buffer.getChannelData(0)[256]=.5;
+    sh.curve=new Float32Array([-1,0,1]);sh.oversample='4x';src.connect(sh);sh.connect(ctx.destination);src.start();
+    const x=(await ctx.startRendering()).getChannelData(0);
+    let at=0;for(let i=1;i<x.length;i++)if(Math.abs(x[i])>Math.abs(x[at]))at=i;
+    if(at>=256&&at<1216&&Math.abs(x[at])>.2)rackLatency66=(at-256)/48000;
+  }catch{/* A failed offline probe must not prevent starting the studio. */}
+}
 // The same graph runs on the transport, the audition bus and offline exports.
 // Each slot owns its wet path, so changing the order changes the signal reaching
 // downstream effects. No worklet, third-party plugin or audio file is required.
@@ -178,6 +191,8 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     d&&d.enabled!==false&&Object.hasOwn(rackTypes,d.type));
   const topology=devices=>devices.map(d=>[d.id,d.type]);
   const signature=topology(active(rack));
+  const shaperLag=rackLatency66;
+  const parallelLag=new Map();
   const fitTrack=timing.fitTrack;
   const fitEnd=fitTrack?songTime+Math.max(.001,Math.min(src.buffer.duration,
     live?Infinity:(ctx.length/ctx.sampleRate-anchor)*rate)):0;
@@ -291,15 +306,24 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     const a=amp(dry),b=amp(wet);
     return {out:sum(a,b),set(m){set(a.gain,1-m/100);set(b.gain,m/100)}};
   }
+  function aligned66(dry,id){
+    const line=delay(dry,.021);
+    return {out:line,apply(amount){
+      const lag=amount>0?shaperLag:0;
+      parallelLag.set(id,lag);set(line.delayTime,lag);
+    }};
+  }
   // Rectify before downmixing, so opposite-polarity stereo channels do not
   // cancel in the detector. Smooth to an envelope, then open across a soft knee.
   function detector(from,cutoff){
-    const boost=amp(from),rectified=mono(shape(boost,Math.abs));
+    const boost=amp(from),rect=shape(boost,Math.abs);rect.oversample='none';
+    const rectified=mono(rect);
     const env=filter(rectified,'lowpass',cutoff,-6.02);
     const control=shape(env,x=>{
       const v=clamp((x-.24)/.38,0,1);
       return v*v*(3-2*v);
     });
+    control.oversample='none';
     return {control,setThreshold(db){set(boost.gain,.5*dbGain(-db))}};
   }
   function build(from,d){
@@ -357,7 +381,7 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     }
     if(type==='drive'){
       // Pre-attenuation preserves headroom at the waveshaper input.
-      const sh=shape(amp(from,.25)),tone=filter(sh,'lowpass'),mix=blend(from,tone);
+      const dry=aligned66(from,d.id),sh=shape(amp(from,.25)),tone=filter(sh,'lowpass'),mix=blend(dry.out,tone);
       let drive;
       return {out:mix.out,apply(p){
         if(drive!==p.drive){
@@ -365,7 +389,7 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
           const boost=4*dbGain(drive),trim=dbGain(-.6*drive);
           curve(sh,x=>Math.tanh(boost*x)*trim,8193);
         }
-        frequency(tone,p.tone);mix.set(p.mix);
+        frequency(tone,p.tone);dry.apply(p.mix);mix.set(p.mix);
       }};
     }
     if(type==='doubler'||type==='chorus'){
@@ -595,8 +619,9 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     }
     if(type==='exciter'){
       const hp=filter(from,'highpass'),sh=shape(amp(hp,.25)),air=filter(sh,'highpass');
-      const send=amp(air,0);let key;
-      return {out:sum(from,send),apply(p){
+      const dry=aligned66(from,d.id),send=amp(air,0);let key;
+      return {out:sum(dry.out,send),apply(p){
+        dry.apply(p.amount);
         if(key!==p.drive){
           key=p.drive;
           const gain=4*dbGain(key),trim=dbGain(-.35*key),bias=.21;
@@ -608,7 +633,7 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     if(type==='tape'){
       const sh=shape(amp(from,.25)),body=filter(sh,'lowshelf',210),high=filter(body,'highshelf',4300);
       const wobble=modulation(),flutter=modulation(),d1=amp(wobble.out,0),d2=amp(flutter.out,0);
-      const line=delay(high,.012),mix=blend(from,line);
+      const dry=aligned66(from,d.id),line=delay(high,.012),mix=blend(dry.out,line);
       d1.connect(line.delayTime);d2.connect(line.delayTime);
       let key;
       return {out:mix.out,tail:()=>.012,apply(p){
@@ -617,17 +642,17 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
           const boost=4*dbGain(key),trim=dbGain(-.72*key),bias=.13;
           curve(sh,x=>(Math.tanh(boost*x+bias)-Math.tanh(bias))*trim,8193);
         }
-        set(body.gain,p.warmth*.052);set(high.gain,-p.warmth*.108);
+        dry.apply(p.mix);set(body.gain,p.warmth*.052);set(high.gain,-p.warmth*.108);
         wobble.wave(.65);flutter.wave(4.55);
         set(line.delayTime,p.wow*.000012);set(d1.gain,p.wow*.000009);set(d2.gain,p.wow*.0000014);
         mix.set(p.mix);
       }};
     }
     if(type==='wavefold'){
-      const sh=shape(amp(from,.25)),dc=filter(sh,'highpass',24),tone=filter(dc,'lowpass'),mix=blend(from,tone);
+      const dry=aligned66(from,d.id),sh=shape(amp(from,.25)),dc=filter(sh,'highpass',24),tone=filter(dc,'lowpass'),mix=blend(dry.out,tone);
       let key;
       return {out:mix.out,apply(p){
-        const id=p.fold+'/'+p.bias;
+        dry.apply(p.mix);const id=p.fold+'/'+p.bias;
         if(key!==id){
           key=id;
           const fold=x=>2/Math.PI*Math.asin(Math.sin(x*Math.PI/2));
@@ -735,7 +760,11 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
     const percent=num(next?.mix,0,100,100);
     // DynamicsCompressorNode has a 6 ms lookahead. Align the parallel dry
     // branch to avoid comb filtering. At 0% wet it is a true direct path.
-    if(dryDelay)set(dryDelay.delayTime,percent>0?.006*compressors.size:0);
+    if(dryDelay){
+      let lag=.006*compressors.size;
+      for(const seconds of parallelLag.values())lag+=seconds;
+      set(dryDelay.delayTime,percent>0?lag:0);
+    }
     mix?.set(percent);set(output.gain,dbGain(num(next?.output,-18,6,0)));
     return true;
   }
@@ -768,7 +797,7 @@ function rackBuildGraph(ctx,src,dest,rack,bpm=96,rate=1,timing={}){
       const processor=build(signal,d);processors.push(processor);signal=processor.out;
     }
     if(processors.length){
-      if(compressors.size)dryDelay=delay(input,.1);
+      if(compressors.size||signature.some(([,k])=>['drive','tape','wavefold','exciter'].includes(k)))dryDelay=delay(input,.34);
       mix=blend(dryDelay||input,signal);
       signal=mix.out;
     }

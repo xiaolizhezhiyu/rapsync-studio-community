@@ -7,7 +7,7 @@ function freezeKey(t){
   const song=state;
   return JSON.stringify([buffer,regions,role,profile,singer,autoTone,voiceColor,voiceFit,fxBypass,pluginChain,rack,macro,offset,
     // Group buses and mastering are downstream of frozen track playback.
-    !!t.bypassVoiceTools,t.polish,t.automation?.mix,t.automation?.reverb,t.automation?.delay,song.libraryId,song.key,song.scale,song.mixProfile,song.vocalPlan,song.fxBypass,{...song.fx,mix40:undefined},song.bpm,song.beatOffset,song.tempoMap,song.duration],
+    !!t.bypassVoiceTools,t.polish,t.automation?.mix,t.automation?.reverb,t.automation?.delay,song.libraryId,song.key,song.scale,song.keyMap65,song.keySource,song.mixProfile,song.vocalPlan,song.fxBypass,{...song.fx,mix40:undefined},song.bpm,song.beatOffset,song.tempoMap,song.duration],
     (_,v)=>{
       if(!(v instanceof AudioBuffer))return v;
       if(!freezeBuffers.has(v))freezeBuffers.set(v,++freezeSerial);

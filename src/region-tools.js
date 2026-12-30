@@ -39,7 +39,7 @@ function regionSlice(c,start,stop){
   const part={...c,at:c.at+start,frames:stop-start,from:c.from+(c.reverse?c.frames-stop:start)};
   for(const [key,n] of [['fadeIn',start],['fadeOut',c.frames-stop]]){
     const skip=(c[key+'Skip']||0)+n;
-    if(!c[key]||skip>=c[key]){delete part[key];delete part[key+'Skip']}
+    if(!c[key]||skip>=c[key]){delete part[key];delete part[key+'Skip'];delete part[key+'Curve']}
     else if(skip)part[key+'Skip']=skip;
   }
   return part;
@@ -104,7 +104,7 @@ function placeRegion({t,c},target,at,copy=true){
 function laneForRegion(t,c,copy=true){
   const out=makeBlankLane((c.label||t.name).slice(0,48)+(copy?' · 副本':' · 片段'),t.role);
   out.singer=t.singer||'';out.profile=t.profile||'';out.pan=t.pan;out.volume=t.volume;
-  out.macro=trackMacro(t);out.polish=vpSafe(t.polish);out.rack=historyClone(t.rack);out.voiceFit=vfSafeFit(t.voiceFit);out.voiceColor=vcSafe(t.voiceColor);out.pluginChain=t.pluginChain?.slice()??null;
+  out.route64=storedRoute64(t.route64);out.macro=trackMacro(t);out.polish=vpSafe(t.polish);out.rack=historyClone(t.rack);out.voiceFit=vfSafeFit(t.voiceFit);out.voiceColor=vcSafe(t.voiceColor);out.pluginChain=t.pluginChain?.slice()??null;
   out.bypassVoiceTools=!!t.bypassVoiceTools;out.fitFollowsTrack=!!t.fitFollowsTrack;
   out.fxBypass=t.fxBypass;out.autoTone=historyClone(t.autoTone);
   if(t.guide||t.master)out.profile='dry';

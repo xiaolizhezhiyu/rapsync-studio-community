@@ -3,7 +3,7 @@ function safeComp(raw){
   if(!raw||typeof raw!=='object')return null;
   const role=String(raw.role||'主唱').slice(0,20),name=String(raw.name||'Comp · '+role).slice(0,80);
   const segments=Array.isArray(raw.segments)?raw.segments.slice(0,2000).map(x=>({start:Number(x.start)||0,end:Number(x.end)||0,trackId:Number.isSafeInteger(x.trackId)?x.trackId:null})).filter(x=>x.end>x.start):[];
-  return {version:1,name,role,segments};
+  return {version:1,name,role,segments,spliceMs:[0,5,10,20,40].includes(raw.spliceMs)?raw.spliceMs:10};
 }
 function compCandidates(role){
   return state.tracks.filter(t=>t.role===role&&trackFrames(t)>0&&state.takes.some(x=>x.track===t)&&!t.comp);
@@ -17,9 +17,10 @@ function compBoundaries(candidates){
 function compSourceAt(t,start,end){
   const c=pieceAt(t,start);if(!c)return null;
   const ps=pieceStart(t,c),pe=pieceEnd(t,c),a=Math.max(start,ps),b=Math.min(end,pe);if(b-a<.001)return null;
-  const rate=t.buffer.sampleRate,frames=Math.max(1,Math.round((b-a)*rate));
-  const local=Math.round((a-ps)*rate),source=pieceSource(t,c);
-  return {source,from:c.reverse?c.from+c.frames-local-frames:c.from+local,frames,reverse:!!c.reverse,at:Math.round(a*rate),fadeIn:Math.min(Math.round(rate*.008),Math.floor(frames/3)),fadeOut:Math.min(Math.round(rate*.008),Math.floor(frames/3))};
+  const rate=t.buffer.sampleRate,local=Math.max(0,Math.round((a-ps)*rate)),source=pieceSource(t,c);
+  const frames=Math.min(c.frames-local,Math.round(b*rate)-Math.round(a*rate));
+  if(frames<1)return null;
+  return {source,piece:c,pre:local,post:c.frames-local-frames,from:c.reverse?c.from+c.frames-local-frames:c.from+local,frames,reverse:!!c.reverse,at:Math.round(a*rate),fadeIn:Math.min(Math.round(rate*.008),Math.floor(frames/3)),fadeOut:Math.min(Math.round(rate*.008),Math.floor(frames/3))};
 }
 function compTone46(s){
   const first=s.candidates[0],tone=historyClone(first.autoTone);
@@ -44,6 +45,8 @@ function buildCompTrack(s,preview=false){
   for(const seg of s.segments){const t=s.candidates.find(x=>x.id===seg.trackId);if(!t)continue;sr=t.buffer.sampleRate;const p=compSourceAt(t,seg.start,seg.end);if(!p)continue;parts.push({id:parts.length+1,at:p.at,from:p.from,frames:p.frames,source:p.source,reverse:p.reverse,fadeIn:p.fadeIn,fadeOut:p.fadeOut})}
   if(!parts.length)throw Error('当前没有可用的人声片段。');
   if(parts.some(p=>p.source.sampleRate!==sr))throw Error('这些 Take 的采样率不同，无法拼接。');
+  if(s.segments.length>2000)throw Error('时间片过多，请先减少分割。');
+  if(typeof smoothComp62==='function')smoothComp62(s,parts,sr);
   if(preview)return {regions:parts,buffer:ac.createBuffer(1,1,sr),offset:0};
   if(s.existing&&editLocked(s.existing))throw Error('当前合成轨已锁定，请先解锁。');
   let comp=s.existing;if(!comp){comp=track('Comp · '+role,role,ac.createBuffer(1,sr,sr),1,false,0);comp.blank=false;comp.locked=false;comp.comp={version:1,name:comp.name,role,segments:[]};const anchor=s.candidates[0];insertLane(comp,anchor)}
@@ -52,7 +55,9 @@ function buildCompTrack(s,preview=false){
     for(const key of ['pan','volume','fxBypass','macro','polish','rack','voiceFit','voiceColor','pluginChain'])comp[key]=historyClone(t[key]);
     comp.autoTone=compTone46(s);
   }
-  comp.regions=parts;comp.offset=0;comp.clipOrigin=0;comp.comp=safeComp({name:comp.name,role,segments:s.segments});comp._arrangement=null;comp.mute=false;comp.solo=false;comp.profile=s.candidates[0].profile||'';comp.singer=s.candidates[0].singer||'';return comp;
+  const firstFrame=parts[0].at;
+  for(const p of parts)p.at-=firstFrame;
+  comp.regions=parts;comp.offset=firstFrame/sr;comp.clipOrigin=comp.offset;comp.comp=safeComp({name:comp.name,role,segments:s.segments,spliceMs:s.spliceMs});comp._arrangement=null;comp.mute=false;comp.solo=false;comp.profile=s.candidates[0].profile||'';comp.singer=s.candidates[0].singer||'';return comp;
 }
 function compPanel(loopGroups=null){
   if(state.recording||state.busy)return;
@@ -64,19 +69,21 @@ function compPanel(loopGroups=null){
     if(typeof loopPanel46==='function'&&room.active){loopPanel46();return}
     toast('请先录制两次同一声部，再打开合成台。');return
   }
-  modal('多次录音合成台','<section id="compPanel" class="stack"><div class="between"><div><strong>多次录音合成台</strong><p class="hint">'+(groups?'只比较本轮完整录音。按句推荐，可手选，不覆盖之前的合成轨。':'按时间片选择最佳 Take，原始录音保持不变。')+'</p></div><button id="compBack" class="secondary">返回录音台</button></div><div class="row wrapRow"><label class="field" style="flex:1;min-width:180px">声部<select id="compRole">'+roles.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><button id="compLoop46" class="chip">循环多遍</button><button id="compRefresh" class="chip">按片段重置</button><button id="compBest39" class="chip">智能挑选</button></div><div id="compSegments" class="stack"></div><label id="compMuted39"><input type="checkbox" id="compSilence39" checked> 生成时静音候选原轨，保留全部录音</label><div class="between compActions39"><span id="compSummary" class="hint"></span><div class="row"><button id="compPreview" class="chip">试听合成</button><button id="compApply" class="primary">生成 Comp 轨</button></div></div><p id="compError" class="error" role="alert"></p></section>',true);
+  modal('多次录音合成台','<section id="compPanel" class="stack"><div class="between"><div><p class="hint">'+(groups?'只比较本轮完整录音。按句推荐，可手选，不覆盖之前的合成轨。':'按时间片选择最佳 Take，原始录音保持不变。')+'</p></div><button id="compBack" class="secondary">返回录音台</button></div><div class="row wrapRow"><label class="field" style="flex:1;min-width:180px">声部<select id="compRole">'+roles.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><button id="compLoop46" class="chip">循环多遍</button><button id="compRefresh" class="chip">按片段重置</button><button id="compBest39" class="chip">智能挑选</button></div><div id="compLanes62"></div><details id="compDetails62"><summary>逐句选择与推荐</summary><div id="compSegments" class="stack"></div></details><label id="compMuted39"><input type="checkbox" id="compSilence39" checked> 生成时静音候选原轨，保留全部录音</label><div class="between compActions39"><span id="compSummary" class="hint"></span><div class="row"><button id="compPreview" class="chip">试听合成</button><button id="compApply" class="primary">生成 Comp 轨</button></div></div><p id="compError" class="error" role="alert"></p></section>',true);
+  compSession.spliceMs=existing?.comp?.spliceMs??10;
   $('compRole').value=roles[0];$('compRole').onchange=()=>{
     const g=groups?.[$('compRole').selectedIndex];
     compSession.role=g?.role||$('compRole').value;
     compSession.candidates=g?.candidates||compCandidates(compSession.role);
     compSession.existing=g?null:state.tracks.find(t=>t.comp&&t.role===compSession.role);
+    compSession.draw62=null;compSession.listen62=null;compSession.undo62=[];compSession.redo62=[];compSession.spliceMs=compSession.existing?.comp?.spliceMs??10;
     renderCompSegments();if(g)chooseComp39(compSession);
   };
   $('compLoop46').onclick=()=>{stopComp39();compSession=null;loopPanel46()};
-  $('compRefresh').onclick=()=>renderCompSegments();
-  $('compBest39').onclick=()=>chooseComp39(compSession);
+  $('compRefresh').onclick=()=>{rememberComp62(compSession);renderCompSegments()};
+  $('compBest39').onclick=()=>{if(!compSession.scoring)chooseComp39(compSession)};
   $('compBack').onclick=()=>{stopComp39();compSession=null;closePanel();recordPanel(state.time)};
-  $('panel').addEventListener('close',stopComp39,{once:true});
+  $('panel').addEventListener('close',()=>{stopComp39();compSession=null},{once:true});
   $('compApply').onclick=()=>{try{
     stopComp39();const s=compSession;let comp;
     if(!s||s.candidates.some(t=>!state.tracks.includes(t)))throw Error('候选录音已改变，请重新打开合成台。');
@@ -96,12 +103,13 @@ function renderCompSegments(){
   const bounds=compBoundaries(s.candidates);s.segments=[];
   for(const seg of s.existing?.comp?.segments||[])for(const v of [seg.start,seg.end])if(v>0&&v<state.duration&&!bounds.some(t=>Math.abs(t-v)<.001))bounds.push(v);
   bounds.sort((a,b)=>a-b);
-  for(let i=0;i<bounds.length-1;i++){const start=bounds[i],end=bounds[i+1],available=s.candidates.filter(t=>compSourceAt(t,start,end));if(!available.length)continue;const preferred=s.existing?.comp?.segments?.find(x=>Math.abs(x.start-start)<.001)?.trackId;const selected=available.find(t=>t.id===preferred)||available.at(-1);s.segments.push({start,end,trackId:selected.id,available});}
+  for(let i=0;i<bounds.length-1;i++){const start=bounds[i],end=bounds[i+1],available=s.candidates.filter(t=>compSourceAt(t,start,end));if(!available.length)continue;const preferred=s.existing?.comp?.segments?.find(x=>x.start<=start+.0001&&x.end>=end-.0001)?.trackId;const selected=available.find(t=>t.id===preferred)||available.at(-1);s.segments.push({start,end,trackId:selected.id,available});}
   drawComp39(s);
 }
 function drawComp39(s){
+  if(typeof drawComp62==='function')drawComp62(s);
   $('compSegments').innerHTML=s.segments.map((seg,i)=>'<div class="between compSegment"><span><b>'+timeText(seg.start)+' – '+timeText(seg.end)+'</b><small class="'+(seg.rank?'success39':'')+'">'+(seg.rank?'建议 '+esc(seg.rank.name)+' · '+seg.rank.score+' 分':seg.available.length+' 个 Take 可用')+'</small></span><select data-comp-segment="'+i+'">'+seg.available.map(t=>'<option value="'+t.id+'" '+(t.id===seg.trackId?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></div>').join('')||'<p class="hint">没有重叠的人声片段，请先在同一时间段录制多个 Take。</p>';
-  for(const el of all('[data-comp-segment]'))el.onchange=()=>{stopComp39();s.segments[+el.dataset.compSegment].trackId=+el.value};
+  for(const el of all('[data-comp-segment]'))el.onchange=()=>{if(s.scoring)return;stopComp39();rememberComp62(s);s.segments[+el.dataset.compSegment].trackId=+el.value;drawComp62(s)};
   $('compSummary').textContent=s.segments.length+' 个时间片 · '+s.candidates.length+' 条 Take'+(s.segments.some(x=>x.rank)?' · 按电平、削波、起音与调内稳定度推荐，仍可手选':'');
 }
 
@@ -190,7 +198,7 @@ async function chooseComp39(s){
     }
     if(s.scoring!==token||!button.isConnected||!$('panel').open)return;
     if(!next.some(seg=>seg.rank))throw Error(next.some(seg=>seg.available.length>1)?'本段没有检测到足够的人声，保留原选项。':'没有重叠的录音，请先在同一段补录一遍。');
-    s.segments=next;drawComp39(s);
+    if(typeof rememberComp62==='function')rememberComp62(s);s.segments=next;drawComp39(s);
   }catch(e){error.textContent=e.message}
   finally{if(s.scoring===token){s.scoring=null;button.disabled=false;button.textContent='智能挑选';if(button.isConnected)$('compApply').disabled=$('compPreview').disabled=false}}
 }
@@ -208,7 +216,7 @@ async function previewComp39(s){
     if(s.audition!==token||s!==compSession||!$('panel').open||!$('compPreview'))return;
     const track=buildCompTrack(s,true),source=ac.createBufferSource(),output=ac.createGain();
     source.buffer=arrangedBuffer(track);
-    const first=s.segments[0].start,at=s.segments.find(p=>p.start<=state.time&&state.time<p.end)?state.time:first;
+    const first=s.segments[0].start,at=s.listen62!=null?Math.max(first,s.listen62-.35):s.segments.find(p=>p.start<=state.time&&state.time<p.end)?state.time:first;
     const when=ac.currentTime+.04,span=Math.min(source.buffer.duration-at,20);
     if(span<.01)throw Error('请将播放头移回录音片段。');
     output.gain.setValueAtTime(0,when);output.gain.linearRampToValueAtTime(.84,when+.004);

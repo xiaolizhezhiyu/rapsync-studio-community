@@ -173,7 +173,7 @@ function projectTakeMix(tr,ch,tone=recordingTone(ch)){
     voice?[voice.artist,voice.style].filter(Boolean).join(' · '):'原声';
   return {name:projectText(name),profile:state.mixProfile,trackProfile:tr.profile||'',
     singer:tr.singer||'',voiceFit:vfSafeFit(tr.voiceFit),voiceColor:vcSafe(tr.voiceColor),bypass:!!state.fxBypass,trackBypass:!!tr.fxBypass,
-    fx:safeFX(state.fx),macro:trackMacro(tr),polish:vpSafe(tr.polish),rack:safeRack(tr.rack),chain:tr.pluginChain?.slice()||null,
+    fx:safeFX(state.fx),route64:storedRoute64(tr.route64),macro:trackMacro(tr),polish:vpSafe(tr.polish),rack:safeRack(tr.rack),chain:tr.pluginChain?.slice()||null,
     tone,vocalPlan:historyClone(state.vocalPlan)};
 }
 
@@ -182,7 +182,7 @@ function safeTakeMix(m,duration){
   return {name:projectText(m.name),profile:voiceById(m.profile)?.id||null,
     trackProfile:m.trackProfile==='dry'?'dry':voiceById(m.trackProfile)?.id||'',
     singer:projectText(m.singer,10),voiceFit:vfSafeFit(m.voiceFit),voiceColor:vcSafe(m.voiceColor),bypass:!!m.bypass,trackBypass:!!m.trackBypass,
-    fx:safeFX(m.fx),macro:safeTrackMacro(m.macro),polish:vpSafe(m.polish),rack:safeRack(m.rack),chain:Array.isArray(m.chain)?fxChainFor({pluginChain:m.chain}):null,
+    fx:safeFX(m.fx),route64:storedRoute64(m.route64),macro:safeTrackMacro(m.macro),polish:vpSafe(m.polish),rack:safeRack(m.rack),chain:Array.isArray(m.chain)?fxChainFor({pluginChain:m.chain}):null,
     tone:toneRecordId(m.tone),
     vocalPlan:safeVocalPlan(m.vocalPlan,duration,null)};
 }

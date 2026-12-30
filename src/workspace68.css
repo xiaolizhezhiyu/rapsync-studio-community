@@ -1,0 +1,116 @@
+/* The original recording layout remains the default. Only the custom
+   workspaces participate in the five-column, five-row docking grid. */
+#recordRoom #deskButton68{flex:none;gap:6px;font-size:12px;color:#d8e0ed;background:#ffffff08;border:1px solid #ffffff19;border-radius:8px;padding:0 10px;height:32px}
+#recordRoom #deskButton68:is(:hover,[aria-expanded=true],[aria-pressed=true]){background:var(--accent-glass);border-color:color-mix(in srgb,var(--lime) 27%,transparent);color:var(--lime)}
+#recordRoom #deskButton68 svg{width:16px;height:16px}
+#recordRoom .pane68{display:contents}
+#recordRoom .panelBar68,#recordRoom .bank68,#recordRoom .split68,#recordRoom :is(.targets68,#deskMenu68,#count68)[hidden]{display:none}
+#recordRoom #deskMenu68{position:fixed;z-index:650;width:min(374px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:16px;border-radius:15px;background:#181e28;color:#dee5f0;box-shadow:0 22px 80px #0009,0 2px 8px #0003;border:1px solid #ffffff24;scrollbar-width:thin;font:500 13px/1.4 var(--base);text-align:left}
+#recordRoom #deskMenu68 button,#recordRoom .panelBar68 button,#recordRoom .bank68 button{font:600 12px/1.2 var(--base);height:28px;min-width:26px;background:transparent;color:#aab6c9;border-radius:6px;padding:0 8px;white-space:nowrap;flex:none}
+#recordRoom #deskMenu68 :is(button,select):focus-visible,#recordRoom .panelBar68 button:focus-visible,#recordRoom .split68:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+#recordRoom #deskMenu68 button:hover:enabled,#recordRoom .panelBar68 button:hover:enabled,#recordRoom .bank68 button:hover:enabled{color:white;background:#ffffff10}
+#recordRoom #deskMenu68 button[aria-pressed=true],#recordRoom .panelBar68 button[aria-pressed=true]{color:var(--lime);background:var(--accent-glass)}
+#deskMenu68 :is(.w68-title,.w68-head,.w68-out,.w68-mode,.w68-positions label){display:flex;align-items:center;gap:6px}
+#deskMenu68 .w68-title strong{font-weight:720;font-size:16px;letter-spacing:.03em;margin-right:auto}
+#recordRoom #deskMenu68 [data-wcmd=close]{font-size:19px}
+#deskMenu68 .w68-head{border-top:1px solid #ffffff13;margin-top:13px;padding-top:11px;margin-bottom:8px;min-height:34px}
+#deskMenu68 .w68-head b{font-weight:650;margin-right:auto}
+#deskMenu68 .w68-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+#recordRoom #deskMenu68 .w68-presets button{flex-direction:column;height:68px;gap:7px;border:1px solid #ffffff13;background-color:#11161e;color:#b7c3d5;border-radius:9px}
+#recordRoom #deskMenu68 .w68-presets button[aria-pressed=true]{background-color:var(--accent-glass);border-color:color-mix(in srgb,var(--lime) 48%,transparent);color:var(--lime)}
+#recordRoom #deskMenu68 .w68-presets svg{width:34px;height:22px}
+#deskMenu68 .w68-positions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 15px}
+#recordRoom #deskMenu68 select{font-size:12px;height:31px;flex:1;min-width:0;padding-left:9px;max-width:100%}
+#deskMenu68 .w68-positions span,#deskMenu68 .w68-out span{width:54px;flex:none;font-size:12px;color:#c2cbd9}
+#deskMenu68 small{display:block;margin-top:9px;font-size:11.5px;color:#98a6bb;line-height:1.55}
+#deskMenu68 .w68-out+.w68-out{margin-top:6px}
+#recordRoom #deskMenu68 .w68-out button{margin-left:auto;background:#293343;color:#e8f0fc}
+#recordRoom #deskMenu68 .w68-out button+button{margin-left:0}
+#deskMenu68 #hz68{color:var(--lime);font:600 12px var(--mono)}
+#deskMenu68 .w68-mode{background:#10151d;border-radius:8px;padding:3px}
+#recordRoom #deskMenu68 .w68-mode button{flex:1;min-width:0}
+#recordRoom[data-dock68]{--edge:12px;--gap:8px;--rail:clamp(174px,15vw,228px)}
+#recordRoom[data-dock68] .rs-main{display:grid!important;grid-template-columns:var(--cols68)!important;grid-template-rows:var(--rows68)!important;grid-template-areas:none!important;gap:0;min-height:0;overflow:hidden;padding:8px var(--edge) 0}
+#recordRoom[data-dock68] .rs-console{display:contents!important}
+#recordRoom[data-dock68] .rs-session{grid-area:3/3;min-width:0;min-height:0;overflow:hidden;border-radius:10px}
+#recordRoom[data-solo68] .rs-session{visibility:hidden;pointer-events:none}
+#recordRoom[data-dock68] .pane68{display:flex;min-width:0;min-height:0;overflow:hidden;flex-direction:column;border:1px solid #ffffff18;border-radius:10px;background:#151b24}
+#recordRoom[data-dock68] .pane68[data-away]{display:none}
+.pane68[data-zone68=left]{grid-area:1/1/6/2}
+.pane68[data-zone68=right]{grid-area:1/5/6/6}
+.pane68[data-zone68=top]{grid-area:1/3}
+.pane68[data-zone68=bottom]{grid-area:5/3}
+#recordRoom[data-dock68] .panelBar68{display:flex;align-items:center;gap:2px;padding:4px 5px;background:#1a212c;flex:none;min-height:33px;border-bottom:1px solid #ffffff0e}
+.panelTabs68{display:flex;align-items:center;gap:2px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
+#recordRoom[data-dock68] .panelBar68 button{height:25px;padding:0 6px;font-size:12px;gap:6px}
+#recordRoom[data-dock68] .panelBar68 [data-tools68]{font:500 16px/1 var(--base);padding:0 4px}
+#recordRoom[data-dock68]:not([data-lock68]) [data-tab68]{touch-action:none;cursor:grab}
+#recordRoom[data-dock68]:not([data-lock68]) [data-tab68] i{width:7px;height:12px;background:radial-gradient(circle,currentColor 1px,transparent 1.2px) 0 0/4px 4px;opacity:.66}
+#recordRoom[data-dock68] .pane68>:is(.rs-setup,.rs-input,.rs-cues,.bank68){display:flex!important;flex:1;min-width:0;min-height:0;width:100%;border:0;border-radius:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#recordRoom[data-dock68] .pane68>:is(.rs-input,.rs-setup){flex-direction:column;padding:14px 12px;gap:12px;justify-content:flex-start;align-items:stretch}
+#recordRoom[data-dock68] .pane68>:is(.rs-input,.rs-setup)>*{flex-shrink:0}
+#recordRoom[data-dock68] .rs-cues .rs-cue-wrap{padding:10px 15px;min-width:0;justify-content:center;gap:7px}
+#recordRoom[data-dock68] .rs-cues .rs-cue-content{margin:auto 0;min-width:0}
+#recordRoom[data-dock68] .rs-cues .cueFoot{margin-top:0;gap:5px}
+#recordRoom[data-dock68] .rs-cues .cueModes button{padding:0 6px}
+#recordRoom[data-dock68] .pane68:is([data-zone68=right],[data-zone68=left]) .rs-cues .rs-cue-wrap{flex-direction:column;align-items:stretch;justify-content:space-between}
+#recordRoom[data-dock68] .pane68:is([data-zone68=right],[data-zone68=left]) :is(#beatCompass,.cueModes button span){display:none}
+#recordRoom[data-dock68] .pane68:is([data-zone68=right],[data-zone68=left]) .rs-note-row{flex-wrap:wrap}
+#recordRoom[data-dock68] .pane68:is([data-zone68=right],[data-zone68=left]) #cueNow{font-size:21px;white-space:normal}
+#recordRoom[data-dock68] .pane68:is([data-zone68=right],[data-zone68=left]) #cueNext{display:block;white-space:normal}
+#recordRoom[data-dock68] .split68:not([hidden]){display:grid;place-items:center;touch-action:none;cursor:col-resize;border-radius:5px;z-index:1;user-select:none}
+.split68[data-split68=left]{grid-area:1/2/6/3}
+.split68[data-split68=right]{grid-area:1/4/6/5}
+.split68[data-split68=top]{grid-area:2/3}
+.split68[data-split68=bottom]{grid-area:4/3}
+#recordRoom[data-dock68] .split68[aria-orientation=horizontal]{cursor:row-resize}
+.split68:after{content:"";width:3px;height:42px;background:#444e5e;border-radius:4px}
+.split68[aria-orientation=horizontal]:after{height:3px;width:42px}
+.split68:hover:after,.split68:active:after{background:var(--lime)}
+#recordRoom.moving68{user-select:none}
+#recordRoom .targets68{position:absolute;z-index:490;inset:10% 1% 13%;display:grid;grid-template-columns:26% 1fr 26%;grid-template-rows:1fr 1fr;gap:8px;pointer-events:none}
+.targets68>div{display:grid;place-items:center;background:#101722d9;color:#dae4ef;border:1px dashed #c0cee76b;font-size:15px;font-weight:700;border-radius:11px}
+.targets68>div.hot{background:color-mix(in srgb,var(--lime) 18%,#101822dc);color:var(--lime);border:2px solid var(--lime)}
+.targets68 [data-edge68=left]{grid-area:1/1/3/2}
+.targets68 [data-edge68=right]{grid-area:1/3/3/4}
+#recordRoom #count68{position:fixed;top:13%;left:50%;transform:translateX(-50%);z-index:400;padding:10px 26px;background:#121821ee;color:var(--lime);font:800 50px/1 var(--mono);border-radius:12px;pointer-events:none}
+#recordRoom[data-dock68] .pane68>.bank68{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));align-content:start;gap:6px;padding:8px}
+.channel68{display:grid;grid-template-columns:minmax(0,1fr) 56px 26px 26px;grid-template-rows:25px 21px;align-items:center;gap:2px 5px;padding:6px 8px;border-left:3px solid var(--track68);border-radius:5px;background:#202936}
+#recordRoom .channel68 [data-channel68=jump]{grid-area:1/1/2/3;display:block;text-overflow:ellipsis;overflow:hidden;text-align:left;color:#f0f4fc;padding:0}
+#recordRoom .channel68 button:not([data-channel68=jump]){height:23px;background:#121925;color:#c7d1e1}
+#recordRoom .channel68 [data-channel68=mute][aria-pressed=true]{background:#ffb585;color:#351906}
+#recordRoom .channel68 [data-channel68=solo][aria-pressed=true]{background:var(--lime);color:#182508}
+.channel68 input{width:100%;grid-area:2/1/3/3}
+.channel68 output{grid-area:2/3/3/5;white-space:nowrap;text-align:right;color:#b6c0ce;font:11px var(--mono)}
+#recordRoom[data-dock68] .rs-tools{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-width:0;scrollbar-width:thin;flex:none}
+#recordRoom[data-dock68] .rs-tools>*{flex-shrink:0}
+#recordRoom[data-dock68] .rs-tools button span:not(#addLane span){display:none}
+#recordRoom[data-dock68] .rs-tools button{padding-inline:6px}
+#recordRoom[data-dock68] .rs-tools{gap:8px;padding:5px 8px}
+#recordRoom[data-dock68] #desk63{overflow:auto;scrollbar-width:thin}
+#recordRoom[data-dock68] #desk63 .ed63-line{min-width:730px}
+@media(max-width:1340px){#recordRoom #deskButton68 span{display:none}#recordRoom #deskButton68{padding:0;width:32px}}
+#recordRoom[data-dock68] .rs-cues .rs-cue-content{contain:none}
+#recordRoom[data-dock68] .rs-cues{container-type:size}
+#recordRoom[data-dock68] .rs-cues .rs-cue-wrap{min-height:0}
+@container (max-height:115px){
+  #recordRoom[data-dock68] .rs-cues .rs-cue-wrap{padding-block:5px;gap:3px}
+  #recordRoom[data-dock68] .rs-cues #cueNext,#recordRoom[data-dock68] .rs-cues #beatCompass{display:none}
+  #recordRoom[data-dock68] .rs-cues #cueNow{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@container (max-height:88px){
+  #recordRoom[data-dock68] .rs-cues .rs-note-row{display:none}
+}
+@container (max-width:560px){
+  #recordRoom[data-dock68] .rs-cues .rs-note-row,#recordRoom[data-dock68] .rs-cues #beatCompass{display:none}
+  #recordRoom[data-dock68] .rs-cues .rs-cue-wrap{flex-direction:column;align-items:stretch}
+}
+@media(max-width:740px){
+  #recordRoom[data-dock68] .rs-input .rs-devices{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:6px}
+  #recordRoom[data-dock68] .rs-input select,#recordRoom[data-dock68] .rs-setup select{min-height:28px}
+  #recordRoom[data-dock68] .rs-input .rs-peak,#recordRoom[data-dock68] .rs-setup .rs-settings{min-height:30px}
+}
+@media(max-width:1240px){#recordRoom .rs-brand h2{display:none}#recordRoom .rs-brand{gap:6px}}
+@media(max-width:790px){#recordRoom .rs-brand .rs-logo{display:none}#recordRoom[data-dock68]{--edge:7px;--rail:clamp(116px,31vw,177px)}#recordRoom[data-dock68] .rs-tools{display:flex;max-height:48px}#recordRoom[data-dock68] .rs-tools>*{grid-area:auto}#recordRoom[data-dock68] #desk63{max-height:82px}}
+@media(max-width:500px){#recordRoom #deskButton68{width:26px;height:28px}#recordRoom .rs-brand{gap:2px}#recordRoom .rs-brand .editHistoryBtns{margin:0}#recordRoom[data-dock68] .pane68>.rs-cues .rs-cue-wrap{padding:5px 9px}#recordRoom[data-dock68] #beatCompass{display:none}#recordRoom[data-dock68] .panelBar68 button{padding-inline:5px}#recordRoom[data-dock68] .panelTabs68 button i{display:none}}
+@media(max-height:579px){#recordRoom[data-dock68] .rs-main{overflow-y:auto;min-height:0}#recordRoom[data-dock68]:not([data-solo68]) .rs-session{min-height:216px;overflow:hidden}#recordRoom[data-dock68] .rs-cues .rs-cue-wrap{padding-block:4px}}

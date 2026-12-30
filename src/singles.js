@@ -128,7 +128,7 @@ async function singlePreview(r,decoded=null){
   if(rev!==r.revision)throw Error('单曲已变化，请重新分析。');
   const f=r.fields,fill={};
   if(!f.bpm&&d.bpm&&d.beatConfidence>=.25)fill.bpm=d.bpm;
-  if(!f.key&&d.key&&d.keyConfidence>=.1)Object.assign(fill,{key:d.key,scale:d.scale,keyConfidence:d.keyConfidence});
+  if(!f.key&&d.key&&d.keyReliable===true)Object.assign(fill,{key:d.key,scale:d.scale,keyConfidence:d.keyConfidence});
   if(!f.sections&&sections.length)fill.sections=sections;
   const rate=f.bpm||fill.bpm;
   const analysis={angle:[d.channels===1?'单声道':'立体声',d.loudnessLUFS==null?'':d.loudnessLUFS+' LUFS',

@@ -85,18 +85,19 @@ function replacePieces(t,parts,base=t.offset){
   t.regions=parts.map(c=>({...c,at:c.at-first}));
   t._arrangement=null;
 }
-function clipIsSelected(t,c){return room.selectedClip?.track===t.id&&room.selectedClip.id===c.id}
+function clipIsSelected(t,c){return room.selectedClip?.multi63?.get(t.id)?.has(c.id)||room.selectedClip?.track===t.id&&room.selectedClip.id===c.id}
 function getClipSelection(){
   const ref=room.selectedClip,t=ref&&state.tracks.find(item=>item.id===ref.track);
   return t?{t,c:trackPieces(t).find(c=>c.id===ref.id)}:null;
 }
-function selectPiece(t,c){
-  room.selectedClip=t?{track:t.id,id:c?.id??null}:null;
+function selectPiece(t,c,multi63=null){
+  room.selectedClip=t?{track:t.id,id:c?.id??null,...(multi63?{multi63}:{})}:null;
   for(const row of room.rows){
     if(!row.track)continue;
-    row.el.classList.toggle('rs-selected',room.selectedClip?.track===row.track.id);
+    row.el.classList.toggle('rs-selected',multi63?.has(row.track.id)||room.selectedClip?.track===row.track.id);
     for(const el of row.el.querySelectorAll('.rs-piece')){
-      const selected=row.track===t&&Number(el.dataset.piece)===c?.id;
+      const selected=!!(multi63?.get(row.track.id)?.has(+el.dataset.piece)||row.track===t&&Number(el.dataset.piece)===c?.id);
+      el._selected=selected;
       el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected));
     }
   }
@@ -123,6 +124,7 @@ function editorClipboard(){
 function clipAction(action){
   if(state.recording||state.busy||room.editDrag||!room.active||$('panel').open)return;
   closeClipMenu();
+  if(typeof intercept63==='function'&&intercept63(action))return;
   if(action==='paste'||action==='pasteHere')return pasteRegion(null,action==='pasteHere');
   if(action==='addTrack')return addBlankLane();
   const sel=getClipSelection();

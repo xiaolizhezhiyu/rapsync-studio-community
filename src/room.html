@@ -64,7 +64,7 @@
               <button id="cueCameraSettings" type="button" title="摄像头设置与预览" aria-label="摄像头设置与预览"><i data-i="video"></i></button>
               <button data-console="studio" aria-pressed="true" title="显示输入、提词和录音设置" aria-label="标准录音布局"><i data-i="mixer"></i><span>录音</span></button>
               <button data-console="sing" aria-pressed="false" title="放大同步提词" aria-label="放大提词"><i data-i="focus"></i><span>提词</span></button>
-              <button data-console="edit" aria-pressed="false" title="展开多轨剪辑区" aria-label="展开剪辑"><i data-i="layers"></i><span>剪辑</span></button>
+              <button data-console="edit" aria-pressed="false" title="展开多轨剪辑区 · 多选、刀片、滑移、滚动与去静音" aria-label="展开剪辑"><i data-i="layers"></i><span>剪辑</span></button>
             </div>
           </div>
         </div>
@@ -112,7 +112,7 @@
           <button id="addLane" aria-label="新增空白音轨" aria-keyshortcuts="Shift+T" title="新增空白音轨 (Shift+T)"><i data-i="plus"></i><span>新建轨道</span></button>
           <button id="roomAdd" aria-label="导入一条或多条音轨" title="导入一条或多条音轨"><i data-i="upload"></i><span>导入</span></button>
           <button id="pickRange" aria-label="设定录音区间" title="设定录音区间，也可直接在时间尺上拖选"><i data-i="range"></i><span>区间</span></button>
-          <button id="roomTakes" title="查看录音历史、保存干声或切换画面" aria-label="录音历史"><i data-i="folder"></i><span>录音历史</span></button><button id="roomComp" title="按时间片合成多次录音" aria-label="多次录音合成台"><i data-i="layers"></i><span>合成台</span></button>
+          <button id="roomTakes" title="查看录音历史、保存干声或切换画面" aria-label="录音历史"><i data-i="folder"></i><span>录音历史</span></button><button id="roomComp" title="分层波形选句与多次录音合成" aria-label="多次录音合成台"><i data-i="layers"></i><span>合成台</span></button>
           <button id="roomGuide" title="切换导唱和导音" aria-label="切换提示轨"><i data-i="mute"></i><span></span></button>
         </div>
         <div class="rs-clip-tools" role="group" aria-label="片段编辑">
@@ -140,6 +140,40 @@
           <button id="zoomFit" title="显示全曲" aria-label="显示全曲"><i data-i="fit"></i><span>全曲</span></button>
         </div>
       </div>
+      <div id="desk63" aria-label="专业剪辑工具">
+        <div class="ed63-line">
+          <div class="ed63-set" role="group" aria-label="选择工具" id="modes63"></div>
+          <div class="ed63-set">
+            <label class="ed63-picker">网格<select id="grid63" aria-label="节拍吸附精度"><option value="1">1/4</option><option value="2">1/8</option><option value="3">1/8T</option><option value="4" selected>1/16</option><option value="6">1/16T</option><option value="8">1/32</option><option value="0">无拍点</option></select></label>
+            <button id="zero63" aria-pressed="false" title="单片段落刀时，在前后 4 ms 内寻找低幅过零点">过零</button>
+          </div>
+          <div class="ed63-set ed63-scope">
+            <select id="scope63" aria-label="区间编辑范围"><option value="picked">所选轨</option><option value="all">全部人声轨</option></select>
+            <button id="lift63" title="移除所选时间内的声音，保留空白">挖空</button>
+            <button id="ripple63" title="删除区间，后续片段向前补齐 (Shift + Delete)">波纹删除</button>
+            <button id="insert63" title="从选区起点插入同样长的空白，后续片段后移">插入空白</button>
+          </div>
+          <div class="ed63-set">
+            <button id="xf63" title="在相邻或交叠的片段之间应用右侧曲线">交叉淡化</button>
+            <select id="curve63" aria-label="交叉淡化曲线" title="选择后点击交叉淡化。线性适合同源切口，等功率适合不同遍录音，S 曲线让过渡两端更平缓。"><option value="linear">线性</option><option value="power">等功率</option><option value="smooth">S 曲线</option></select>
+            <button id="clean63" title="分析安静区间，预览后无损切除">去静音</button>
+          </div>
+        </div>
+        <div class="ed63-line ed63-bottom">
+          <output id="pick63">未选择片段</output>
+          <div class="ed63-set">
+            <button id="less63" aria-label="向前微调" title="向前微调 (Alt + ←)">−</button>
+            <select id="step63" aria-label="微调步长"><option value="0">1 采样</option><option value="1">1 ms</option><option value="5">5 ms</option><option value="10" selected>10 ms</option><option value="50">50 ms</option><option value="beat">1 拍</option></select>
+            <button id="more63" aria-label="向后微调" title="向后微调 (Alt + →)">＋</button>
+          </div>
+          <label>增益 <input id="gain63" type="number" min="-48" max="18" step=".1" aria-label="片段增益，分贝"> dB</label>
+          <label>淡入 <input id="in63" type="number" min="0" max="60000" step="1" aria-label="淡入，毫秒"> ms</label>
+          <label>淡出 <input id="out63" type="number" min="0" max="60000" step="1" aria-label="淡出，毫秒"> ms</label>
+          <div class="ed63-set"><button id="setIn63" title="将播放头设为入点 (I)" aria-label="设定入点">入点</button><button id="setOut63" title="将播放头设为出点 (O)" aria-label="设定出点">出点</button><button id="zoomSel63" title="放大到选区或选中的片段 (Z)">放大选区</button></div>
+          <button id="listen63" title="从播放头前 0.7 秒试听到后 0.7 秒">试听切口</button>
+          <output id="tip63"></output>
+        </div>
+      </div>
       <div id="arrange">
         <div class="rs-ruler">
           <div class="rs-ruler-label">
@@ -163,18 +197,33 @@
   <div class="rs-dock">
     <div class="rs-clock"><div id="roomStatus" role="status"></div><div class="rs-digits"><time id="roomNow">00:00<small>.00</small></time><span>/</span><time id="roomDuration"></time></div></div>
     <div class="rs-transport">
+      <button id="again62" hidden title="保留本遍并从原起点重录 (Shift+R)" aria-label="保留本遍并重录"><i data-i="redoTake"></i><span>重录</span></button>
       <button id="roomStart" title="回到歌曲开头 (Home)" aria-label="回到歌曲开头"><i data-i="rewind"></i></button>
       <button id="roomPlay" title="试听 (空格)" aria-label="试听"><i data-i="play"></i></button>
       <button id="goTake" title="开始录音 (R)"><i data-i="record"></i><span>开始录音</span></button>
       <button id="roomMetro" aria-label="节拍器" title="节拍器 (B)" aria-pressed="false"><i data-i="metro"></i></button>
     </div>
     <div class="rs-monitor">
+      <button id="cueDesk62" aria-expanded="false" aria-controls="cuePanel62" title="录音控制 · 回溯与独立监听" aria-label="录音控制，回溯与独立监听"><i data-i="tuning"></i><span>录音控制</span><b id="cueBadge62" hidden></b></button>
       <button id="roomMute" title="切换监听静音 (M)" aria-label="切换监听静音"><i data-i="headphones"></i><span>总监听</span></button>
       <button id="roomMonoBtn" title="单声道兼容试听" aria-label="单声道兼容试听" aria-pressed="false"><i data-i="meters"></i><span>单声道</span></button>
       <input id="roomVolume" aria-label="监听音量" type="range" min="0" max="100" value="78">
       <output id="monitorValue">78%</output>
     </div>
   </div>
+  <aside id="cuePanel62" aria-labelledby="cueTitle62" hidden>
+    <div class="r62-head"><strong id="cueTitle62">录音控制</strong><button id="cueClose62" aria-label="收起录音控制">×</button></div>
+    <section class="r62-buffer">
+      <div class="r62-head"><strong>回溯录音</strong><output id="retroTime62">未开启</output></div>
+      <div id="retroBar62"><i></i></div>
+      <div class="r62-row"><button id="retroArm62" aria-pressed="false">开启麦克风缓存</button><select id="retroLength62" aria-label="取回最近多少秒"><option value="5">最近 5 秒</option><option value="10">最近 10 秒</option><option value="15">最近 15 秒</option><option value="30" selected>最近 30 秒</option></select><button id="retroSave62" disabled>取回成轨</button></div>
+      <p id="retroHint62">仅在主动开启后缓存最近 30 秒干声。关闭、换设备或离开录音台会清空。</p>
+    </section>
+    <div class="r62-head"><strong>耳机混音</strong><button id="cueReset62">全部复位</button></div>
+    <div id="cueSliders62"></div>
+    <p>仅调整录音台监听，沿用轨道静音与独听，不影响干声和导出。耳返需单独开启。</p>
+    <div class="r62-foot"><button id="cueAgain62" disabled>再录一遍 <kbd>Shift R</kbd></button><button id="cueComp62">分层选句</button></div>
+  </aside>
   <div id="clipMenu" role="menu" aria-label="片段操作" hidden>
     <div id="clipMenuName"></div>
     <button role="menuitem" data-clip-action="properties">片段工具<kbd>增益 · 淡化</kbd></button>

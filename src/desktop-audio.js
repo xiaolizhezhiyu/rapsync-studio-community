@@ -291,7 +291,7 @@ class WindowsSound {
   monitor(){
     if(!this.h)return;
     const live=!previewAudio&&room.active&&room.mic?.ready&&room.micMonitor&&!state.muted;
-    const gain=live?Math.round(clamp(state.level,0,1)*1000):0,tuned=!!room.mic?.cueActive;
+    const gain=live?Math.round(clamp(state.level,0,1)*1000*(typeof cueLevel62==='function'?cueLevel62('mic'):1)):0,tuned=!!room.mic?.cueActive;
     Atomics.store(this.h,20,tuned?0:gain);
     Atomics.store(this.h,24,tuned?gain:0);
     Atomics.store(this.h,21,Math.max(0,['mono','left','right','pair'].indexOf($('micRoute').value)));

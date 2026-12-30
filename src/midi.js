@@ -13,6 +13,11 @@ function midiSetNote(note,velocity=0){
 }
 function midiMessage(e){
   const d=e.data||[],status=d[0]&0xf0,note=d[1],velocity=d[2]||0;
+  if(typeof scoreMidi68==='function'&&$('score68')){
+    if(status===0x90||status===0x80){scoreMidi68(note,status===0x80?0:velocity);return}
+    if(status===0xb0&&note===64){scoreMidi68(note,velocity,true);return}
+    if(status===0xb0)return;
+  }
   if(status===0xb0&&Number.isInteger(note)&&midiCC42(d[0]&15,note,velocity))return;
   if((status===0x90||status===0x80)&&Number.isInteger(note)){
     const value=status===0x80?0:velocity;
@@ -72,7 +77,7 @@ function windowsMidiEvent(message){
   if(message.midiEvent==='devices'){
     clearTimeout(midiState.recheck);
     midiState.recheck=setTimeout(()=>windowsMidiScan(false),300);
-  }else if(message.port===midiState.input?.id&&(room.active||$('producer42')||$('creativeStudio')||$('rackStudio')))midiMessage(message);
+  }else if(message.port===midiState.input?.id&&(room.active||$('producer42')||$('creativeStudio')||$('rackStudio')||$('score68')))midiMessage(message);
 }
 function midiRefreshInputs(){
   if(!midiState.access)return;

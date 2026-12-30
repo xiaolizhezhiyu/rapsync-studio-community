@@ -6,6 +6,7 @@ let producer42=null,proposal42=null;
 function producer42Detach(){producer42=null;vstStop42()}
 function producer42Restore(){if(producer42)openProducer42(producer42.page,producer42.trackId)}
 function producer42Tool(id,t){
+  if(id==='compose')return scoreEditor68(t);
   if(['live','align','punch','comp','drift'].includes(id)){
     if((id==='align'||id==='drift')&&!alignmentTarget39(t))return;
     if(!room.active)recordPanel(state.time);
@@ -24,15 +25,15 @@ function producer42Tool(id,t){
 function p42Home(){
   const items=[
     ['录音与修整',[['live','headphones','实时修音','耳返与原唱跟随'],['align','magnet','逐句对齐','只调整勾选的乐句'],['drift','clock','延迟漂移','检查录音前后偏差'],['comp','layers','多遍选录','逐段比较 Take'],['punch','redoTake','局部重录','找出需要补录的句子']]],
-    ['创意编排',[['tail','repeat','智能尾字','重复与渐降变调'],['reply','mic','Ad-lib 回应','在停顿处填入回应'],['harmony','music','旋律和声','按调式或和弦编排'],['double','copy','左右叠唱','错开时间和音高'],['pads','grid','人声切片','MIDI 打击垫与步进'],['morph','tuning','音色渐变','变声与周期调制']]],
+    ['创意编排',[['compose','music','编曲工作台','MIDI、鼓机、采样器和虚拟乐器'],['tail','repeat','智能尾字','重复与渐降变调'],['reply','mic','Ad-lib 回应','在停顿处填入回应'],['harmony','music','旋律和声','按调式或和弦编排'],['double','copy','左右叠唱','错开时间和音高'],['pads','grid','人声切片','MIDI 打击垫与步进'],['morph','tuning','音色渐变','变声与周期调制']]],
     ['混音与交付',[['mix','mixer','总线与母带','分组处理和全曲复检'],['voice','fit','智能混音','按干声适配效果链'],['rack','fxBox','效果器工作台','编辑这条轨的效果链'],['scenes','albums','混音场景','保存和切换不同版本'],['mcp','settings','AI 接口','管理本机 MCP 授权']]]
   ];
-  return '<button id="studioGo50" type="button">'+icon('grid')+'<span><b>工作站 6.1</b><small>人声诊断、逐音修音、片段编辑、制作助手与音频引擎</small></span>'+icon('forward')+'</button>'+items.map(([heading,tools])=>'<section class="p42Section"><h3>'+heading+'</h3><div class="p42Tools">'+tools.map(([id,ico,name,detail])=>'<button data-p42-tool="'+id+'">'+icon(ico)+'<span><b>'+name+'</b><small>'+detail+'</small></span></button>').join('')+'</div></section>').join('');
+  return '<button id="studioGo50" type="button">'+icon('grid')+'<span><b>合拍工作站</b><small>人声诊断、逐音修音、片段编辑、制作助手与音频引擎</small></span>'+icon('forward')+'</button>'+items.map(([heading,tools])=>'<section class="p42Section"><h3>'+heading+'</h3><div class="p42Tools">'+tools.map(([id,ico,name,detail])=>'<button data-p42-tool="'+id+'">'+icon(ico)+'<span><b>'+name+'</b><small>'+detail+'</small></span></button>').join('')+'</div></section>').join('');
 }
 function openProducer42(page='start',trackId=null){
   if(state.recording||state.busy||projects.loading)return toast('请在录音或处理结束后打开制作台。');
   const tracks=state.tracks.filter(t=>trackFrames(t)>0);
-  if(!tracks.length)return toast('请先录制或导入音轨。');
+  if(!tracks.length)return scoreEditor68();
   const t=tracks.find(x=>x.id===trackId)||tracks.find(x=>x.id===room.selectedClip?.track)||tracks.find(x=>vfIsTake(x)&&!x.mute)||tracks.find(vfIsTake)||tracks[0];
   const select=tracks.map(x=>'<option value="'+x.id+'" '+(t===x?'selected':'')+'>'+esc((state.tracks.indexOf(x)+1)+' · '+x.name)+(x.guide?' · 参考':'')+'</option>').join('');
   const html=page==='start'?p42Home():page==='assist'?assistMarkup42():page==='midi'?ccMarkup42(t):vstMarkup42(t);
@@ -207,7 +208,7 @@ async function producerMcp42(tool,args,fields,verify){
     fields('session');
     return {enabled:!!state.fx.mix40?.on,buses:mix40Safe(state.fx.mix40),scenes:state.mixScenes.map(x=>({id:x.id,name:x.name})),
       sections:(state.vocalPlan?.rows||[]).map(x=>({start:x.start,kind:x.kind,name:x.name})),
-      tracks:state.tracks.map(t=>({trackId:t.id,group:mix40Group(t),macro:trackMacro(t),devices:rackForTrack(t)?.devices.map(x=>x.type)||[]}))};
+      tracks:state.tracks.map(t=>({trackId:t.id,group:mix40Group(t),route64:storedRoute64(t.route64),macro:trackMacro(t),devices:rackForTrack(t)?.devices.map(x=>x.type)||[]}))};
   }
   if(tool==='hepai_mix_propose'){
     fields('session','trackId','goal','start','end');

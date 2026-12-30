@@ -1,0 +1,39 @@
+#keyLab65{width:min(624px,95vw);max-height:92dvh;overflow:auto;border:1px solid #383e46;border-radius:20px;background:#15171b;color:#eef0f5;box-shadow:0 24px 100px #000a;color-scheme:dark}
+#keyLab65::backdrop{background:#07080bc4;backdrop-filter:blur(5px)}
+#keyLab65 :is(header,footer),.k65Headline,.k65Plot>div:first-child{display:flex;align-items:center;gap:12px}
+#keyLab65 header{padding:21px 24px 17px;border-bottom:1px solid #ffffff10}
+#keyLab65 header small{color:#c3f776;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:1.7px}
+#keyLab65 h2{font-size:23px;margin:3px 0 0;line-height:1.35}
+#keyLab65 header>span{margin-left:auto;font-size:13px;color:#b3bac6}
+#keyLab65 button{background:#23262d;color:#eef0f4;border:1px solid #383c44;border-radius:10px;padding:9px 15px;min-height:36px;font-size:13px;cursor:pointer}
+#keyLab65 button:hover:not(:disabled){border-color:#a7bd83}
+#keyLab65 button:focus-visible,#keyLab65 select:focus-visible{outline:2px solid #c7fa79;outline-offset:2px}
+#keyLab65 #k65Close{font-size:23px;line-height:1;padding:2px;width:36px;background:transparent;border-color:transparent;color:#c9cdd4}
+.k65Body{padding:19px 24px 20px}
+.k65Inputs,.k65Choices,.k65Bars{display:grid;gap:10px;grid-template-columns:1.15fr 1fr}
+.k65Inputs label,.k65Plot,.k65Headline,#k65Tip{font-size:12px;line-height:1.6;color:#aeb5c1;min-width:0}
+.k65Inputs select{width:100%;height:40px;display:block;margin:6px 0 0;border:1px solid #383e46;background:#202329;color:#f0f2f7;padding:0 10px;border-radius:9px;font-size:13px;text-overflow:ellipsis}
+.k65Empty{margin:0;display:grid;min-height:205px;align-content:center;text-align:center;font-size:14px;color:#bdc3cd;gap:18px}
+.k65Empty progress{width:75%;height:6px;margin:auto;accent-color:#c3f776}
+.k65Headline{margin:20px 0 11px;flex-wrap:wrap;gap:4px 12px}
+.k65Headline b,.k65Plot b{font-size:14px;color:#e9ecf2}
+.k65Choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+#keyLab65 .k65Choices button,#keyLab65 .k65Parts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:13px 15px;text-align:left;background:#1c1f25;white-space:normal}
+.k65Choices small{font-size:12px;color:#a5aebb}
+.k65Choices strong{font-size:20px;letter-spacing:.1px;line-height:1.35}
+#keyLab65 button[aria-pressed=true]{background:#263121;border-color:#b2e96e;color:#d3ff91}
+#keyLab65 button[aria-pressed=true] small{color:#b9db8c}
+#keyLab65 .k65Parts{margin-top:10px;width:100%;flex-direction:row;gap:6px 22px;align-items:center;flex-wrap:wrap}
+.k65Parts>span{display:flex;gap:6px 16px;flex-wrap:wrap;font:13px Consolas,monospace}
+.k65Boundaries:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 15px;padding:10px 2px 0;color:#b9c0ca;font-size:12px}
+.k65Boundaries input{width:96px;background:#101216;color:#d7f8b2;font:14px Consolas,monospace;padding:6px;border:1px solid #414951;border-radius:6px}
+.k65Plot{background:#101216;border-radius:12px;padding:14px 16px 12px;margin-top:17px}
+.k65Plot>div:first-child{justify-content:space-between;gap:6px;flex-wrap:wrap}
+.k65Bars{grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;text-align:center;font:12px Consolas,monospace;margin-top:14px;gap:4px}
+.k65Bars i{display:block;margin:0 auto 7px;width:64%;max-width:31px;border-radius:4px 4px 2px 2px;background:#535e70;transition:background .15s}
+.k65Bars i.in{background:#869fba}.k65Bars i.root{background:#c2f470}
+#keyLab65 footer{padding:15px 24px 19px;border-top:1px solid #ffffff10;gap:9px;justify-content:flex-end}
+#keyLab65 #k65Apply{background:#c3f776;color:#152206;font-weight:700;border-color:transparent}
+#keyLab65 #k65Apply:disabled{opacity:.4;cursor:default}
+#k65Tip{margin-right:auto}
+@media(max-width:540px){.k65Body{padding:13px 15px}#keyLab65 :is(header,footer){padding:14px 15px}.k65Inputs{grid-template-columns:1fr}.k65Choices{gap:5px}#keyLab65 .k65Choices button{padding:10px 7px}.k65Choices strong{font-size:16px}#keyLab65 footer{flex-wrap:wrap}#k65Tip{width:100%}.k65Bars{font-size:10px}.k65Plot{padding:10px}}

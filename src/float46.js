@@ -82,6 +82,7 @@ function floatSync46(s,show=false,force=false){
       locked:editLocked(t),db:floatLevel46(s,t)};
   });
   const data={float46:show?'open':'sync',token:s.token,title:String(projects.session.meta?.name||state.title||'合拍').slice(0,100),reason,tracks};
+  if(show&&typeof workspace68!=='undefined')data.display68=workspace68.target('mixer');
   const serialized=JSON.stringify(data);
   if(!force&&!show&&s.sent===serialized)return;
   s.sent=serialized;s.bridge.postMessage(data);
@@ -89,6 +90,7 @@ function floatSync46(s,show=false,force=false){
 function closeFloat46(notify=true){
   const s=floating46;if(!s)return;
   floating46=null;clearTimeout(s.ready);clearInterval(s.poll);
+  if(typeof workspace68!=='undefined')workspace68.sync();
   s.bridge.removeEventListener('message',s.receive);
   floatFinish46(s);floatCleanMeters46(s);s.byId.clear();
   if(notify)try{s.bridge.postMessage({float46:'close',token:s.token})}catch{}

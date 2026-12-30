@@ -25,7 +25,7 @@ function setMicMonitor(enabled){
   cueDispatch39();
   $('liveMonitor39')?.classList.toggle('on',!!(room.liveTuning&&room.micMonitor||room.guideFollow39));
   if(nativeDesktop)windowsSound.monitor();
-  if(room.mic?.monitor)room.mic.monitor.gain.setTargetAtTime(room.micMonitor?1:0,ac.currentTime,.012);
+  if(room.mic?.monitor)room.mic.monitor.gain.setTargetAtTime(room.micMonitor?cueLevel62("mic"):0,ac.currentTime,.012);
   const button=$('micMonitor');
   if(button){
     button.setAttribute('aria-pressed',room.micMonitor);
@@ -212,7 +212,7 @@ function roomTransport(){
   for(const el of all('.rs-trackname,.rs-options,.rs-lock,.rs-empty,.rs-new-lane-zone,[data-arm] button,#sectionBar button',root))el.disabled=lock;
   for(const el of all('[data-mix-track] button',root))el.disabled=state.busy||!!t&&!live;
   for(const el of all('.rs-arm-state',root))el.textContent=live?'录音中':t?.counting?'倒数中':done?'写入中':'待录';
-  paintLatency();roomVolume();historyUpdateUI();paintClipTools();
+  paintLatency();roomVolume();historyUpdateUI();paintClipTools();paintRecording62();
 }
 function refreshRoom(reset=false){
   if(!room.active)return;
@@ -277,6 +277,7 @@ function recordPanel(start=state.time,restored=null){
   // first forces a second layout, loses its scroll position and repaints PCM.
   if(restored)restoreRoomTab(restored);
   setConsoleView(restored?.view||'studio');
+  if(typeof workspace68!=='undefined')workspace68.enter(restored);
   document.body.classList.add('in-room');
   $('record').disabled=true;$('rates').hidden=true;$('countdown').hidden=true;
   document.title=state.title+' · 多轨录音台 | RapSync';
@@ -289,8 +290,9 @@ function recordPanel(start=state.time,restored=null){
 function exitRoom(){
   if(!room.active||state.busy||state.recording)return;
   if(room.editDrag?.kind==='order')room.editDrag.cancel();else room.cancelClipDrag?.();
+  if(typeof workspace68!=='undefined')workspace68.leave();
   closeClipMenu();
-  pause();releaseInput();releaseCamera();room.active=false;
+  hideCue62();pause();releaseInput();releaseCamera();room.active=false;
   Object.assign(state,room.prev);
   $('recordRoom').hidden=true;$('playerPage').hidden=$('playerHeader').hidden=false;
   $('record').disabled=false;document.body.classList.remove('in-room');
@@ -325,6 +327,7 @@ function afterTake(added,t){
     }
     detectAfter39(added[0]);
     if(t.punch39)toast(t.punch39.joined?'已衔接补录片段 · 原音频保留，可撤回':'补录已独立成轨，原轨不变。');
+    else if(t.protected62)toast('重录输入异常，上一遍继续播放，本遍已静音保留。');
     else if(t.replace.length)toast('已保留原轨并静音，可在轨道列表中切换版本。');
   }
   $('goTake').focus({preventScroll:true});
@@ -551,7 +554,7 @@ function bindRoom(){
     const output=$('outputDevice').value,input=$('micDevice').value;
     if(!nativeDesktop||!output.startsWith('asio:')&&!input.startsWith('asio:'))return setOutputDevice(output,true,true);
     if(state.recording||room.pendingMic||state.busy||room.outputPromise)return;
-    const listening=!!room.mic?.ready,owner=projects.session;
+    const listening=!!room.mic?.ready&&!room.retro62,owner=projects.session;
     try{
       await releaseInput();
       if(owner!==projects.session||!room.active)return;
@@ -570,7 +573,7 @@ function bindRoom(){
   $('goTake').onclick=()=>state.recording?finishTake():beginTake();
   $('review').onclick=reviewLast;$('retryTake').onclick=retryTake;$('overdub').onclick=overdub;
   $('micRoute').onchange=$('micDevice').onchange=async event=>{
-    const live=!!room.mic?.ready;
+    const live=!!room.mic?.ready&&!room.retro62;
     const closed=releaseInput();roomError('');room.reviewing=false;
     if(nativeDesktop&&event.target===$('micDevice')){
       const id=event.target.value,out=room.outputDevice||'',owner=projects.session;
@@ -609,6 +612,7 @@ function bindRoom(){
     if(e.ctrlKey||e.metaKey){
       if(key==='s'){e.preventDefault();if(!e.repeat)saveFromRoom()}return;
     }
+    if(key==='escape'&&!$('cuePanel62').hidden){e.preventDefault();hideCue62(true);return}
     if(key==='escape'){
       e.preventDefault();if(e.repeat)return;
       if(state.recording)finishTake();
@@ -617,6 +621,7 @@ function bindRoom(){
       return;
     }
     if(e.target.matches('input,select,textarea')&&key!=='r')return;
+    if(key==='r'&&e.shiftKey){e.preventDefault();if(!e.repeat)againTake62();return}
     if(key==='r'){e.preventDefault();if(!e.repeat)$('goTake').click();return}
     if(state.recording)return;
     const f={' ':()=>$('roomPlay').click(),home:()=>$('roomStart').click(),arrowleft:()=>roomStep(-1),arrowright:()=>roomStep(1),m:()=>$('roomMute').click(),b:()=>$('roomMetro').click(),l:()=>{if(room.range)$('rangeLoop').click()},'+':()=>$('zoomMore').click(),'=':()=>$('zoomMore').click(),'-':()=>$('zoomLess').click()}[key];

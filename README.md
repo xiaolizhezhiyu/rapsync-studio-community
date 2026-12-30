@@ -9,12 +9,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Windows-x64.zip"><img src="docs/showcase/windows.svg" width="161" alt="下载 Windows x64 免安装版"></a>&nbsp;
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Web.zip"><img src="docs/showcase/web.svg" width="111" alt="下载单文件网页版"></a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Windows-x64.zip"><img src="docs/showcase/windows.svg" width="161" alt="下载 Windows x64 免安装版"></a>&nbsp;
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Web.zip"><img src="docs/showcase/web.svg" width="111" alt="下载单文件网页版"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v6.1.4"><strong>v6.1.4</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张动图</strong></a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v7.0.0"><strong>v7.0.0</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张动图</strong></a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a>
+</p>
+
+<p align="center">
+  <strong>7.0　从第一个音符到最后一条分轨</strong><br>
+  钢琴卷帘 · 八路鼓机 · 采样器 · 八种虚拟乐器 · 25 个本机 MCP 工具<br>
+  <a href="docs/workstation70.md">打开编曲与工作站指南</a>　·　<a href="docs/compatibility70.md">查看兼容性与测试范围</a>
 </p>
 
 <p align="center">
@@ -214,10 +220,10 @@
 
 | 下载版本 | 打开方式 |
 | :--- | :--- |
-| [Windows x64 免安装版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Windows-x64.zip) | 解压后双击 `合拍.exe`。需要 WebView2 Runtime。 |
-| [单文件网页版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/RapSync-Community-6.1.4-Web.zip) | 解压后用 Edge 或 Chrome 打开 `合拍.html`。 |
+| [Windows x64 免安装版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Windows-x64.zip) | 解压后双击 `合拍.exe`。需要 WebView2 Runtime。 |
+| [单文件网页版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Web.zip) | 解压后用 Edge 或 Chrome 打开 `合拍.html`。 |
 
-Windows 版暂未做数字签名。可以通过 [SHA-256 校验文件](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v6.1.4/SHA256SUMS.txt) 核对下载包。其他版本见[发行记录](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases)。
+Windows 版暂未做数字签名。可以通过 [SHA-256 校验文件](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/SHA256SUMS.txt) 核对下载包。其他版本见[发行记录](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases)。
 
 ### 录第一段人声
 
@@ -236,7 +242,7 @@ python -m pip install Pillow
 python tools/build.py
 ```
 
-用 Edge 或 Chrome 打开 `desktop/build/6.1.4/合拍.html`。安装依赖后，网页构建可离线完成。
+用 Edge 或 Chrome 打开 `desktop/build/7.0.0/合拍.html`。安装依赖后，网页构建可离线完成。
 
 **Windows 桌面版**
 
@@ -245,7 +251,7 @@ python tools/build.py
 ```powershell
 .\tools\prepare_webview2.ps1
 python tools/build.py --desktop
-& '.\desktop\build\6.1.4\合拍.exe'
+& '.\desktop\build\7.0.0\合拍.exe'
 ```
 
 第一条命令只需运行一次。脚本会从 NuGet 获取固定版本的 SDK 并核对散列。已有对应安装包时，可以传入 `-Package` 参数指定路径。

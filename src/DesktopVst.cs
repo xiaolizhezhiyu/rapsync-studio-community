@@ -30,7 +30,9 @@ internal sealed class DesktopVst : IDisposable {
     bool picking;
     internal DesktopVst(Form window,CoreWebView2 view,CoreWebView2Environment env){owner=window;core=view;this.env=env;}
     string Runtime(){
-        var cfg=json.Deserialize<Dictionary<string,string>>(File.ReadAllText(Path.Combine(home,"engine.json")));
+        var config=Path.Combine(home,"vst.json");
+        if(!File.Exists(config))config=Path.Combine(home,"engine.json");
+        var cfg=json.Deserialize<Dictionary<string,string>>(File.ReadAllText(config));
         string python=cfg["python"];
         if(!Path.IsPathRooted(python)||!File.Exists(python)||!String.Equals(Path.GetFileName(python),"python.exe",StringComparison.OrdinalIgnoreCase)||
            !Directory.Exists(Path.Combine(home,"vst-deps","pedalboard")))throw new IOException();

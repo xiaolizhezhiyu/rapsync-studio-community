@@ -28,7 +28,7 @@ internal sealed class DesktopFile:IDisposable {
         if(string.IsNullOrEmpty(name)||name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)
             throw new IOException("文件名无效，请修改曲名后保存。");
         var ext=Path.GetExtension(name).ToLowerInvariant();
-        if(Array.IndexOf(new[]{".rapsync",".wav",".zip",".mp4",".lrc",".json"},ext)<0)
+        if(Array.IndexOf(new[]{".rapsync",".mid",".wav",".zip",".mp4",".lrc",".json"},ext)<0)
             throw new IOException("不支持此文件格式。");
         if(name.Length>160)name=Path.GetFileNameWithoutExtension(name).Substring(0,140)+ext;
         if(RapSync.Verify){

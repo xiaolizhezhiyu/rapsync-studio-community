@@ -1,5 +1,5 @@
 // The same signal path is used by playback, bounce and film. The source PCM
-// stays untouched. Nonlinear band subtraction reduces only strong sibilants.
+// stays untouched. A linked envelope controls the undelayed sibilant band.
 const profiles=demo.voices||[];
 const voiceById=id=>profiles.find(p=>p.id===id)||null;
 const dbGain=db=>Math.pow(10,db/20);
@@ -78,16 +78,27 @@ function hookAt(s){return s.kind?s.kind==='chorus':!/回到副歌|副歌前|pre.
 // Estimate the level of active phrases, ignoring gaps and the quietest 18 dB.
 // Compensate part of the expected reduction without normalizing quiet takes.
 const voiceLevels=new WeakMap();
+const essDetector66={
+  rect:fxCurve(Math.abs),
+  knee:fxCurve(v=>{
+    const x=Math.max(0,v);
+    return x*x/(x*x+.00052);
+  })
+};
 function phraseLevel(buffer){
   if(voiceLevels.has(buffer))return voiceLevels.get(buffer);
-  const a=buffer.getChannelData(0),n=Math.round(buffer.sampleRate*.1),levels=[];
+  const a=buffer.getChannelData(0),b=buffer.numberOfChannels>1?buffer.getChannelData(1):null;
+  const n=Math.round(buffer.sampleRate*.1),levels=[];
   for(let i=0;i<a.length;i+=n){
-    let ss=0,ns=0;
-    for(let j=i;j<Math.min(i+n,a.length);j+=8){ss+=a[j]*a[j];ns++}
+    // A stride of eight misses a 6 kHz sine at a zero crossing. Average
+    // channel powers so anti-phase and right-only vocals stay detectable.
+    let ss=0;
+    const end=Math.min(i+n,a.length),ns=end-i;
+    for(let j=i;j<end;j++)ss+=b?(a[j]*a[j]+b[j]*b[j])*.5:a[j]*a[j];
     if(ss>0)levels.push(10*Math.log10(ss/ns));
   }
   levels.sort((a,b)=>a-b);
-  const floor=Math.max(-48,(levels[Math.floor(levels.length*.95)]||-80)-18);
+  const floor=Math.max(-48,(levels[Math.floor(levels.length*.95)]??-80)-18);
   const active=levels.filter(v=>v>=floor);
   const db=active[Math.floor(active.length*.7)]??-80;
   voiceLevels.set(buffer,db);return db;
@@ -154,10 +165,15 @@ function buildVoiceProfile(ctx,src,destination,t,when,songStart,rate,p,segments,
     });
     if(plugin==='deesser'){
       const clear=gain(main,1),band=filter(main,'bandpass',p.ess.hz,1.45);
-      const edge=shape(band,x=>x*x*x/(x*x+.0013));
-      const amount=gain(edge,dbGain(-p.ess.maxDb)-1);
+      // Only the detector is nonlinear. Subtract the current band, never
+      // a delayed, distorted copy of a previous consonant.
+      const rect=node(band,ctx.createWaveShaper());rect.curve=essDetector66.rect;
+      const linked=gain(rect,1);linked.channelCountMode='explicit';linked.channelCount=1;
+      const smooth=filter(linked,'lowpass',100,-6.02);
+      const detector=node(smooth,ctx.createWaveShaper());detector.curve=essDetector66.knee;
+      const edge=gain(band,0),amount=gain(detector,dbGain(-p.ess.maxDb)-1);
       if(adapted)move(amount.gain,s=>dbGain(-clamp(p.ess.maxDb+(s.design?.ess||0),0,12))-1);
-      amount.connect(clear);main=clear;
+      amount.connect(edge.gain);edge.connect(clear);main=clear;
     }
     if(plugin==='compressor'){
       const comp=node(main,ctx.createDynamicsCompressor());

@@ -19,7 +19,9 @@ internal sealed class EngineWorker : IDisposable {
     public bool Running{get{try{return child!=null&&!child.HasExited;}catch{return false;}}}
     internal async Task Start(CoreWebView2SharedBuffer buffer,Dictionary<string,object> request){
         string home=Path.Combine(RapSync.Root,"LibraryEngine");
-        string exe=json.Deserialize<Dictionary<string,string>>(File.ReadAllText(Path.Combine(home,"engine.json")))["python"];
+        var config=Path.Combine(home,"vst.json");
+        if(!Object.Equals(request["kind"],"vst")||!File.Exists(config))config=Path.Combine(home,"engine.json");
+        string exe=json.Deserialize<Dictionary<string,string>>(File.ReadAllText(config))["python"];
         if(!Path.IsPathRooted(exe)||!File.Exists(exe)||!String.Equals(Path.GetFileName(exe),"python.exe",StringComparison.OrdinalIgnoreCase))throw new IOException();
         string script=RapSync.Extract("EngineWorker","engine_worker.py");
         var psi=new ProcessStartInfo(exe,"-I -X utf8 -u \""+script+"\""){

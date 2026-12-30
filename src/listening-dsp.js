@@ -98,3 +98,82 @@ const listeningMeter=(()=>{
   }
   return {peak4,momentary,inspect,weighted,kLevel};
 })();
+
+// Final delivery only. Process a newly rendered stereo buffer in place.
+// 1 ms control blocks, a linked 6 ms lookahead, no shift or length change.
+// No dependence on speaker gain, no normalisation of quiet performances.
+async function finishMix66(audio,ceilingDb=-1,mode='linked',report=null,pause=null){
+  if(audio.sampleRate!==48000||audio.numberOfChannels!==2||!Number.isFinite(ceilingDb))
+    throw Error('成品处理需要 48 kHz 立体声和有效的峰值上限。');
+  const l=audio.getChannelData(0),r=audio.getChannelData(1),n=l.length,hop=48;
+  const top=Math.pow(10,ceilingDb/20),count=Math.ceil(n/hop);
+  const demand=new Float32Array(count+1);
+  let peak=0,sample=0,deadline=performance.now()+15;
+  async function breathe(){
+    await pause();deadline=performance.now()+15;
+  }
+  for(let k=0;k<count;k++){
+    const i=k*hop,end=Math.min(n,i+hop);
+    let p=Math.max(listeningMeter.peak4(l,i,end),listeningMeter.peak4(r,i,end));
+    peak=Math.max(peak,p);
+    for(let j=i;j<end;j++)sample=Math.max(sample,Math.abs(l[j]),Math.abs(r[j]));
+    if(p>top)demand[k]=20*Math.log10(p/top);
+    if(pause&&!(k%256)&&performance.now()>deadline)await breathe();
+  }
+  if(!Number.isFinite(peak+sample))throw Error('混音出现无效采样值，请检查效果链。');
+  const db=x=>x>0?20*Math.log10(x):-Infinity;
+  const needs=peak>top,linked=mode!=='trim',maxCut=needs?db(peak/top):0;
+  let pad=0,touched=0;
+  if(needs&&linked){
+    // Anchor the gain on both sides of every peak and leave one extra
+    // block for the reconstruction filter. A cosine attack avoids a hard
+    // edge. Isolated clicks recover sooner than a sustained loud section.
+    const gain=new Float32Array(count+1);
+    for(let k=0;k<count;k++)if(demand[k]){
+      const v=demand[k];
+      for(let d=-2;d<=7;d++){
+        const at=k-d;if(at<0||at>count)continue;
+        const y=d<=1?v:v*(.5+.5*Math.cos(Math.PI*(d-1)/7));
+        if(y>gain[at])gain[at]=y;
+      }
+    }
+    let held=0,density=0;
+    for(let k=0;k<=count;k++){
+      density+=((demand[k]>0?1:0)-density)*.023;
+      held=Math.max(gain[k],held*Math.exp(-1/(32+108*density)));
+      if(held<.0001&&gain[k]===0)held=0;
+      gain[k]=Math.pow(10,-held/20);
+    }
+    for(let k=0;k<count;k++){
+      const a=gain[k],b=gain[k+1];
+      if(a!==1||b!==1){
+        const start=k*hop,end=Math.min(n,start+hop),slope=(b-a)/hop;
+        if(a<.98855)touched+=end-start;
+        for(let i=start;i<end;i++){
+          const g=a+(i-start)*slope;l[i]*=g;r[i]*=g;
+        }
+      }
+      if(pause&&!(k%1024)&&performance.now()>deadline)await breathe();
+    }
+    // Verify after interpolation. Any residual intersample overshoot gets
+    // one exact stereo trim, never another pass of compression or clipping.
+    let after=0;
+    for(let i=0;i<n;i+=48000){
+      const end=Math.min(n,i+48000);
+      after=Math.max(after,listeningMeter.peak4(l,i,end),listeningMeter.peak4(r,i,end));
+      if(pause&&performance.now()>deadline)await breathe();
+    }
+    if(after>top)pad=db(after/top)+.00001;
+  }else if(needs)pad=maxCut+.00001;
+  if(pad>0){
+    const g=Math.pow(10,-pad/20);
+    for(let i=0;i<n;i+=96000){
+      const end=Math.min(i+96000,n);
+      for(let j=i;j<end;j++){l[j]*=g;r[j]*=g}
+      if(pause&&performance.now()>deadline)await breathe();
+    }
+  }
+  if(report)Object.assign(report,{rawPeak:sample,rawTruePeakDb:db(peak),ceilingDb,
+    attenuation:linked?maxCut+pad:pad,trimDb:pad,limitedSeconds:touched/48000,mode});
+  return audio;
+}

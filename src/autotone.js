@@ -19,27 +19,40 @@ function toneSettings(raw={}){
 }
 const autoToneDefaults=()=>({enabled:false,mode:'scale',key:'',scale:'major',...toneSettings(),events:[]});
 const keyRootNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-const keyMajorProfile=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
-const keyMinorProfile=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
-const autoToneRootNames=new Map([['C',0],['C#',1],['Db',1],['D',2],['D#',3],['Eb',3],['E',4],['F',5],['F#',6],['Gb',6],['G',7],['G#',8],['Ab',8],['A',9],['A#',10],['Bb',10],['B',11],['♯',0],['♭',0]]);
 const autoToneIntervals={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
+function autoToneRoot(key){
+  const m=String(key||'').trim().replace(/♯/g,'#').replace(/♭/g,'b').match(/^([A-G])([b#]?)/i);
+  return m?({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(m[2]==='#'?1:m[2]?-1:0)+12)%12:0;
+}
+function minorKey65(key){return /^[A-G][#b♯♭]?\s*(?:m|min|minor|小调)$/i.test(String(key||'').trim())&&!/M$/.test(key)}
+function safeKeyMap65(raw,duration){
+  if(!Array.isArray(raw)||raw.length<2||raw.length>64)return null;
+  const rows=[];
+  for(const r of raw){
+    if(!r||!Number.isFinite(r.start)||r.start>=duration||(rows.length?r.start<=rows.at(-1).start:r.start!==0)||
+      typeof r.key!=='string'||!/^[A-G][#b♯♭]?$/i.test(r.key)||!['major','minor'].includes(r.scale))return null;
+    rows.push({start:r.start,key:keyRootNames[autoToneRoot(r.key)],scale:r.scale,confidence:clamp(Number(r.confidence)||0,0,1)});
+  }
+  return rows;
+}
+function songKeyMap65(){return state.keyMap65||(state.keySource==='library'&&state.tempoMap)||null}
 const autoToneKey=(at=state.time)=>{
-  const seg=state.keySource==='library'&&state.tempoMap?.findLast(r=>r.start<=at);
-  if(seg){const root=autoToneRoot(seg.key);return {root,scale:seg.scale,label:keyRootNames[root]}}
-  const song=librarySongs?.().find(s=>s.id===state.libraryId);
-  const key=String(state.key||song?.key||'C').replace(/♯/g,'#').replace(/♭/g,'b');
-  const m=key.match(/^([A-G](?:#|b)?)(m|minor)?/i);
-  return {root:autoToneRootNames.get(m?.[1])??0,scale:state.scale==='minor'||state.scale==='major'?state.scale:/m(?:inor)?/i.test(m?.[2]||'')?'minor':'major',label:keyRootNames[autoToneRoot(key)]};
+  const seg=songKeyMap65()?.findLast(r=>r.start<=at);
+  const key=seg?.key||state.key||librarySongs?.().find(s=>s.id===state.libraryId)?.key||'C',root=autoToneRoot(key);
+  const scale=seg?.scale||state.scale;
+  return {root,scale:scale==='minor'||scale!=='major'&&minorKey65(key)?'minor':'major',label:keyRootNames[root]};
 };
 let songKeyDetection=0;
-function setSongKey(root,scale='major',source='manual',confidence=1){
-  if(source==='manual')songKeyDetection++;
-  const manual=source==='manual'&&!editHistory.restoring;if(manual)historyBegin('调整调式');
-  const wasMapped=!!(state.tempoMap&&state.keySource==='library'),old=autoToneKey(),r=typeof root==='number'?root:autoToneRoot(root);
+function setSongKey(root,scale='major',source='manual',confidence=1,map=null){
+  songKeyDetection++;
+  const manual=source!=='auto'&&!editHistory.restoring&&!editHistory.pending;
+  if(manual)historyBegin(map?'应用分段调式':'调整调式');
+  const wasMapped=!!songKeyMap65(),old=autoToneKey(),r=typeof root==='number'?root:autoToneRoot(root);
+  state.keyMap65=safeKeyMap65(map,state.duration);
   state.key=keyRootNames[(r+12)%12];state.scale=scale==='minor'?'minor':'major';state.keySource=source;state.keyConfidence=clamp(Number(confidence)||0,0,1);
   paintSongKey();
   if(manual)historyCommit();
-  if(wasMapped||old.root!==r||old.scale!==state.scale)for(const t of state.tracks){
+  if(wasMapped||state.keyMap65||old.root!==r||old.scale!==state.scale)for(const t of state.tracks){
     if(autoToneActive(t)&&autoToneConfig(t).followSong)autoToneChanged(t);
   }
 }
@@ -49,60 +62,37 @@ function paintSongKey(){
   for(const id of ['room','voice']){
     if($(id+'KeyRoot'))$(id+'KeyRoot').value=label;
     if($(id+'KeyScale'))$(id+'KeyScale').value=scale;
-    if($(id+'KeyStatus'))$(id+'KeyStatus').textContent=state.keySource==='auto'&&state.keyConfidence?'自动识别 · '+Math.round(state.keyConfidence*100)+'%':state.keySource==='library'?(state.tempoMap?'分段调式':'曲库调式'):state.key?'手动选择':'待识别';
+    if($(id+'KeyStatus'))$(id+'KeyStatus').textContent=songKeyMap65()?'分段调式 · '+songKeyMap65().length+' 段':
+      state.keySource==='auto'&&state.keyConfidence?'自动识别 · '+Math.round(state.keyConfidence*100)+'%':
+      !state.key?'待确认 · 半音':state.keySource==='library'?'曲库调式':state.keySource==='confirmed'?'已确认':'手动选择';
   }
   if($('roomKey')){$('roomKey').textContent=label+(scale==='minor'?'m':'');$('roomKey').hidden=!state.key}
 }
-async function detectSongKey(buffer){
-  const owner=referenceTrack();
-  if(!buffer&&owner)buffer=arrangedBuffer(owner);
-  if(!buffer)return null;
-  const ticket=++songKeyDetection,best=await estimateAudioKey(buffer);
-  if(!best||ticket!==songKeyDetection||owner!==referenceTrack())return null;
-  setSongKey(best.root,best.scale,'auto',best.confidence);
-  return {key:state.key,scale:state.scale,confidence:best.confidence};
+function keySources65(){
+  const priority=t=>t.role==='伴奏'?0:t.master?1:t.guide?2:t.mute?4:3;
+  return state.tracks.filter(t=>trackFrames(t)>0).sort((a,b)=>priority(a)-priority(b));
 }
-// Measuring a file in the analyzer must never retune the open project.
-async function estimateAudioKey(buffer,channel=0){
-  const a=buffer.getChannelData(channel),sr=buffer.sampleRate,N=2048,hop=Math.max(N,Math.round(sr*.8),Math.floor(a.length/280));
-  const taper=Float64Array.from({length:N},(_,i)=>.54-.46*Math.cos(2*Math.PI*i/(N-1)));
-  const chroma=new Float64Array(12);let windows=0;
-  for(let start=0;start+N<=a.length;start+=hop){
-    let rms=0;for(let i=0;i<N;i+=4){const x=a[start+i];rms+=x*x}
-    if(rms<.0008)continue;
-    const win=Math.min(12,N/2),frame=a.subarray(start,start+N);
-    for(let midi=36;midi<=84;midi++){
-      const f=440*Math.pow(2,(midi-69)/12),w=2*Math.PI*f/sr,cos=Math.cos(w),sin=Math.sin(w),coeff=2*cos;
-      let q0=0,q1=0,q2=0;
-      for(let i=0;i<N;i++){q0=coeff*q1-q2+frame[i]*taper[i];q2=q1;q1=q0}
-      const energy=q1*q1+q2*q2-coeff*q1*q2;
-      chroma[midi%12]+=energy/(1+Math.abs(midi-60)*.003);
-    }
-    if(++windows%12===0)await new Promise(resolve=>setTimeout(resolve,0));
-  }
-  if(!windows)return null;
-  const score=(profile,root)=>profile.reduce((s,v,i)=>s+v*chroma[(root+i)%12],0);
-  let best={score:-Infinity,root:0,scale:'major'},second=-Infinity;
-  for(let root=0;root<12;root++)for(const [scale,profile] of [['major',keyMajorProfile],['minor',keyMinorProfile]]){
-    const s=score(profile,root);if(s>best.score){second=best.score;best={score:s,root,scale}}else if(s>second)second=s;
-  }
-  const confidence=best.score>0?clamp((best.score-second)/best.score*3,0,1):0;
-  return {...best,confidence,windows};
+async function detectSongKey(buffer){
+  const owner=keySources65()[0],source=buffer||(owner&&arrangedBuffer(owner));
+  if(!source)return null;
+  const ticket=++songKeyDetection,original=owner?.buffer,regions=owner?.regions;
+  const stale=()=>ticket!==songKeyDetection||owner!==keySources65()[0]||original!==owner?.buffer||regions!==owner?.regions;
+  const best=await estimateAudioKey(source,{cancelled:()=>ticket!==songKeyDetection});
+  if(!best||stale())return null;
+  const applied=best.reliable&&!state.key&&!songKeyMap65()&&!state.recording;
+  if(applied)setSongKey(best.root,best.scale,'auto',best.confidence);
+  return {...best,key:keyRootNames[best.root],applied};
 }
 function autoToneConfig(t){
   const d=autoToneDefaults(),raw=t?.autoTone||{},follow=!raw.key||raw.followSong===true;
-  const keyMap=follow&&state.keySource==='library'?state.tempoMap:null;
+  const keyMap=follow?songKeyMap65():null;
   const keyOrigin=t?.regions?.length&&tuneArrangement(t)?t.offset:(t?.clipOrigin??t?.offset??0);
   const song=autoToneKey(keyMap?0:state.time);
-  return {...d,enabled:!!raw.enabled,localOnly:!!raw.localOnly,followSong:follow,keyMap,keyOrigin,key:follow?song.label:keyRootNames[autoToneRoot(raw.key)],
-    scale:follow?song.scale:raw.scale==='minor'||/m(inor)?$/i.test(raw.key)?'minor':'major',
+  return {...d,enabled:!!raw.enabled,localOnly:!!raw.localOnly,followSong:follow,keyMap,keyOrigin,keyPending65:follow&&!state.key&&!keyMap,key:follow?song.label:keyRootNames[autoToneRoot(raw.key)],
+    scale:follow?song.scale:raw.scale==='minor'||minorKey65(raw.key)?'minor':'major',
     mode:raw.mode==='midi'?'midi':'scale',...toneSettings(raw),...(typeof tuneFlags44==='function'?tuneFlags44(raw):{}),
     chordOrigin44:t?.offset??0,events:Array.isArray(raw.events)?raw.events:[],
     midiOrigin:Number.isFinite(raw.midiOrigin)?raw.midiOrigin:(t?.clipOrigin??t?.offset??0)};
-}
-function autoToneRoot(key){
-  const m=String(key||'C').replace(/♯/g,'#').replace(/♭/g,'b').match(/^([A-G](?:#|b)?)/i);
-  return autoToneRootNames.get(m?.[1])??0;
 }
 function toneMidiGuide(events){
   const ordered=events.filter(e=>Number.isFinite(e?.time)&&Number.isInteger(e.note)&&e.note>=0&&e.note<=127).sort((a,b)=>a.time-b.time);
@@ -131,6 +121,7 @@ function autoToneScaleTarget(note,root,intervals){
 }
 const toneScales={chromatic:[0,1,2,3,4,5,6,7,8,9,10,11],harmonicMinor:[0,2,3,5,7,8,11],dorian:[0,2,3,5,7,9,10],blues:[0,3,5,6,7,10]};
 function toneIntervals(cfg,scale=cfg.scale){
+  if(cfg.keyPending65&&cfg.followSong&&(!cfg.palette||cfg.palette==='song'))return toneScales.chromatic;
   if(cfg.palette==='custom')return toneScales.chromatic.filter(d=>(cfg.notesMask||2741)&(1<<d));
   if(cfg.palette==='pentatonic')return scale==='minor'?[0,3,5,7,10]:[0,2,4,7,9];
   return toneScales[cfg.palette]||autoToneIntervals[scale]||autoToneIntervals.major;
@@ -199,7 +190,7 @@ function toneTargetPass44(analysis,sr,cfg){
   const reset=new Uint8Array(n),manual=new Uint8Array(n);
   const guide=cfg.mode==='midi'?toneMidiGuide(cfg.events||[]):null;
   const vibrato=p.vibrato>=15?toneVibratoGuide(pitch,ms):null;
-  let root=autoToneRoot(cfg.key),intervals=toneIntervals(p,cfg.scale),section=-1;
+  let root=autoToneRoot(cfg.key),intervals=toneIntervals(cfg,cfg.scale),section=-1;
   const plan=cfg.chord44?tunePlan44():null,origin=cfg.chordOrigin44??cfg.keyOrigin??0;
   let last=null,pending=-1,candidate=null,chord=null;
   // Confirm short excursions offline and backdate genuine changes to the
@@ -284,7 +275,7 @@ function autoToneActive(t){
 }
 function autoToneSignature(t){
   const c=autoToneConfig(t);
-  return [AUTO_TONE_VERSION+(typeof tuneKey44==='function'?tuneKey44(c,t):''),c.localOnly?1:0,hasPitchEdits(t)?npEditKey(t):'',c.keyMap?c.keyOrigin+'@'+c.keyMap.map(r=>[r.start,r.key,r.scale].join('/')).join(','):'',c.mode==='midi'&&tuneArrangement(t)?t.offset:0,c.mode,c.key,c.scale,c.palette,c.palette==='custom'?c.notesMask:0,...toneParams.map(([k])=>c[k]),c.mode==='midi'?c.midiOrigin+' '+c.events.map(e=>[e?.time,e?.note,e?.velocity]).join(';'):''].join('|');
+  return [AUTO_TONE_VERSION+(typeof tuneKey44==='function'?tuneKey44(c,t):''),c.localOnly?1:0,c.keyPending65?1:0,hasPitchEdits(t)?npEditKey(t):'',c.keyMap?c.keyOrigin+'@'+c.keyMap.map(r=>[r.start,r.key,r.scale].join('/')).join(','):'',c.mode==='midi'&&tuneArrangement(t)?t.offset:0,c.mode,c.key,c.scale,c.palette,c.palette==='custom'?c.notesMask:0,...toneParams.map(([k])=>c[k]),c.mode==='midi'?c.midiOrigin+' '+c.events.map(e=>[e?.time,e?.note,e?.velocity]).join(';'):''].join('|');
 }
 function clearAutoTone(t){
   t._autoTonePromise=null;t._autoToneBuffer=null;t._autoToneSource=null;t._autoToneSignature='';t._pitchedArrangement=null;
@@ -595,11 +586,6 @@ function bindKeyControls(prefix){
   root.value=state.key||'C';scale.value=state.scale||autoToneKey().scale;
   root.onchange=()=>{setSongKey(root.value,scale.value,'manual',1);roomTransport?.();toast('调式已设为 '+root.value+' '+(scale.value==='minor'?'小调':'大调'))};
   scale.onchange=root.onchange;
-  if(detect)detect.onclick=async()=>{
-    detect.disabled=true;detect.textContent='识别中…';
-    try{if(!referenceTrack())return toast('先录一段人声或拖入伴奏，再识别调式。');const result=await detectSongKey();if(result)toast('已识别 · '+result.key+' '+(result.scale==='minor'?'小调':'大调'))}
-    catch{toast('调式识别失败，请手动选择')}
-    finally{detect.disabled=false;bindKeyControls(prefix)}
-  };
+  if(detect)detect.onclick=()=>keyLab65();
   paintSongKey();
 }

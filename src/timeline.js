@@ -19,6 +19,44 @@ function envelope(buffer){
   const data={hi,lo,scale:1/Math.max(.001,peak),rate:buffer.sampleRate/peakBlock};
   waveEnvelopes.set(buffer,data);return data;
 }
+// At song zoom a single physical pixel may cover thousands of envelope
+// bins. Build the coarser levels only when needed. Store exact min/max and
+// double-precision sums so moving the window never changes peak weighting.
+function waveSummary67(env){
+  if(env.coarse)return env.coarse;
+  let prev=env,span=1;
+  const levels=[];
+  while(prev.hi.length>=16){
+    const n=Math.floor(prev.hi.length/16);
+    const hi=new Float32Array(n),lo=new Float32Array(n);
+    const up=new Float64Array(n),down=new Float64Array(n);
+    for(let k=0;k<n;k++){
+      let high=0,low=0,a=0,b=0;
+      for(let j=k*16;j<(k+1)*16;j++){
+        high=Math.max(high,prev.hi[j]);low=Math.min(low,prev.lo[j]);
+        a+=prev.up?prev.up[j]:prev.hi[j];b+=prev.down?prev.down[j]:prev.lo[j];
+      }
+      hi[k]=high;lo[k]=low;up[k]=a;down[k]=b;
+    }
+    span*=16;prev={hi,lo,up,down,span};levels.push(prev);
+  }
+  return env.coarse=levels;
+}
+function waveRange67(env,start,end,levels,out){
+  let top=0,bottom=0,sumHi=0,sumLo=0;
+  // Collapse complete groups only. Each edge keeps its exact source bins.
+  for(let level=-1;start<end;level++){
+    const group=level<0?env:levels[level],up=group.up||group.hi,down=group.down||group.lo;
+    const last=level+1===levels.length||end-start<16;
+    while(start<end&&(last||start%16!==0||end%16!==0)){
+      const j=last||start%16!==0?start++:--end;
+      top=Math.max(top,group.hi[j]);bottom=Math.min(bottom,group.lo[j]);sumHi+=up[j];sumLo+=down[j];
+    }
+    if(last)break;
+    start/=16;end/=16;
+  }
+  out.top=top;out.bottom=bottom;out.up=sumHi;out.down=sumLo;
+}
 function canvasContext(canvas,size,clear=true){
   const w=size?.w??canvas.clientWidth,h=size?.h??canvas.clientHeight,r=Math.min(2,devicePixelRatio||1);
   if(!w||!h)return null;
@@ -57,7 +95,8 @@ function waveUnchanged(row,t,parts,size){
       const c=parts[i];
       return p.at===c.at&&p.from===c.from&&p.frames===c.frames&&p.source===c.source&&
         p.gainDb===c.gainDb&&p.color===c.color&&p.reverse===c.reverse&&p.fadeIn===c.fadeIn&&
-        p.fadeOut===c.fadeOut&&p.fadeInSkip===c.fadeInSkip&&p.fadeOutSkip===c.fadeOutSkip;
+        p.fadeOut===c.fadeOut&&p.fadeInSkip===c.fadeInSkip&&p.fadeOutSkip===c.fadeOutSkip&&
+        p.fadeInCurve===c.fadeInCurve&&p.fadeOutCurve===c.fadeOutCurve;
     }))return true;
   // Reuse the snapshots during pans instead of cloning every off-screen clip.
   const snapshot=old?.parts||[];
@@ -67,6 +106,7 @@ function waveUnchanged(row,t,parts,size){
     p.at=c.at;p.from=c.from;p.frames=c.frames;p.source=c.source;p.gainDb=c.gainDb;
     p.color=c.color;p.reverse=c.reverse;p.fadeIn=c.fadeIn;p.fadeOut=c.fadeOut;
     p.fadeInSkip=c.fadeInSkip;p.fadeOutSkip=c.fadeOutSkip;
+    p.fadeInCurve=c.fadeInCurve;p.fadeOutCurve=c.fadeOutCurve;
   }
   row.waveView={left,span,color,w:size.w,h:size.h,dpr:devicePixelRatio,offset:t.offset,source:t.buffer,parts:snapshot};
   return false;
@@ -98,6 +138,7 @@ function drawClip(row,visible=true,boxes=true){
   const step=1/r,samples=d*env.rate/w*step;
   let local=(surfaceLeft()-begin+a/w*d)*env.rate;
   const raw=samples<1?Array.from({length:Math.min(2,source.numberOfChannels)},(_,i)=>source.getChannelData(i)):null;
+  const coarse=samples>=80?waveSummary67(env):null,range=coarse?{}:null;
   c.fillStyle=fill;
   for(let x=a;x<b;x+=step,local+=samples){
     const at=Math.max(0,piece.from/peakBlock+(piece.reverse?piece.frames/peakBlock-local-samples:local));
@@ -111,7 +152,10 @@ function drawClip(row,visible=true,boxes=true){
     }else{
       const first=Math.max(0,Math.floor(at)),end=Math.min(env.hi.length,Math.max(first+1,Math.floor(at+samples)));
       let sumHi=0,sumLo=0;
-      for(let j=first;j<end;j++){
+      if(coarse){
+        waveRange67(env,first,end,coarse,range);
+        top=range.top;bottom=range.bottom;sumHi=range.up;sumLo=range.down;
+      }else for(let j=first;j<end;j++){
         const u=env.hi[j],l=env.lo[j];sumHi+=u;sumLo+=l;
         if(u>top)top=u;if(l<bottom)bottom=l;
       }
@@ -210,6 +254,7 @@ function setLaneMix(){
   const active=state.tracks.some(t=>t.guide&&!t.mute);
   const label=active?'静音提示轨':'开启和声导音';
   guide.querySelector('span').textContent=label;guide.title=label;guide.setAttribute('aria-label',label);
+  if(typeof workspace68!=='undefined')workspace68.mix();
 }
 const volumeDb=v=>v>0?(v>1?'+':'')+(20*Math.log10(v)).toFixed(1):'−∞';
 function renderLanes(resetScroll=false){
@@ -261,6 +306,7 @@ function renderLanes(resetScroll=false){
       if(!editHistory.pending&&!state.recording)historyBegin('调整轨道音量');
       t.volume=Number(range.value)/100;rangeFill(range);
       el.querySelector('output').textContent=volumeDb(t.volume);updateGains();
+      if(typeof workspace68!=='undefined')workspace68.gain(t);
     };
     range.onchange=()=>{if(!state.recording){historyCommit();room.trackDirty=true;roomTransport()}};
     all('[data-rs]',el).forEach(b=>b.onclick=()=>{
@@ -291,14 +337,14 @@ function sizeLanes(){
 function drawRuler(){
   const p=canvasContext($('timeTicks'));if(!p)return;
   const {w,h,c}=p,span=surfaceLength(),left=surfaceLeft(),step=span/Math.max(2,w/84);
-  const interval=[.05,.1,.2,.25,.5,1,2,3,5,10,15,20,30,45,60,90,120,180,300,600,1200,1800,3600].find(x=>x>=step)||Math.ceil(step);
+  const interval=[.001,.002,.005,.01,.02,.025,.05,.1,.2,.25,.5,1,2,3,5,10,15,20,30,45,60,90,120,180,300,600,1200,1800,3600].find(x=>x>=step)||Math.ceil(step);
   const n=interval===15||interval===3?3:5;
   c.font='11px Consolas, monospace';c.textAlign='left';c.textBaseline='top';
   for(let j=Math.ceil(left*n/interval-1e-6);j<=(left+span)*n/interval+.001;j++){
     const t=j*interval/n,x=Math.round(surfaceRatio(t)*w);
     c.fillStyle=j%n===0?'#797f8d':'#41444c';c.fillRect(x,h-(j%n===0?8:4),1,8);
     if(j%n===0&&x<w-37){
-      c.fillStyle='#afb4bf';c.fillText(interval<1?timeText(t):mmss(t+.0001),x+5,4);
+      c.fillStyle='#afb4bf';c.fillText(interval<.05?editClock63(t):interval<1?timeText(t):mmss(t+.0001),x+5,4);
     }
   }
   const bar=$('sectionBar'),sections=room.sections;
@@ -321,7 +367,8 @@ function drawRuler(){
   }
   while(next){const old=next;next=old.nextElementSibling;old.remove()}
   const beat=60/state.bpm*w/span;
-  let stride=beat*4;
+  const ticks63=typeof editing63==='function'&&editing63()?Number($('grid63').value):0;
+  let stride=beat*(ticks63?1/ticks63:4);
   while(stride<28)stride*=2;
   const align=(state.beatOffset-left)/span*w;
   $('arrange').style.setProperty('--grid-w',stride+'px');
@@ -330,7 +377,7 @@ function drawRuler(){
   if(state.tempoMap){
     const stops=['transparent 0px'];
     for(const [i,row] of state.tempoMap.entries()){
-      let step=4;while(step*60/row.bpm*w/span<28)step*=2;
+      let step=ticks63?1/ticks63:4;while(step*60/row.bpm*w/span<28)step*=2;
       const n0=Math.max(0,Math.ceil((left-row.anchor)*row.bpm/60/step))*step;
       const end=Math.min(left+span,state.tempoMap[i+1]?.start??state.duration);
       for(let n=n0;row.anchor+n*60/row.bpm<end;n+=step){
@@ -405,7 +452,7 @@ function drawViewport(position=state.time,rolling=false){
     room.surface={left:room.left,span:2*viewLength(),layers:[]};
     $('arrange').classList.add('rs-scrolling');
   }else resetTimelineSurface();
-  $('roomScroll').hidden=room.zoom===1;$('zoomValue').textContent=room.zoom+'×';
+  $('roomScroll').hidden=room.zoom===1;$('zoomValue').textContent=room.zoom>=1024?(room.zoom/1024)+'k×':room.zoom+'×';
   $('zoomLess').disabled=room.zoom===1;$('zoomMore').disabled=room.zoom>=maxZoom();
   $('viewStart').max=state.duration-viewLength();paintViewStart();
   $('followTime').setAttribute('aria-pressed',room.follow);
@@ -453,7 +500,9 @@ function movePlayhead(position=state.time,detail=true){
     room.lastArmPixel=pixel;room.liveDirty=false;
   }
 }
-function maxZoom(){return Math.min(512,2**Math.max(0,Math.floor(Math.log2(state.duration/1.5))))}
+function maxZoom(){
+  if(typeof editing63==='function'&&editing63())return Math.min(262144,2**Math.max(0,Math.floor(Math.log2(state.duration/.012))));
+  return Math.min(512,2**Math.max(0,Math.floor(Math.log2(state.duration/1.5))))}
 function setZoom(zoom,at=state.time,position,defer=false){
   const pos=position??(ratioAt(at)<0||ratioAt(at)>1?.24:ratioAt(at));
   room.zoom=clamp(zoom,1,maxZoom());
@@ -469,9 +518,9 @@ function syncRange(){
   $('rangeLoop').setAttribute('aria-pressed',!!room.repeat);
   $('endSection').parentElement.hidden=!!range||!room.sections.length;
   if(range){
-    const label=timeText(range[0])+' – '+timeText(range[1]);
+    const label=typeof editing63==='function'&&editing63()&&range[1]-range[0]<1?editClock63(range[0])+' – '+editClock63(range[1]):timeText(range[0])+' – '+timeText(range[1]);
     $('rangeText').title=label+' · 点击编辑';
-    $('rangeText').textContent=innerWidth<805?(range[1]-range[0]).toFixed(2)+' s':label;
+    $('rangeText').textContent=range[1]-range[0]<1?Math.round(1000*(range[1]-range[0]))+' ms':innerWidth<805?(range[1]-range[0]).toFixed(2)+' s':label;
     $('rangeText').setAttribute('aria-label','编辑录音区间 '+label);
   }
   shadeRange();
@@ -511,7 +560,8 @@ function pickRoomRange(){
   const phrase=rangeWithinSong(lines[idx]?.time??at,lines[idx+1]?.time??state.duration);
   const previous=state.lastRegion&&rangeWithinSong(...state.lastRegion);
   const initial=room.range||rangeWithinSong(at,beatTime(beatIndex(at)+8))||[0,state.duration];
-  openFromRoom(()=>modal('录音区间','<div class="stack"><p class="hint">从选区起点开始录音，到终点自动停止。也可以在时间尺上直接拖选。</p>'+
+  const fine=typeof editing63==='function'&&editing63();
+  openFromRoom(()=>modal(fine?'剪辑区间':'录音区间','<div class="stack"><p class="hint">'+(fine?'剪辑区间最短 1 ms。正式录音至少需要 0.2 秒。':'从选区起点开始录音，到终点自动停止。也可以在时间尺上直接拖选。')+'</p>'+
     '<div class="row"><label class="field flex">起点（秒）<input id="punchIn" type="number" min="0" step=".001"></label><label class="field flex">终点（秒）<input id="punchOut" type="number" min="0" step=".001"></label></div>'+
     '<div class="between"><output id="punchLength"></output><label class="inline"><input id="repeatPick" type="checkbox" '+(room.repeat?'checked':'')+'>循环试听</label></div>'+
     '<div class="row wrapRow"><button id="rangeBars" class="chip">光标起 8 拍</button>'+(phrase&&lines.length?'<button id="rangeLine" class="chip">当前句</button>':'')+(previous?'<button id="rangePrevious" class="chip">上次录音</button>':'')+'</div>'+errBox+
@@ -527,8 +577,8 @@ function pickRoomRange(){
   if($('rangeDisable'))$('rangeDisable').onclick=()=>{useRange(null);closePanel()};
   $('rangeCancel').onclick=closePanel;
   $('rangeApply').onclick=()=>{
-    if(!a.value||!b.value||+a.value<0||+b.value>state.duration+.00051||+b.value- +a.value<.199999)return fail('请在歌曲内选择至少 0.2 秒的区间，起点要早于终点。');
-    const chosen=rangeWithinSong(+a.value,+b.value);
+    if(!a.value||!b.value||+a.value<0||+b.value>state.duration+.00051||+b.value- +a.value<(fine?.000999:.199999))return fail(fine?'请在歌曲内选择至少 1 ms 的区间。':'请在歌曲内选择至少 0.2 秒的区间，起点要早于终点。');
+    const chosen=fine?editSelection63(getClipSelection()?.t,+a.value,+b.value):rangeWithinSong(+a.value,+b.value);
     if(!chosen)return fail('区间过短，请将终点向后移动。');
     room.repeat=$('repeatPick').checked;useRange(chosen);closePanel();
   };
@@ -554,20 +604,20 @@ function movableTrackAt(event){
   return piece?{track:t,piece,lane,locked:editLocked(t)}:null;
 }
 function snapCandidates(source){
-  const candidates=[];
+  const candidates=[],group=room.editDrag?.operation==='group'?room.selectedClip?.multi63:null;
   for(const line of state.groups||[])if(Number.isFinite(line.time))candidates.push(line.time);
   for(const section of room.sections||[])if(Number.isFinite(section.start))candidates.push(section.start);
   for(const t of state.tracks||[]){
     if(t===source)continue;
-    for(const p of trackPieces(t))candidates.push(pieceStart(t,p),pieceEnd(t,p));
-    if(Number.isFinite(t.offset))candidates.push(t.offset);
+    for(const p of trackPieces(t))if(!group?.get(t.id)?.has(p.id))candidates.push(pieceStart(t,p),pieceEnd(t,p));
+    if(!group?.has(t.id)&&Number.isFinite(t.offset))candidates.push(t.offset);
   }
-  for(const take of state.takes||[])if(take.track!==source&&Number.isFinite(take.track?.offset))candidates.push(take.track.offset);
+  for(const take of state.takes||[])if(take.track!==source&&!group?.has(take.track?.id)&&Number.isFinite(take.track?.offset))candidates.push(take.track.offset);
   return candidates;
 }
 function dragSnapCandidates(offset,source){
   const drag=room.editDrag;
-  if(drag?.kind!=='track')return snapCandidates(source);
+  if(drag?.kind!=='track'&&drag?.kind!=='desk63')return snapCandidates(source);
   // A drag changes one track. All other edges are fixed until the pointer
   // changes its target lane. Preserve the original priority for tied edges.
   if(drag.snapIndex?.source!==source){
@@ -584,8 +634,9 @@ function dragSnapCandidates(offset,source){
   return list[a].order<list[b].order?[list[a].at,list[b].at]:[list[b].at,list[a].at];
 }
 function snapTrackOffset(offset,source=null){
-  const candidates=[beatTime(Math.round(beatIndex(offset)*4)/4),...dragSnapCandidates(offset,source)];
-  const tolerance=Math.max(.018,viewLength()/Math.max(1,room.geometry?.width||$('rulerArea')?.clientWidth||900)*9);
+  const step=typeof editing63==='function'&&editing63()?Number($('grid63').value):4;
+  const candidates=step?[beatTime(Math.round(beatIndex(offset)*step)/step),...dragSnapCandidates(offset,source)]:dragSnapCandidates(offset,source);
+  const tolerance=Math.max(typeof editing63==='function'&&editing63()?1/ac.sampleRate:.018,viewLength()/Math.max(1,room.geometry?.width||$('rulerArea')?.clientWidth||900)*9);
   let best=offset,dist=tolerance;
   for(const at of candidates){
     if(!Number.isFinite(at)||at<-.001||at>state.duration+.001)continue;
@@ -624,6 +675,7 @@ function bindTimeline(){
     e.preventDefault();e.stopPropagation();roomSeek(clamp(t,0,state.duration));
   };
   room.cancelClipDrag=()=>{
+    if(room.editDrag?.kind==='desk63'){room.editDrag.cancel();return}
     if(drag?.kind==='track'){const d=drag;drag=null;endPieceDrag(d,true)}
   };
   host.addEventListener('pointerdown',e=>{
@@ -660,7 +712,7 @@ function bindTimeline(){
     const show=e.pointerType==='mouse'&&(drag||interactive(e));$('roomHover').hidden=!show;
     if(show){
       const rect=host.getBoundingClientRect();
-      $('roomHover').textContent=timeText(viewTime(e.clientX));
+      $('roomHover').textContent=editing63()?editClock63(viewTime(e.clientX)):timeText(viewTime(e.clientX));
       $('roomHover').style.left=clamp(e.clientX-rect.left,38,rect.width-39)+'px';
     }
   });
@@ -672,14 +724,14 @@ function bindTimeline(){
         if(d.moved&&(d.lastX!==e.clientX||d.lastY!==e.clientY))previewPieceDrag(d,e,host);
         endPieceDrag(d);
       }else if(drag.select&&!state.recording){
-        const range=rangeWithinSong(drag.t,viewTime(e.clientX));
+        const range=typeof editSelection63==='function'?editSelection63(getClipSelection()?.t,drag.t,viewTime(e.clientX)):rangeWithinSong(drag.t,viewTime(e.clientX));
         if(Math.abs(e.clientX-drag.x)<4){
           useRange(null);roomSeek(drag.t,false);
           const sel=getClipSelection(),at=sel&&pieceAt(sel.t,drag.t);
           if(at)selectPiece(sel.t,at);
         }
         else if(range)useRange(range);
-        else{shadeRange();toast('请拖选至少 0.2 秒的区间。')}
+        else{shadeRange();toast(editing63()?'请拖选至少 1 ms 的区间。':'请拖选至少 0.2 秒的区间。')}
       }else{
         if(drag.touch)roomSeek(viewTime(e.clientX),false);
         if(drag.grip)roomSeek(clamp(drag.t+(e.clientX-drag.x)/Math.max(1,room.geometry.width-1)*viewLength(),room.left,room.left+viewLength()),false);

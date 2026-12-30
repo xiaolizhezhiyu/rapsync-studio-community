@@ -244,8 +244,14 @@ async function ingestProcess(job){
     if(r.duration>600||r.duration<1)throw Error('本机分轨支持 1 秒至 10 分钟的歌曲，可选择单轨入库。');
     const {stems,data}=await ingestNative(job,r.file,'split',r.automatic?.bpm?0:r.fields.bpm||0);
     if(Math.abs(data.seconds-r.duration)>.12)throw Error('原曲与分离时长不一致，请检查文件。');
-    for(const file of Object.values(stems)){
+    for(const [part,file] of Object.entries(stems)){
       const buffer=await decode(file);
+      if(part==='bed'){
+        ingestProgress(job,'复核伴奏调式与转调',75);
+        const key=await estimateAudioKey(buffer);
+        await ingestCheck(job);
+        confirmStemKey65(r,data,key);
+      }
       if(Math.abs(buffer.duration-r.duration)>.12)throw Error('分轨时长不一致，已阻止写入。');
     }
     r.stems=stems;r.device=data.device;

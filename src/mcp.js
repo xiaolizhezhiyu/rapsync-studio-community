@@ -7,7 +7,7 @@ const mcpNames={hepai_mix_overview:'查看制作设置',hepai_mix_propose:'预�
   hepai_vocal_diagnose:'诊断人声',hepai_assistant_plan:'预览制作计划',hepai_assistant_apply:'确认制作计划',
   hepai_analyze_track:'分析音轨',hepai_set_track:'调整混音',hepai_add_track:'新增音轨',hepai_seek:'定位播放头',hepai_undo:'撤回 AI 编辑'};
 function mcpGrant(mode){
-  proposal42=null;clearTimeout(mcpLocal.expire48);mcpLocal.plan48=null;mcpLocal.scan48=(mcpLocal.scan48||0)+1;
+  clearTimeout(mcpLocal.scoreTimer70);mcpLocal.scorePlan70=null;proposal42=null;clearTimeout(mcpLocal.expire48);mcpLocal.plan48=null;mcpLocal.scan48=(mcpLocal.scan48||0)+1;
   singlePreviews.clear();mcpLocal.mode=mode;mcpLocal.owner=projects.session;mcpLocal.lastEdit=null;
   mcpLocal.session=mode==='off'?'':crypto.randomUUID();
   document.body.dataset.mcp=mode;
@@ -25,7 +25,7 @@ function mcpLeaveProject(){
   mcpLocal.imports.clear();mcpLocal.log=[];mcpLocal.lastEdit=null;
 }
 function mcpTrackInfo(t){
-  return {trackId:t.id,name:String(t.name).slice(0,120),role:String(t.role).slice(0,50),guide:!!t.guide,
+  return {trackId:t.id,instrument:scoreSummary70(t),name:String(t.name).slice(0,120),role:String(t.role).slice(0,50),guide:!!t.guide,
     durationSec:analysisRound(trackDuration(t),3),offset:analysisRound(t.offset,3),volume:analysisRound(t.volume,3),pan:t.pan,
     mute:!!t.mute,solo:!!t.solo,fxBypass:!!t.fxBypass,polish:t.polish?.on?t.polish.mode:'off',locked:!!t.locked};
 }
@@ -61,7 +61,7 @@ function mcpAdd(entry,buffer,role,offset,ai){
   return {track:mcpTrackInfo(t),clipped};
 }
 async function mcpExecute(tool,args){
-  const grant=mcpLocal.session,edit=['hepai_assistant_apply','hepai_mix_apply','hepai_mix_bus','hepai_creative_draft','hepai_library_import','hepai_library_complete','hepai_add_track','hepai_set_track','hepai_seek','hepai_undo'].includes(tool);
+  const grant=mcpLocal.session,edit=['hepai_midi_apply','hepai_assistant_apply','hepai_mix_apply','hepai_mix_bus','hepai_creative_draft','hepai_library_import','hepai_library_complete','hepai_add_track','hepai_set_track','hepai_seek','hepai_undo'].includes(tool);
   const verify=()=>{
     if(!grant||grant!==mcpLocal.session||mcpLocal.owner!==projects.session||mcpLocal.mode==='off')throw Error('当前工程未授权，请在合拍里重新开启接口。');
     if(edit&&mcpLocal.mode!=='edit')throw Error('当前为只读，请在合拍里允许编辑。');
@@ -89,6 +89,7 @@ async function mcpExecute(tool,args){
   }
   if(tool!=='hepai_analyze_import'&&args.session!==grant)throw Error('工程或授权已变化，请先调用 hepai_status。');
   if(edit)mcpCanEdit();
+  if(tool.startsWith('hepai_midi_')||tool==='hepai_engine_status'||tool==='hepai_arrangement')return scoreTool70(tool,args,fields,verify);
   if(tool.startsWith('hepai_assistant_')||tool==='hepai_vocal_diagnose')return assistantMcp48(tool,args,fields,verify);
   if(tool.startsWith('hepai_mix_')||tool==='hepai_creative_draft')return producerMcp42(tool,args,fields,verify);
   if(tool==='hepai_analyze_import'||tool==='hepai_add_track'){
@@ -170,8 +171,8 @@ function paintMcp(){
   });
   $('mcpScope').textContent=!nativeDesktop?'桌面版可连接 AI。当前版本支持本地分析。':
     ({off:'接口已关闭。开启后，本机同一 Windows 账户下的客户端可以连接。',
-      read:'只读中 · 可查看工程、个人单曲、临时素材名，诊断人声和预览制作计划。',
-      edit:'允许编辑 · 可加轨、调整混音、确认制作计划、定位和补全个人曲库。'}[mcpLocal.mode]);
+      read:'只读中 · 可查看工程、个人单曲、临时素材名，读取音符和引擎状态，诊断人声、预览制作及编曲计划。',
+      edit:'允许编辑 · 可加轨、写入预览的编曲、调整混音、确认制作计划、定位和补全个人曲库。'}[mcpLocal.mode]);
   $('mcpLog').textContent=mcpLocal.log.join('\n')||'暂无调用记录';
   $('mcpConfig').hidden=!mcpLocal.exe;
   if(mcpLocal.exe){

@@ -27,6 +27,8 @@ class DryCapture extends AudioWorkletProcessor {
   }
   process(inputs,outputs){
     if(this.done)return false;
+    // Silence and disconnected quanta must not slide later samples into an earlier packet.
+    if(this.size&&this.first+this.size!==currentFrame)this.flush();
     const channels=inputs[0];
     if(!channels.length)return true;
     if(this.reported!==channels.length){
@@ -63,7 +65,7 @@ function micMessage(e,cam=false){
 }
 function handleInputSamples(mic,data){
   const t=state.recording;
-  if(mic===room.mic)updateMeter(data);
+  if(mic===room.mic){updateMeter(data);if(room.retro62)pushRetro62(mic,data)}
   if(room.latencyRun)collectLatencySamples(mic,data);
   if((t?.started||t?.lead)&&!t.captureClosed&&t.mic===mic&&data.frame+data.a.length>t.startFrame){
     t.chunks.push(data);
@@ -72,6 +74,7 @@ function handleInputSamples(mic,data){
   }
 }
 function releaseInput(){
+  if(room.retro62)forgetRetro62();
   room.micToken++;
   const mic=room.mic;
   room.mic=null;room.pendingMic=false;
@@ -156,7 +159,7 @@ async function connectInput(){
     const actual=track.getSettings?.().deviceId;
     const devices=await refreshInputs();check();
     await matchOutputDevice(actual||device,devices||room.audioDevices||[],track);check();
-    mic.ready=true;room.pendingMic=false;monitor.gain.value=room.micMonitor?1:0;
+    mic.ready=true;room.pendingMic=false;monitor.gain.value=room.micMonitor?cueLevel62("mic"):0;
     roomTransport();return mic;
   }catch(e){
     if(nativeDesktop&&token===room.micToken&&room.mic?.native)await releaseInput();
@@ -218,6 +221,7 @@ async function countIn(t){
 }
 async function beginTake(replace=[],trial=false,punch39=null,loop46=null){
   if(!room.active||room.editDrag||state.recording||room.pendingMic||room.pendingCam||state.busy||$('panel').open)return;
+  if(room.range&&room.range[1]-room.range[0]<.199999){roomError('剪辑区间短于 0.2 秒，请先清除或扩大选区再录音。');return}
   pause();roomError('');
   if(room.range)seek(room.range[0]);
   else if(state.time>state.duration-.2)seek(0);
@@ -227,6 +231,7 @@ async function beginTake(replace=[],trial=false,punch39=null,loop46=null){
   }
   const start=state.time,end=trial?Math.min(state.duration,recordEnd(start),start+15):recordEnd(start);
   if(end-start<.199999){roomError('当前段落剩余不足 0.2 秒，请将起点向前移动或取消「录至段尾」。');return}
+  if(room.retro62)forgetRetro62();
   const t={roles:armedRoles(),start,end,fitTrial:trial,punch39,loop46,chunks:[],midiEvents:[],peaks:[[],[]],started:false,withCam:!!state.cam&&camPrefs.capture,videoMirror:camPrefs.mirror,replace};
   checkRecordingSpace((end-start)*(loop46?loop46.rounds-loop46.passes.length:1),t.roles.length);
   t.polish=t.roles.map(role=>vpNewTake(role,start));
@@ -263,6 +268,7 @@ async function beginTake(replace=[],trial=false,punch39=null,loop46=null){
     if(t.start+t.placement>=state.duration)throw Error('延后补偿超出歌曲末尾，请把录音起点向前移动。');
     const backing=referenceTrack([],true);
     if(state.muted||!state.level)roomError('总监听已静音。点击下方耳机图标恢复声音。');
+    else if(backing&&!cueFactor62(backing))roomError('录音控制里的伴奏监听为零，请调高「耳机混音 → 伴奏」。');
     else if(backing&&!mixValue(backing))roomError('伴奏轨当前静音，请检查伴奏音量和独听设置。');
     else if(nativeDesktop){
       const outputId=windowsSound.outputId;
@@ -320,7 +326,8 @@ async function finishTake(note=''){
   // The next pass reuses the exact hardware session. Holding the same mic
   // avoids a Bluetooth profile switch and keeps the calibrated timebase.
   const keep46=!!t.loop46&&loopCan46(t,end,note);
-  const closed=keep46?Promise.resolve():releaseInput();if(!keep46)releaseCamera();
+  const keepAgain=!!t.again62&&!note&&t.mic?.ready&&room.mic===t.mic&&t.mic.track?.readyState==='live';
+  const closed=keep46||keepAgain?Promise.resolve():releaseInput();if(!keep46&&!keepAgain)releaseCamera();
   if(t.rescue)t.rescue.info.end=end;
   flushRescue(t);
   let added=[];
@@ -337,6 +344,7 @@ async function finishTake(note=''){
     const audio=await materializeCapture(t,length,ac.sampleRate,(done,total)=>{
       if(state.recording===t&&room.active)$('roomStatus').textContent='整理录音 '+Math.floor(100*done/total)+'%';
     });
+    await checkDry62(audio);
     const next=state.takes.reduce((n,s)=>Math.max(n,s.serial||0),state.takes.length)+1;
     added=t.roles.map((role,i)=>{
       const b=audio.buffers[i];
@@ -346,7 +354,7 @@ async function finishTake(note=''){
       const old=t.replace[i];
       tr.polish=old?vpSafe(old.polish):vpSafe(t.polish?.[i]);
       tr.singer=old?old.singer||'':t.armSingers[i];
-      if(old){tr.automation=historyClone(old.automation);tr.macro=trackMacro(old);tr.voiceFit=vfSafeFit(old.voiceFit);tr.voiceColor=vcSafe(old.voiceColor);tr.pan=old.pan;tr.profile=old.profile;tr.volume=old.volume;tr.fxBypass=!!old.fxBypass;tr.bypassVoiceTools=!!old.bypassVoiceTools;tr.fitFollowsTrack=!!old.fitFollowsTrack;tr.rack=safeRack(old.rack);tr.pluginChain=old.pluginChain?.slice()??null}
+      if(old){tr.route64=storedRoute64(old.route64);tr.automation=historyClone(old.automation);tr.macro=trackMacro(old);tr.voiceFit=vfSafeFit(old.voiceFit);tr.voiceColor=vcSafe(old.voiceColor);tr.pan=old.pan;tr.profile=old.profile;tr.volume=old.volume;tr.fxBypass=!!old.fxBypass;tr.bypassVoiceTools=!!old.bypassVoiceTools;tr.fitFollowsTrack=!!old.fitFollowsTrack;tr.rack=safeRack(old.rack);tr.pluginChain=old.pluginChain?.slice()??null}
       if(!old){tr.fxBypass=t.armBypass[i];if(t.harmonyRacks?.[i])tr.rack=t.harmonyRacks[i]}
       const tone=t.armTone[i];
       tr.autoTone={...autoToneDefaults(),enabled:tone!=='off',mode:tone==='midi'?'midi':'scale',key:autoToneKey().label,scale:autoToneKey().scale,followSong:true,midiOrigin:t.start,events:t.midiEvents.slice(),...tonePresetSettings(tone)};
@@ -360,6 +368,9 @@ async function finishTake(note=''){
     const join=punch&&t.punch39.join&&!note&&!editLocked(punch)&&state.tracks.includes(punch);
     const rest=join?punchRemaining39(punch,t.start,end):null;
     const partial46=t.loop46&&t.replace.length&&(note||end<t.end-.00001);
+    // Keep the previous good take in the mix if a retake loses its input.
+    t.protected62=!punch&&!t.loop46&&t.replace.length>0&&!!(note||
+      audio.reports.some(r=>r.level.peak<.00032||r.missing>=r.rate*.005||r.io?.gaps||r.io?.drops||r.io?.inputChanged));
     historyBegin(t.loop46?'循环录制 · 第 '+(t.loop46.passes.length+1)+' 遍':punch?'局部重录':'录制人声');
     if(join){
       if(rest.length)replacePieces(punch,rest);
@@ -367,7 +378,7 @@ async function finishTake(note=''){
       const tr=added[0],fade=Math.min(Math.round(tr.buffer.sampleRate*.009),Math.floor(tr.buffer.length/3));
       tr.regions=[{id:1,at:0,from:0,frames:tr.buffer.length,fadeIn:fade,fadeOut:fade}];
       t.punch39.joined=true;
-    }else if(partial46)for(const tr of added)tr.mute=true;
+    }else if(partial46||t.protected62)for(const tr of added)tr.mute=true;
     else if(!punch)for(const old of t.replace){old.mute=true;old.solo=false}
     else if(note)added[0].mute=true;
     const solo=state.tracks.some(s=>s.solo);
@@ -376,7 +387,7 @@ async function finishTake(note=''){
     if(index>=0&&added.length===1&&dest.blank&&!trackFrames(dest)&&!editLocked(dest)){
       const tr=added[0];tr.id=dest.id;tr.name=dest.name;tr.pan=dest.pan;tr.volume=dest.volume;
       if(dest.polish)tr.polish=vpSafe(dest.polish);
-      tr.automation=historyClone(dest.automation);tr.macro=trackMacro(dest);tr.voiceFit=vfSafeFit(dest.voiceFit);tr.voiceColor=vcSafe(dest.voiceColor);tr.rack=tr.rack||safeRack(dest.rack);tr.pluginChain=dest.pluginChain?.slice()??null;
+      tr.route64=storedRoute64(dest.route64);tr.automation=historyClone(dest.automation);tr.macro=trackMacro(dest);tr.voiceFit=vfSafeFit(dest.voiceFit);tr.voiceColor=vcSafe(dest.voiceColor);tr.rack=tr.rack||safeRack(dest.rack);tr.pluginChain=dest.pluginChain?.slice()??null;
       tr.singer=dest.singer||tr.singer;tr.profile=dest.profile||'';tr.locked=false;
       tr.bypassVoiceTools=!!dest.bypassVoiceTools;tr.fitFollowsTrack=!!dest.fitFollowsTrack;
       tr.fxBypass=dest.fxBypass||tr.fxBypass;if(dest.autoTone?.enabled&&!tr.autoTone.enabled)tr.autoTone=historyClone(dest.autoTone);
@@ -389,13 +400,14 @@ async function finishTake(note=''){
     const health=takes.map(take=>takeHealthStatus(take.captureReport));
     if(health.includes('input'))t.qualityNote='本次录音检测到输入异常。已保留收到的干声，请在录音历史中检查。';
     else if(health.includes('monitor'))t.qualityNote='本次监听出现异常，请在录音历史中检查干声。';
+    else t.qualityNote=takeLevelNote62(audio.reports);
     state.takes.unshift(...takes);state.unsavedTakes=true;
     historyCommit();
     $('takesBtn').classList.add('ready');
     state.lastRegion=[roundTime(t.start),roundTime(end)];
     if(video&&!keep46){try{await useMedia(video,added[0].offset-takes[0].videoLead,t.videoMirror,added[0])}catch{takes[0].video=null}}
     if(t.withCam&&!takes[0].video&&!note)note='没有可用的相机画面，已保留本次人声。';
-    room.last=added;
+    room.last=t.protected62?t.replace:added;
     room.lastRoute=t.mic.route;
     room.lastDevice=$('micDevice').value;
     room.lastLimit=$('endSection').checked;
@@ -409,6 +421,7 @@ async function finishTake(note=''){
     const saved=added.length?saveTakeVersion(added):null;
     closeRescue(t,saved,!t.started||(!note&&end-t.start<.2));
     if(t.loop46)loopNext46(t,added,end,note,keep46);
+    if(keepAgain)continueAgain62(t,t.protected62?[]:added,note);
     if(t.fitTrial&&added.length&&!note&&room.active&&!$('panel').open){
       if(t.fitTrial.profile60)v60AfterTrial(added[0],t.fitTrial);else openVoiceFit(added[0]);
     }

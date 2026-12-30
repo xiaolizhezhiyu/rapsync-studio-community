@@ -16,6 +16,7 @@ internal sealed class DesktopMixer : IDisposable {
     internal sealed class Snapshot {
         public string float46 {get;set;} public string token {get;set;} public string title {get;set;}
         public string reason {get;set;} public Lane[] tracks {get;set;}
+        public string display68 {get;set;}
         internal bool Valid(){
             if(String.IsNullOrEmpty(token)||token.Length>60)return false;
             if(float46=="close")return true;
@@ -66,6 +67,7 @@ internal sealed class DesktopMixer : IDisposable {
             }
             window.Apply(msg);
             if(msg.float46=="open"){
+                WorkspaceScreens.Place(window,owner,msg.display68);
                 if(!window.Visible)window.Show();
                 if(window.WindowState==FormWindowState.Minimized)window.WindowState=FormWindowState.Normal;
                 window.Activate();Send(msg.token,"ready",0,0,true,false);
@@ -104,6 +106,7 @@ internal sealed class DesktopMixer : IDisposable {
             Deactivate+=(s,e)=>bank.Finish();
             FormClosing+=(s,e)=>bank.Finish();
             Shown+=(s,e)=>bank.Focus();
+            WorkspaceScreens.Watch(this,main);
         }
         internal void Apply(Snapshot view){
             Text="合拍调音台 · "+view.title+(view.reason.Length>0?" · "+view.reason:"");

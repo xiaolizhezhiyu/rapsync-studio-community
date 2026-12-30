@@ -4,6 +4,7 @@ const stations50={
   home:['工作站','grid'],edit:['片段与分组','scissors'],assistant:['制作助手','fxBox'],engine:['音频引擎','meters'],layout:['工作区设置','settings']
 };
 const actions50={
+  compose:['编曲工作台','music','MIDI、鼓机、采样器与虚拟乐器'],
   library:['曲库','albums','单曲与专辑'],projects:['我的项目','folder','版本与自动备份'],record:['录音台','mic','多轨录制与剪辑'],
   loop:['循环录制','repeat','逐遍录音与选句'],align:['逐句对齐','magnet','只调整勾选的乐句'],calibrate:['录音同步','clock','测量设备延迟并微调录音落点'],
   voice:['人声诊断','meters','动态处理与等响对比'],pitch:['逐音修音','music','音高曲线与和弦跟随'],profile:['我的声音','heart','声线、设备与个人偏好'],
@@ -28,6 +29,7 @@ function action50(key,t){
   if(Object.hasOwn(stations50,key))return openStudio50(key,t?.id);
   const roomAction=fn=>{closePanel();if(!room.active)recordPanel(state.time);if(room.active)fn?.()};
   const open={
+    compose:()=>scoreEditor68(t),
     library:()=>libraryAlbumPanel(),projects:projectsPanel,record:()=>roomAction(),loop:loopPanel46,
     align:()=>roomAction(()=>alignPanel39(false,t)),drift:()=>roomAction(()=>alignPanel39(true,t)),calibrate:()=>roomAction(openLatencyPanel),
     devices:()=>{closePanel();if(nativeDesktop)return openAudioPanel();roomAction(()=>$('micDevice').focus())},
@@ -53,7 +55,7 @@ function home50(t){
   const count=state.tracks.filter(vfIsTake).length;
   const groups=[
     ['工程与录制','library projects record loop align calibrate'],['人声制作','voice pitch profile lab rack harmony'],
-    ['混音与交付','mix float master vst midi export'],['更多工具','mcp scenes classic']
+    ['混音与交付','mix float master vst midi export'],['编曲与工具','compose mcp scenes classic']
   ];
   return '<div class="s50Song"><div><small>当前工程　/　'+state.tracks.length+' 轨　·　'+count+' 条正式人声</small><h3>'+esc(projects.session.meta?.name||state.title)+'</h3><small>'+esc(state.key||'待识别')+(state.scale==='minor'?' 小调':'')+'　·　'+esc(state.bpm)+' BPM　·　'+mmss(state.duration)+'</small></div><button class="primary" data-do50="'+(count?'assistant':'record')+'">'+(count?'制作助手':'开始录制')+icon('forward')+'</button></div>'+
     groups.map(([name,items])=>'<section><h4>'+name+'</h4><div class="s50Tiles">'+actionTiles50(items)+'</div></section>').join('');
@@ -68,7 +70,7 @@ function openStudio50(page='home',id=null){
   if(!t&&['edit','assistant'].includes(page))return toast('请先录制或导入音轨。');
   const pageHtml=page==='edit'?editMarkup46(t):page==='assistant'?assistMarkup48(t):page==='engine'?engineMarkup50():page==='layout'?settings50():home50(t);
   const nav=Object.entries(stations50).map(([key,[name,glyph]])=>'<button data-do50="'+key+'" aria-pressed="'+(key===page)+'">'+icon(glyph)+name+'</button>').join('');
-  modal('合拍工作站','<div id="studio50"><div class="s50Bar"><div class="s50Version">STUDIO　/　6.1.4</div>'+trackSelect50(t,'s50Track')+
+  modal('合拍工作站','<div id="studio50"><div class="s50Bar"><div class="s50Version">STUDIO　/　7.0.0</div>'+trackSelect50(t,'s50Track')+
     '<button class="chip" data-do50="dock">'+icon('expand')+'快捷面板</button></div><div class="s50Body"><div class="s50Nav">'+nav+'</div>'+
     '<div id="s50View">'+pageHtml+'</div></div><div class="s50Foot"><output id="s50Message" role="status"></output><button class="primary" id="s50Done">完成</button></div></div>',true);
   const s=studio50={page,id:t?.id,abort:new AbortController(),owner:projects.session};
@@ -83,7 +85,11 @@ function openStudio50(page='home',id=null){
   if(page==='layout')bindSettings50(s,status);
   if(page==='home')status(t?.guide?'已选参考轨。录制或导入自己的人声后可进行诊断与修音。':live47?'实时 VST3 仅供回放。请渲染到新轨后再导出。':'更换顶部音轨后即可为该轨选择工具。');
 }
-$('studioHome50').onclick=()=>openStudio50();
+// The local delta also supports older shared HTML shells.
+const brand70=$('studioHome50'),version70='7.0.0'.split('.').slice(0,2).join('.');
+brand70.setAttribute('aria-label','合拍 '+version70+' 工作站');
+if(brand70.querySelector('small'))brand70.querySelector('small').textContent='工作站 '+version70;
+brand70.onclick=()=>openStudio50();
 function engineMarkup50(){
   const stats=[['cpu','CPU'],['ram',nativeDesktop?'工作集':'JS 内存'],['lag',nativeDesktop?'输出队列':'输出估计'],['loss','监听欠载 / 输入丢帧'],['data','磁盘缓存'],['miss','插件回退']];
   return '<div class="s50Metrics">'+stats.map(([id,name])=>'<div><small>'+name+'</small><b id="s50_'+id+'">—</b></div>').join('')+'</div>'+
@@ -122,7 +128,8 @@ function bindEngine50(t,s,status){
   $('s50Scan').onclick=()=>{try{$('s50Drift').textContent=scanDrift50(t)}catch(e){status(e.message)}};
   const show=()=>{
     const current=latencyRoute(),p=latencyProfile(current),bt=/air\s*pods|蓝牙|bluetooth|buds/i.test(current.label);
-    $('s50Route').textContent=current.label;
+    const e=engineState70();
+    $('s50Route').textContent=current.label+' · '+e.sampleRate/1000+' kHz · '+e.tracks+' 轨 · '+e.instruments+' 乐器 / '+e.notes+' 音符';
     $('s50Timing').textContent=(p?(timingOrigin61(current).project?'工程补偿':'设备补偿')+' · '+timingStatus61(p.ms):'当前组合尚未校准')+(bt?' · 耳机通话模式可能改变音质和延迟。可选电脑麦克风配耳机输出。':'');
     const queued=timingQueue61();
     $('s50_lag').textContent=queued==null?(nativeDesktop?'空闲':'待测'):queued+' ms';

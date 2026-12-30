@@ -13,12 +13,12 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly:AssemblyTitle("RapSync 合拍")]
 [assembly:AssemblyProduct("RapSync")]
-[assembly:AssemblyVersion("6.1.4.0")]
-[assembly:AssemblyFileVersion("6.1.4.0")]
+[assembly:AssemblyVersion("7.0.0.0")]
+[assembly:AssemblyFileVersion("7.0.0.0")]
 
 static class RapSync {
     internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RapSyncCommunity");
-    internal static string Deps{get{return Path.Combine(ProfileRoot,"desktop-runtime","6.1.4");}}
+    internal static string Deps{get{return Path.Combine(ProfileRoot,"desktop-runtime","7.0.0");}}
     internal static string ProfileRoot{get{return Verify?CheckPath+"-test":Root;}}
     internal static readonly string CheckPath=Path.Combine(Path.GetTempPath(),"RapSync-check-"+Process.GetCurrentProcess().Id);
     internal static bool Verify,ProbeMcp,ProbeLibrary;
@@ -248,10 +248,12 @@ sealed class RapSyncForm:Form {
             projects=new DesktopProjects(env,core);
             mcp=new McpBridge(this,core);
             DesktopMixer.Attach(this,core);
+            DesktopWorkspace.Attach(this,core);
             core.WebMessageReceived+=async(s,e)=>{
                 if(closing||!LocalPage(e.Source)||!LocalPage(core.Source))return;
                 try{
                     var raw=e.WebMessageAsJson;
+                    if(raw!=null&&raw.StartsWith("{\"desk68\"",StringComparison.Ordinal))return;
                     if(RapSync.Verify&&raw.Contains("\"selfTestReport\"")){
                         var report=new JavaScriptSerializer().DeserializeObject(raw) as System.Collections.Generic.Dictionary<string,object>;
                         if(report!=null&&report.ContainsKey("selfTestReport")){

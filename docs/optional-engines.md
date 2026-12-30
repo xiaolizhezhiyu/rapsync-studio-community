@@ -4,7 +4,7 @@
 
 ## 本机曲库引擎
 
-程序内置调用桥接与离线处理脚本。用户级运行环境位于 `%LOCALAPPDATA%\RapSyncCommunity\LibraryEngine`。已有数据和本地模型无需加入 Git。仅使用可信的本地 Python、FFmpeg、Demucs、PyTorch 与可选的 Qwen3-ASR 依赖。安装脚本不会下载软件或模型。
+程序内置调用桥接与离线处理脚本。用户级运行环境位于 `%LOCALAPPDATA%\RapSyncCommunity\LibraryEngine`。已有数据和本地模型无需加入 Git。仅使用可信的本地 Python、FFmpeg、Demucs、PyTorch 与可选的 Qwen3-ASR 依赖。分轨引擎的注册脚本不会下载软件或模型。
 
 准备好环境后，用同一个带有 Torch、SciPy、NumPy、SoundFile 的 Python 执行下列命令。缓存目录应包含 `deps/demucs` 及 `5c90dfd2-34c22ccb.th`。FFmpeg 需要 libmp3lame 与 rubberband。可省略两个转写参数，只部署分轨功能。
 
@@ -15,15 +15,13 @@ python tools/setup_library_engine.py "<分轨缓存>" --speech "<本机 ASR 模�
 
 ## VST3 本机依赖
 
-Windows x64 独立版使用本机曲库引擎配置的 Python 解释器。已有 NumPy 和 SoundFile 的环境可按下列方式把插件宿主安装在当前用户的独立目录中。命令会从 Python 软件源获取指定版本的二进制包。
+如果只使用插件，可以独立安装 VST3 宿主。推荐用 Windows x64 Python 3.12 运行下列命令。安装脚本通过 pip 下载二进制依赖，先检查能否加载，然后注册到当前用户的社区版目录。已有的分轨与语音环境不受影响。
 
 ```powershell
-$engine = Join-Path $env:LOCALAPPDATA 'RapSyncCommunity\LibraryEngine'
-$config = Get-Content -LiteralPath (Join-Path $engine 'engine.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-& $config.python -m pip install --target (Join-Path $engine 'vst-deps') --only-binary=:all: --no-deps pedalboard==0.9.26
+python tools/setup_vst.py
 ```
 
-宿主由 `src/DesktopVst.cs` 启动独立进程执行 `tools/vst_worker.py`。插件由用户选择，工程只保存已渲染的结果和说明。
+运行时优先读取 `LibraryEngine/vst.json`。已有安装可以继续使用 `engine.json` 及其对应的 `vst-deps`。实时插入和离线处理共用插件环境。请使用可信的插件，工程可保存已渲染的结果及说明。
 
 ## ASIO 与实时处理
 

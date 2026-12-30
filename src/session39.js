@@ -86,7 +86,7 @@ function cueDispatch39(){
   if(mic.native)windowsSound.monitor();
 }
 function cueReset39(){
-  if(room.guideDuck39)for(const t of room.guideDuck39)if(t.gain)t.gain.gain.setTargetAtTime(mixValue(t),ac.currentTime,.050);
+  if(room.guideDuck39)for(const t of room.guideDuck39)if(t.gain)t.gain.gain.setTargetAtTime(mixValue(t)*(typeof cueFactor62==='function'?cueFactor62(t):1),ac.currentTime,.050);
   room.guideDuck39=null;room.cueNoise39=null;room.meter44=null;
 }
 function cueInput39(data){
@@ -120,7 +120,7 @@ function cueInput39(data){
     room.guideDuck39??=new Set();
     for(const t of state.tracks){
       if(!t.guide||!t.gain||!/主唱|原唱|领唱|参考人声|lead/i.test(t.name+' '+t.role))continue;
-      t.gain.gain.setTargetAtTime(mixValue(t)*(quiet?.21:1),ac.currentTime,quiet?.018:.14);
+      t.gain.gain.setTargetAtTime(mixValue(t)*(typeof cueFactor62==='function'?cueFactor62(t):1)*(quiet?.21:1),ac.currentTime,quiet?.018:.14);
       room.guideDuck39.add(t);
     }
   }else if(room.guideDuck39)cueReset39();

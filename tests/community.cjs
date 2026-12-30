@@ -6,7 +6,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const dir=require('./stage-dir.cjs');
 (async()=>{
-  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio']});
+  const browser=await chromium.launch({channel:process.env.RAPSYNC_BROWSER||'msedge',headless:true,args:['--mute-audio']});
   try{
     const page=await browser.newPage({viewport:{width:1280,height:820},offline:true,permissions:[]});
     const errors=[];

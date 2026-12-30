@@ -85,7 +85,7 @@ function crDiatonic(midi,amount,root,scale,chord=''){
 }
 function crPitchCurve(analysis,s,opts,amount){
   const {pitch,hop}=analysis,sr=s.raw.sampleRate,target=pitch.slice();
-  const chords=s.chords,keyFrames=state.tempoMap||[];
+  const chords=s.chords,keyFrames=songKeyMap65()||[];
   let hold=NaN,last=NaN,smooth=0;
   for(let i=0;i<pitch.length;i++){
     if(!pitch[i]){hold=last=NaN;continue}
@@ -94,7 +94,7 @@ function crPitchCurve(analysis,s,opts,amount){
     if(amount===0){
       shift=opts.detune*(s.side<0?-1:1)*.01*(.84+.27*Math.sin(t*2.71+s.side)+.16*Math.sin(t*4.51));
     }else{
-      const key=opts.follow&&state.keySource==='library'?keyFrames.findLast(a=>a.start<=t):null;
+      const key=opts.follow?keyFrames.findLast(a=>a.start<=t):null;
       const root=key?autoToneRoot(key.key):opts.root,scale=key?.scale||opts.scale;
       const chord=opts.chords?chords.findLast(a=>a.start<=t)?.name:'';
       const voiced=crDiatonic(note,amount,root,scale,chord);

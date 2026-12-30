@@ -81,7 +81,7 @@ function regionPanel(t,c){
   }
   wave.onclick=e=>{const rect=wave.getBoundingClientRect();seekAt=clamp((e.clientX-rect.left)/rect.width,0,.999);stop()};
   $('regionReverse').onclick=()=>{stop();draft.reverse=!draft.reverse;paint()};
-  $('regionReset').onclick=()=>{stop();for(const k of ['gainDb','fadeIn','fadeOut','fadeInSkip','fadeOutSkip','reverse'])delete draft[k];paint()};
+  $('regionReset').onclick=()=>{stop();for(const k of ['gainDb','fadeIn','fadeOut','fadeInSkip','fadeOutSkip','fadeInCurve','fadeOutCurve','reverse'])delete draft[k];paint()};
   preview.onclick=async()=>{
     if(player){stop();return}
     const id=++ticket;

@@ -211,7 +211,30 @@ async function libraryReadPack(fileList){
   localSongPacks.push(...additions);
   return additions[0].id;
 }
+// Immutable built-in audio is safe to share across independent projects.
+// No strong reference outlives an open project, its undo stack or an active
+// decode. Files selected by the user keep their normal independent import.
+const libraryPcm67=new WeakMap();
 async function libraryDecode(t){
+  if(t.localFile||!t.data||typeof WeakRef!=='function')return libraryDecodeSource67(t);
+  const prev=libraryPcm67.get(t);
+  if(prev?.key===t.data){
+    const cached=prev.buffer?.deref();
+    if(cached)return cached;
+    if(prev.job)return prev.job;
+  }
+  const entry={key:t.data,job:libraryDecodeSource67(t)};
+  libraryPcm67.set(t,entry);
+  try{
+    const buffer=await entry.job;
+    entry.buffer=new WeakRef(buffer);
+    return buffer;
+  }finally{
+    entry.job=null;
+    if(!entry.buffer&&libraryPcm67.get(t)===entry)libraryPcm67.delete(t);
+  }
+}
+async function libraryDecodeSource67(t){
   if(t.localFile)return decode(t.localFile);
   if(!t.data)throw Error('请先为这首歌选择等长伴奏。');
   try{
@@ -286,8 +309,15 @@ async function loadLibrarySongRaw(song,{bedFile,lyricFile,restoreBed=false,displ
     seek(at);paintSong();
   }else{
     const tracks=[track(bedFile?'伴奏 · '+base(bedFile):first.name,'伴奏',audio,clamp(first.volume??.82,0,1.5),!!first.mute)];
-    for(const t of song.tracks.slice(1)){
-      const buffer=await libraryDecode(t);
+    const rest=song.tracks.slice(1),decoded=new Array(rest.length);
+    // Two lanes at most, with stable track order and bounded compressed I/O.
+    let next=0;
+    const worker=async()=>{while(next<rest.length){
+      const slot=next++;decoded[slot]=await libraryDecode(rest[slot]);
+    }};
+    await Promise.all(Array.from({length:Math.min(2,rest.length)},worker));
+    for(const [slot,t] of rest.entries()){
+      const buffer=decoded[slot];
       const item=track(t.name,t.role,buffer,clamp(t.volume??.6,0,1.5),!!t.mute,Number.isFinite(t.offset)?t.offset:0);
       item.guide=!!t.guide;
       tracks.push(item);
@@ -296,7 +326,7 @@ async function loadLibrarySongRaw(song,{bedFile,lyricFile,restoreBed=false,displ
     newSession(initial?'home':fresh?'open':'browse');
     setSong({title:song.title,artist:String(song.artist||'合拍曲库'),bpm:song.bpm,raw,tracks,duration,
       time:clamp(at,0,duration),demo:false,libraryId:song.id,beatOffset:song.offset||0,tempoMap:demo.library.includes(song)?song.tempoMap:null,mixProfile:song.presetId||null,vocalPlan:(demo.library.includes(song)||isPersonalSong(song))?song.vocalPlan:null,
-      key:song.key||null,scale:song.scale==='minor'||song.scale!=='major'&&/m/i.test(song.key||'')?'minor':'major',keySource:'library',keyConfidence:song.keyConfidence??1});
+      key:song.key||null,scale:song.scale==='minor'||song.scale!=='major'&&minorKey65(song.key)?'minor':'major',keySource:'library',keyConfidence:song.keyConfidence??1});
   }
   libraryRemember(song.id);
   applyAlbumCover(song);

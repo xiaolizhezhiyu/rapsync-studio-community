@@ -73,7 +73,7 @@ async function measureAudio(buffer){
   if(buffer.numberOfChannels>2)throw Error('请使用单声道或立体声素材。');
   const m=await listeningMeter.inspect(buffer,analysisYield);
   const {channel,...rhythm}=await analysisRhythm(buffer);
-  const k=m.silent?null:await estimateAudioKey(buffer,channel);
+  const k=m.silent?null:await estimateAudioKey(buffer);
   const hints=[];
   if(m.silent)hints.push('未检测到有效信号，请检查录音输入或音频文件。');
   if(m.side)hints.push('信号集中在'+m.side+'声道，建议转为居中单声道。');
@@ -81,9 +81,13 @@ async function measureAudio(buffer){
   if(m.peakDb>-.3)hints.push('峰值接近或超过满刻度，建议先降低输入增益。');
   if(m.short)hints.push('片段过短，响度只供参考。');
   if(!m.silent&&!rhythm.bpm)hints.push('未找到稳定节拍，可改用伴奏分析速度。');
-  if(!m.silent&&(!k||k.confidence<.1))hints.push('调式把握较低，建议对照伴奏确认。');
+  if(k?.segments.length)hints.push('检测到可能的转调，请在录音台确认分段。');
+  else if(!m.silent&&!k?.reliable)hints.push('调式把握较低，建议对照伴奏确认。');
   return {durationSec:analysisRound(buffer.duration,3),channels:buffer.numberOfChannels,analysisSampleRate:buffer.sampleRate,
     ...rhythm,key:k?keyRootNames[k.root]:null,scale:k?.scale??null,keyConfidence:analysisRound(k?.confidence),
+    keyReliable:!!k?.reliable,tuningCents:k&&k.focus>.23?k.cents:null,
+    keyCandidates:k?.candidates.map(c=>({key:keyRootNames[c.root],scale:c.scale}))||[],
+    keySections:k?.segments.map(c=>({start:c.start,key:keyRootNames[c.root],scale:c.scale}))||[],
     loudnessLUFS:analysisRound(m.loudness,1),truePeakDbTP:analysisRound(m.peakDb,1),silent:m.silent,
     correlation:buffer.numberOfChannels===1?null:analysisRound(m.correlation),onlySide:m.side||null,hints};
 }
@@ -91,7 +95,7 @@ function analyzeAudio(buffer){
   if(!analysisResults.has(buffer))analysisResults.set(buffer,measureAudio(buffer).catch(e=>{analysisResults.delete(buffer);throw e}));
   return analysisResults.get(buffer);
 }
-function analysisKeyText(d){return d.key?d.key+(d.scale==='minor'?' 小调':' 大调'):'待确认'}
+function analysisKeyText(d){return d.key?d.key+(d.scale==='minor'?' 小调':' 大调')+(d.keyReliable===false?' · 待确认':''):'待确认'}
 function bindImportAnalysis(picker){
   const btn=$('importScan'),output=$('importReport'),use=$('useTempo');
   let revision=0;

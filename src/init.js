@@ -7,6 +7,7 @@ async function startStudio(){
   paintRate();paintVolume();
   try{
     try{await restoreSingles()}catch{toast('个人曲库暂时不可用，请检查本机存储空间。')}
+    await calibrateRack66();
     const first=librarySongs()[0];
     if(first)await loadLibrarySong(first,{initial:true,at:0});
     else startBlankStudio(true);

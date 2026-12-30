@@ -73,6 +73,7 @@ function paintTabReading(on){
   $('focusLyrics').setAttribute('aria-label',$('focusLyrics').title);
 }
 function clearTabRuntime(){
+  if(typeof workspace68!=='undefined')workspace68.leave();
   if(typeof closeFloat46==='function')closeFloat46();
   if(typeof clearEngine47==='function')clearEngine47();
   clearTimeout(projects.timer);songKeyDetection++;
@@ -134,7 +135,7 @@ function rollbackProjectTab(old,data){
   if(old){
     tabLoadSnapshot(old,data);old.saved=null;
     applyProjectArming(data.devices);
-    if(room.active){refreshRoom();setConsoleView(data.view);drawViewport()}
+    if(room.active){refreshRoom();setConsoleView(data.view);if(typeof workspace68!=='undefined')workspace68.enter(data);drawViewport()}
   }else historyRestore(data.snap);
 }
 function restoreRoomTab(data){
@@ -160,6 +161,7 @@ function tabDisplay(data){
   paintLocalStatus();historyUpdateUI();
 }
 function tabHideRoom(){
+  hideCue62();
   room.active=false;room.rows=[];room.geometry=null;room.session=null;
   $('recordRoom').hidden=true;$('playerPage').hidden=$('playerHeader').hidden=false;
   $('roomLanes').replaceChildren();$('record').disabled=false;document.body.classList.remove('in-room');

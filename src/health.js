@@ -121,9 +121,44 @@ async function chooseHealthVersion(item,actions){
     }
   };
 }
+async function browserPoolStats67(){
+  const db=await projectDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['content','versions'],'readonly');
+    const refs=new Map();let logical=0,unique=0,maps=0;
+    function count(data){
+      if(!pooledVersion(data))return;
+      maps++;
+      for(const [hash,n] of data.parts){
+        if(!Number.isSafeInteger(n)||n<=0||n>poolBlockSize||!/^[a-f0-9]{64}$/.test(hash)||
+            refs.has(hash)&&refs.get(hash)!==n)throw Error('共享素材索引异常。');
+        logical+=n;
+        if(!refs.has(hash)){refs.set(hash,n);unique+=n}
+      }
+    }
+    for(const key of ['content','versions']){
+      // Skip the media: and refs: keys, never fetch PCM blocks to count them.
+      const req=tx.objectStore(key).openCursor(key==='content'?IDBKeyRange.upperBound('media:',true):null);
+      req.onsuccess=()=>{
+        const cur=req.result;if(!cur)return;
+        try{count(key==='content'?cur.value:cur.value.blob);cur.continue()}
+        catch{tx.abort()}
+      };
+    }
+    tx.onabort=()=>reject(Error('无法读取共享素材索引。'));
+    tx.oncomplete=()=>resolve({logical,unique,maps,blocks:refs.size});
+  });
+}
+function poolLabel67(stats){
+  const fmt=n=>n>=1024*healthMB?(n/1024/healthMB).toFixed(2)+' GiB':(n/healthMB).toFixed(2)+' MiB';
+  if(!stats?.maps)return '暂无使用共享素材的本机版本。';
+  return stats.maps+' 份版本索引 · 引用合计 '+fmt(stats.logical)+' · 去重后 '+fmt(stats.unique)+
+    ' · 节省 '+fmt(stats.logical-stats.unique)+'。不含旧格式文件、缓存和云端备份。';
+}
 function openProjectHealth(){
   modal('工程体检','<section id="healthStudio">'+
     '<div class="healthBar"><button class="chip" id="healthBack">‹ 我的项目</button><span id="healthSpace">正在查询空间…</span></div>'+
+    '<div class="healthBar"><button class="chip" id="poolCheck67">查看共享素材占用</button><small id="poolReport67" role="status"></small></div>'+
     '<div class="healthSummary"><div class="healthBar"><strong id="healthState" role="status"></strong><b id="healthCount"></b></div>'+
     '<progress id="healthProgress" aria-label="已检查工程数"></progress><p id="healthScope"></p></div>'+
     '<div class="healthBar"><label><input id="healthOnly" type="checkbox"> 只看异常</label>'+
@@ -135,6 +170,13 @@ function openProjectHealth(){
   const visible=()=>$('panel').open&&$('healthStudio')===host;
   let stopped=false,busy=false,deep=false,rows=[],total=0;
   $('healthBack').onclick=projectsPanel;
+  $('poolCheck67').onclick=async()=>{
+    const btn=$('poolCheck67'),box=$('poolReport67');
+    btn.disabled=true;box.textContent='正在汇总本机素材索引…';
+    try{box.textContent=poolLabel67(await projectIO('PoolStats'))}
+    catch{box.textContent='暂时无法统计，建议先做深度校验。'}
+    finally{btn.disabled=false}
+  };
   $('healthStop').onclick=()=>{stopped=true;$('healthStop').disabled=true;$('healthState').textContent='检查完当前项目后停止…'};
   $('healthQuick').onclick=()=>scan(false);
   $('healthDeep').onclick=()=>scan(true);

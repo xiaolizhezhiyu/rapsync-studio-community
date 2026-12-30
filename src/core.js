@@ -83,7 +83,7 @@ function color(role){
   if(!colors.has(role))colors.set(role,palette[colors.size%palette.length]);
   return colors.get(role);
 }
-const state={title:'新建录音',artist:'本地录音',bpm:96,time:0,duration:180,playing:false,rate:1,level:.78,muted:false,key:null,scale:null,keySource:'auto',keyConfidence:0,
+const state={title:'新建录音',artist:'本地录音',bpm:96,time:0,duration:180,playing:false,rate:1,level:.78,muted:false,key:null,scale:null,keySource:'auto',keyConfidence:0,keyMap65:null,
   tracks:[],mixScenes:[],raw:demo.lyrics,groups:[],shown:[],filter:'',active:-2,loop:false,metro:false,recording:null,cam:null,takes:[],busy:false,demo:false};
 let toastHandle;
 function toast(s){
@@ -91,6 +91,7 @@ function toast(s){
   toastHandle=setTimeout(()=>$('toast').hidden=true,3000);
 }
 function modal(title,content,wide=false){
+  if($('score68'))scoreClose68();
   if($('camStudio'))camPanelDetach();
   if($('polishStudio'))vpDetach();
   if($('automationStudio'))auDetach();
@@ -119,6 +120,7 @@ $('close').onclick=closePanel;
 $('panel').oncancel=e=>{if(state.busy)e.preventDefault()};
 $('panel').onclose=()=>{
   if(!$('panel').open){
+    if($('score68'))scoreClose68();
     if($('camStudio'))camPanelDetach();
     if($('polishStudio'))vpDetach();
     if($('automationStudio'))auDetach();

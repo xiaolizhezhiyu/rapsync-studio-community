@@ -102,6 +102,7 @@ function editCross46(plan){
   for(const [a,b,n] of pairs){
     const left=out.get(a),right=out.get(b);
     left.fadeOut=right.fadeIn=n;delete left.fadeOutSkip;delete right.fadeInSkip;
+    delete left.fadeOutCurve;delete right.fadeInCurve;
   }
   return {parts:[...out.values()],id:pairs[0][1],count:pairs.length,delta:0};
 }

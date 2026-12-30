@@ -109,6 +109,7 @@ struct Stream {
     unsigned monitorRead=0;
     LONG monitorSession=0;
     bool primed=false,monitorPrimed=false;
+    unsigned renderGuard=0;
     Stream(Shared* b,bool c,bool test,int token,LPCWSTR endpoint)
         :memory(b),capture(c),verify(test),session(token),id(endpoint?endpoint:L""){}
     ~Stream(){
@@ -149,10 +150,19 @@ struct Stream {
         // If a Bluetooth profile change stalls the render callback, discard
         // stale playback, never minutes of new audio at the old cursor.
         if(available>5760){r=w-1440;available=1440;m.inc(XRUNS);}
-        if(!primed&&available>=std::max(768u,n))primed=true;
-        const unsigned take=primed?std::min(available,n):0;
-        if(primed&&take<n){primed=false;m.inc(XRUNS);}
+        // The first live graph can stall the worklet for several periods.
+        // Only price in that burst when starting with capture already open.
+        // Raw monitoring below has its own queue. OUT_LAG reports the real
+        // backing depth to the recording clock, including any recovery guard.
         const LONG inputSession=m.get(IN_SESSION);
+        const unsigned period=std::min(n,480u);
+        const unsigned reserve=(inputSession?3u:1u)*period;
+        const unsigned prime=std::max(768u,n+reserve+128u+renderGuard);
+        if(!primed&&available>=prime)primed=true;
+        const unsigned take=primed?std::min(available,n):0;
+        if(primed&&take<n){
+            primed=false;renderGuard=std::min(960u,renderGuard+period);m.inc(XRUNS);
+        }
         unsigned iw=m.get(IN_WRITE);
         if(inputSession!=monitorSession){
             monitorRead=iw;monitorSession=inputSession;monitorPrimed=false;m.put(MONITOR_RESYNCS,0);
