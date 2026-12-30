@@ -6,28 +6,39 @@ const mcpNames={hepai_mix_overview:'查看制作设置',hepai_mix_propose:'预�
   hepai_library_complete:'补全曲库单曲',hepai_library_import:'单曲入库',hepai_status:'查看工程',hepai_list_imports:'查看临时素材',hepai_analyze_import:'分析素材',
   hepai_vocal_diagnose:'诊断人声',hepai_assistant_plan:'预览制作计划',hepai_assistant_apply:'确认制作计划',
   hepai_analyze_track:'分析音轨',hepai_set_track:'调整混音',hepai_add_track:'新增音轨',hepai_seek:'定位播放头',hepai_undo:'撤回 AI 编辑'};
-function mcpGrant(mode){
+function mcpGrant(mode,owner=projects.session){
+  if(typeof clearMix71==='function')clearMix71();
+  if(typeof clearVocal71==='function')clearVocal71();
+  if(typeof clearProject71==='function')clearProject71();
   clearTimeout(mcpLocal.scoreTimer70);mcpLocal.scorePlan70=null;proposal42=null;clearTimeout(mcpLocal.expire48);mcpLocal.plan48=null;mcpLocal.scan48=(mcpLocal.scan48||0)+1;
-  singlePreviews.clear();mcpLocal.mode=mode;mcpLocal.owner=projects.session;mcpLocal.lastEdit=null;
+  singlePreviews.clear();mcpLocal.mode=mode;mcpLocal.owner=owner;mcpLocal.lastEdit=null;
   mcpLocal.session=mode==='off'?'':crypto.randomUUID();
   document.body.dataset.mcp=mode;
   for(const id of ['projectsBtn','roomProjects'])$(id).title='我的项目'+({read:' · MCP 只读',edit:' · MCP 可编辑',off:''}[mode]);
   paintMcp();
 }
 function mcpSetMode(mode){
+  if(mode==='off')mcpLocal.followTabs71=false;
   mcpGrant('off');
   if(!nativeDesktop)return;
   mcpLocal.requested=mode;
   window.chrome.webview.postMessage({rapMcp:'mode',mode,ticket:++mcpLocal.ticket});
 }
-function mcpLeaveProject(){
-  if(mcpLocal.mode!=='off'||mcpLocal.requested!=='off')mcpSetMode('off');
+function mcpLeaveProject(next){
+  // Never pass an old token, import, log, draft or undo handle across projects.
+  // Only a window-scoped grant or an explicitly confirmed switch to a new copy
+  // can retain the pipe. A pending permission request cannot follow the switch.
   mcpLocal.imports.clear();mcpLocal.log=[];mcpLocal.lastEdit=null;
+  if(next&&mcpLocal.mode!=='off'&&mcpLocal.owner===projects.session&&
+     (mcpLocal.followTabs71===true||mcpLocal.projectSwitch71===true)){
+    mcpGrant(mcpLocal.mode,next);
+  }else if(mcpLocal.mode!=='off'||mcpLocal.requested!=='off')mcpSetMode('off');
 }
-function mcpTrackInfo(t){
+function mcpTrackInfo(t,context){
   return {trackId:t.id,instrument:scoreSummary70(t),name:String(t.name).slice(0,120),role:String(t.role).slice(0,50),guide:!!t.guide,
     durationSec:analysisRound(trackDuration(t),3),offset:analysisRound(t.offset,3),volume:analysisRound(t.volume,3),pan:t.pan,
-    mute:!!t.mute,solo:!!t.solo,fxBypass:!!t.fxBypass,polish:t.polish?.on?t.polish.mode:'off',locked:!!t.locked};
+    mute:!!t.mute,solo:!!t.solo,fxBypass:!!t.fxBypass,polish:t.polish?.on?t.polish.mode:'off',locked:!!editLocked(t),
+    ...mcpLane71(t,context?.takes instanceof Map?context:undefined)};
 }
 function mcpAvailable(){
   if(state.busy||state.recording||projects.loading||room.editDrag||editHistory.pending||editHistory.restoring)
@@ -40,9 +51,14 @@ function mcpCanEdit(){
 }
 function mcpRepaint(){
   room.trackDirty=true;updateGains();paintSong();refreshRoom();renderMixerStrips();renderIfOpen();analysisOptions();
+  $('mixReview71')?.refresh71?.();
 }
 function mcpMarkEdit(){
-  mcpLocal.lastEdit={entry:editHistory.past.at(-1),revision:projects.session.rev};
+  const previous=mcpLocal.lastEdit,revision=projects.session.rev;
+  const entries=previous&&previous.revision+1===revision?previous.entries:new WeakSet();
+  const entry=editHistory.past.at(-1);
+  if(entry)entries.add(entry);
+  mcpLocal.lastEdit={entry,entries,revision};
 }
 function mcpAdd(entry,buffer,role,offset,ai){
   mcpCanEdit();
@@ -61,7 +77,7 @@ function mcpAdd(entry,buffer,role,offset,ai){
   return {track:mcpTrackInfo(t),clipped};
 }
 async function mcpExecute(tool,args){
-  const grant=mcpLocal.session,edit=['hepai_midi_apply','hepai_assistant_apply','hepai_mix_apply','hepai_mix_bus','hepai_creative_draft','hepai_library_import','hepai_library_complete','hepai_add_track','hepai_set_track','hepai_seek','hepai_undo'].includes(tool);
+  const grant=mcpLocal.session,edit=mcpWrites71.has(tool);
   const verify=()=>{
     if(!grant||grant!==mcpLocal.session||mcpLocal.owner!==projects.session||mcpLocal.mode==='off')throw Error('当前工程未授权，请在合拍里重新开启接口。');
     if(edit&&mcpLocal.mode!=='edit')throw Error('当前为只读，请在合拍里允许编辑。');
@@ -73,10 +89,12 @@ async function mcpExecute(tool,args){
   }
   if(tool==='hepai_status'){
     fields();
+    if(projects.loading)throw Error('正在加载项目，请稍后重试。');
+    const routing=mcpRoute71();
     return {session:grant,mode:mcpLocal.mode,project:String(projects.session.meta?.name||state.title).slice(0,120),
       bpm:state.bpm,key:state.key,scale:state.scale,durationSec:analysisRound(state.duration,3),positionSec:analysisRound(current(),3),
       playing:!!state.playing,recording:!!state.recording,busy:!!state.busy,fxBypass:!!state.fxBypass,
-      tracks:state.tracks.map(mcpTrackInfo)};
+      tracks:state.tracks.map(t=>mcpTrackInfo(t,routing)),...mcpStatus71(routing)};
   }
   if(tool==='hepai_list_imports'){
     fields();return {imports:[...mcpLocal.imports.values()].map(e=>({importId:e.id,name:e.name,bytes:e.file.size}))};
@@ -89,6 +107,9 @@ async function mcpExecute(tool,args){
   }
   if(tool!=='hepai_analyze_import'&&args.session!==grant)throw Error('工程或授权已变化，请先调用 hepai_status。');
   if(edit)mcpCanEdit();
+  if(tool.startsWith('hepai_project_'))return projectTool71(tool,args,fields,verify);
+  if(['hepai_vocal_notes','hepai_vocal_preview','hepai_vocal_apply'].includes(tool))return vocalTool71(tool,args,fields,verify);
+  if(mixNames71.has(tool))return mixTool71(tool,args,fields,verify);
   if(tool.startsWith('hepai_midi_')||tool==='hepai_engine_status'||tool==='hepai_arrangement')return scoreTool70(tool,args,fields,verify);
   if(tool.startsWith('hepai_assistant_')||tool==='hepai_vocal_diagnose')return assistantMcp48(tool,args,fields,verify);
   if(tool.startsWith('hepai_mix_')||tool==='hepai_creative_draft')return producerMcp42(tool,args,fields,verify);
@@ -107,12 +128,9 @@ async function mcpExecute(tool,args){
     if(!Number.isFinite(args.seconds)||args.seconds<0||args.seconds>state.duration)throw Error('位置超出时间线。');
     seek(args.seconds);return {positionSec:state.time};
   }
-  if(tool==='hepai_undo'){
+  if(tool==='hepai_undo'||tool==='hepai_redo'){
     fields('session');
-    const prev=mcpLocal.lastEdit;
-    if(!prev||prev.entry!==editHistory.past.at(-1)||prev.revision!==projects.session.rev)
-      throw Error('没有可安全撤回的 AI 操作，已保留手动编辑。');
-    historyUndo();mcpLocal.lastEdit=null;mcpRepaint();return {undone:true};
+    return mcpHistory71(tool==='hepai_redo');
   }
   const t=state.tracks.find(row=>row.id===args.trackId);
   if(!t)throw Error('找不到音轨，请刷新工程状态。');
@@ -123,6 +141,7 @@ async function mcpExecute(tool,args){
     if(!state.tracks.includes(t)||arrangedBuffer(t)!==buffer)throw Error('分析期间音轨已变化，请重新分析。');
     return {trackId:t.id,source:'edited-dry',...report};
   }
+  if(tool!=='hepai_set_track')throw Error('未支持的工程操作。');
   fields('session','trackId','volume','pan','mute','solo','fxBypass','polish');
   if(t.locked)throw Error('请先解锁音轨。');
   const change={};
@@ -153,11 +172,14 @@ if(nativeDesktop){
     }
     if(d.rapMcp!=='call')return;
     let data,error=false;
+    const prior=mcpLocal.session;
     try{data=await mcpExecute(d.tool,d.args)}
-    catch(e){error=true;data={message:e.message||'操作未完成。'}}
+    catch(e){error=true;data=mcpError71(e)}
     const label=mcpNames[d.tool]||'请求';
-    mcpLocal.log.unshift(new Date().toLocaleTimeString('zh-CN',{hour12:false})+'　'+label+(error?' · 未执行':' · 成功'));
-    mcpLocal.log.length=Math.min(5,mcpLocal.log.length);paintMcp();
+    if(prior===mcpLocal.session){
+      mcpLocal.log.unshift(new Date().toLocaleTimeString('zh-CN',{hour12:false})+'　'+label+(error?' · 未执行':' · 成功'));
+      mcpLocal.log.length=Math.min(5,mcpLocal.log.length);paintMcp();
+    }
     window.chrome.webview.postMessage({rapMcp:'result',seq:d.seq,data,error});
   });
   window.chrome.webview.postMessage({rapMcp:'query'});
@@ -171,8 +193,9 @@ function paintMcp(){
   });
   $('mcpScope').textContent=!nativeDesktop?'桌面版可连接 AI。当前版本支持本地分析。':
     ({off:'接口已关闭。开启后，本机同一 Windows 账户下的客户端可以连接。',
-      read:'只读中 · 可查看工程、个人单曲、临时素材名，读取音符和引擎状态，诊断人声、预览制作及编曲计划。',
-      edit:'允许编辑 · 可加轨、写入预览的编曲、调整混音、确认制作计划、定位和补全个人曲库。'}[mcpLocal.mode]);
+      read:'只读中 · 可以诊断、试算效果、对比参考人声，查看工程版本和个人单曲。',
+      edit:'允许编辑 · 可确认写入混音和修音、切换获准项目、创建副本与快照、恢复版本及补全曲库。'}[mcpLocal.mode]);
+  if(typeof paintMcp71==='function')paintMcp71();
   $('mcpLog').textContent=mcpLocal.log.join('\n')||'暂无调用记录';
   $('mcpConfig').hidden=!mcpLocal.exe;
   if(mcpLocal.exe){
@@ -209,7 +232,7 @@ function analysisPanel(back){
     '<small class="anNote">节拍和调式为估算，速度可能相差一倍。分析不会更改工程设置。</small></section>'+
     '<section id="mcpControls"><div class="anHead"><h3>AI 接口</h3><span>本机 MCP</span></div>'+
     '<div class="anModes"><button data-grant="off">关闭</button><button data-grant="read">只读</button><button data-grant="edit">允许编辑</button></div>'+
-    '<p id="mcpScope" aria-live="polite"></p><p>接口不发送音频。连接的 AI 可以读取名称和分析数据。切换工程或退出后授权失效。</p>'+
+    '<p id="mcpScope" aria-live="polite"></p>'+mcpPanel71()+
     '<details id="mcpConfig" hidden><summary>连接 AI 客户端</summary><label>Codex · PowerShell<input id="mcpCmd" readonly></label>'+
     '<button class="link" id="mcpCopyCmd">复制命令</button><label>通用 MCP 配置<textarea id="mcpJson" rows="4" readonly></textarea></label>'+
     '<button class="link" id="mcpCopyJson">复制配置</button></details>'+
@@ -273,6 +296,7 @@ function analysisPanel(back){
     }catch(err){report.textContent=err.message}finally{button.disabled=false}
   };
   for(const b of $('mcpControls').querySelectorAll('[data-grant]'))b.onclick=()=>mcpSetMode(b.dataset.grant);
+  bindMcp71();
   for(const suffix of ['Cmd','Json'])$('mcpCopy'+suffix).onclick=async()=>{
     const field=$('mcp'+suffix);field.select();
     try{await navigator.clipboard.writeText(field.value);toast('已复制')}catch{toast('已选中，请按 Ctrl+C 复制')}

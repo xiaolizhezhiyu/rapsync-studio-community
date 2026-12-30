@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),dir=require('./stage-dir.cjs');
   const stats=await p.evaluate(async()=>{
     const check=(a,m)=>{if(!a)throw Error(m)};
     const reject=async(fn,msg)=>{try{await fn()}catch{return}throw Error(msg)};
-    check($('studioHome50').querySelector('small').textContent==='工作站 7.0','shell update');
+    check($('studioHome50').querySelector('small').textContent==='工作站 7.1','shell update');
     newSession('home');
     const bed=track('Test','伴奏',ac.createBuffer(1,48000*4,48000));
     setSong({title:'QA',artist:'QA',tracks:[bed],duration:8,time:0,raw:'',bpm:120,freeTimeline:true,demo:false});

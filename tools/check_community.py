@@ -18,7 +18,8 @@ def verify(source):
             probe_mcp(exe,app,env)
             rc=app.wait(timeout=40)
             result=json.loads((work/f'RapSync-check-{app.pid}.json').read_text(encoding='utf-8-sig'))
-            assert rc==0 and result['ok'] and result['mcpBridge'] and result['tracks']==3,result
+            assert rc==0 and result['ok'] and result['mcpBridge'] and result['tracks']==3 and all(
+                result.get('mcpMix71', {}).get(key) for key in ('synthetic','originalPreserved','guideMuted','silent')),result
             print('PASS isolated community EXE',result)
         finally:
             if app.poll() is None:

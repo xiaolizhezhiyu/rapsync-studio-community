@@ -67,8 +67,9 @@ function paintLocalStatus(){
   if(bar){bar.querySelector('strong').textContent=name;bar.querySelector('small').textContent=s.error||(!s.meta&&!s.saving&&!pending?'当前工作区 · 尚未保存':text)}
 }
 function beginLocalSession(){
-  mcpLeaveProject();
-  clearTimeout(projects.timer);projects.session={meta:null,rev:0,saved:0,tags:[],favorite:false};room.trackDirty=false;paintLocalStatus();
+  const next={meta:null,rev:0,saved:0,tags:[],favorite:false};
+  mcpLeaveProject(next);
+  clearTimeout(projects.timer);projects.session=next;room.trackDirty=false;paintLocalStatus();
 }
 function projectChanged(note='编辑工程'){
   if(!state.tracks.length||projects.loading||editHistory.restoring)return;
@@ -126,7 +127,8 @@ async function saveLocalProject(options={}){
     if(!data?.size)throw Error('无法创建项目快照。');
     const old=options.copy?null:s.meta;
     if(old){meta.id=old.id;meta.expected=old.updated;if(old.kind==='named')meta.backup=true}
-    const result=await projectIO('Save',{...meta,size:data.size},data);
+    options.verify?.();
+    const result=await projectIO('Save',{...meta,size:data.size},data,options.verify);
     s.meta=result;s.tags=projectTags(result.tags);s.favorite=!!result.favorite;s.saved=rev;s.error='';
     rememberLocal(result);
     if(projects.session===s&&s.rev===rev){

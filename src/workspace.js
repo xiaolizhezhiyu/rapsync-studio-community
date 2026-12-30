@@ -40,7 +40,7 @@ function appearancePanel(){
     '<div class="prefLine"><label for="wordsZoom">提词字号</label><input id="wordsZoom" type="range" min="80" max="140" step="5"><output id="wordsNow"></output></div>'+
     '<label class="between">显示逐句时间<input type="checkbox" id="lineClock"></label><label class="between">界面动效<input type="checkbox" id="uiMotion"></label>'+
     '<h3>常用快捷键</h3><div class="shortcuts">'+keys.map(([label,keys])=>'<span>'+label+'<kbd>'+keys+'</kbd></span>').join('')+'</div>'+
-    '<div class="foot"><small style="margin-right:auto">合拍 RapSync · 7.0.0</small><button id="prefsDone" class="primary">完成</button></div></div>');
+    '<div class="foot"><small style="margin-right:auto">合拍 RapSync · 7.1.0</small><button id="prefsDone" class="primary">完成</button></div></div>');
   const sync=(changed=false)=>{
     if(changed){paintAppearance();if(!storeStudioPreference('appearance.v1',appearance))toast('当前外观仅在本次使用中生效。')}
     for(const b of all('[data-theme]'))b.setAttribute('aria-pressed',appearance.theme===b.dataset.theme);

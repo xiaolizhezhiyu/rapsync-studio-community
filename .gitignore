@@ -30,6 +30,8 @@ MediaPool/
 *.webm
 *.lrc
 *.png
+# Captured from the offline, synthetic-only MCP regression.
+!/docs/showcase/mcp-review71.png
 *.jpg
 *.webp
 .env

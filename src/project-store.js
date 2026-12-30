@@ -91,12 +91,13 @@ async function projectDB(){
   projects.database=db;
   return db;
 }
-async function projectStore(method,args={},blob=null){
+async function projectStore(method,args={},blob=null,verify=null){
   if(method==='Capacity')return browserProjectCapacity();
   if(method==='PoolStats')return browserPoolStats67();
   if(method==='HealthList')return projectStore('List');
   const db=await projectDB(),write=!['List','Open','OpenVersion','Versions','Audit'].includes(method);
   const pool=method==='Save'&&blob&&crypto.subtle&&typeof projectParts!=='undefined'&&projectParts.has(blob)?await pooledBrowserSave(blob):null;
+  verify?.();
   let written=0;
   const response=await new Promise((resolve,reject)=>{
     const tx=db.transaction(['entries','content','versions'],write?'readwrite':'readonly');
@@ -129,6 +130,7 @@ async function projectStore(method,args={},blob=null){
       const publish=(next,data,retain)=>{
         if(!valid(data,next)||old?.archived)throw Error('无法更新此项目，请另存副本。');
         const commit=previous=>{
+          verify?.();
           const deltas=new Map();
           const refs=(value,n)=>{
             if(pooledVersion(value))for(const [hash] of value.parts)deltas.set(hash,(deltas.get(hash)||0)+n);
@@ -214,7 +216,7 @@ async function projectStore(method,args={},blob=null){
   if(method==='Audit')return response.status?response:inspectBrowserProject(response,args.deep);
   return verifyBrowserRead(response);
 }
-async function projectNative(method,args,blob){
+async function projectNative(method,args,blob,verify=null){
   if(method!=='Open'&&method!=='OpenVersion'&&method!=='Save')return projectCall(method,args);
   const writing=method==='Save',pooled=!!(writing&&crypto.subtle&&typeof projectParts!=='undefined'&&projectParts.has(blob));
   const begin=await projectCall(writing?'Begin':method,pooled?{...args,pooled}:args);
@@ -253,6 +255,7 @@ async function projectNative(method,args,blob){
         const chunk=new Uint8Array(await blob.slice(pos,pos+bytes.byteLength).arrayBuffer());
         bytes.set(chunk);await projectCall('Write',{token,length:chunk.length});
       }
+      verify?.();
       const saved=await projectCall('Commit',{token});finished=true;
       if(pooled)lastPoolWrite={id:saved.id,size:blob.size,written};
       return saved;
@@ -271,7 +274,10 @@ async function projectNative(method,args,blob){
     finished=true;return {meta,blob:data};
   }finally{if(!finished)try{await projectCall('Abort',{token})}catch{}}
 }
-function projectIO(method,args={},blob=null){
-  const run=()=>nativeDesktop?projectNative(method,args,blob):projectStore(method,args,blob);
+function projectIO(method,args={},blob=null,verify=null){
+  const run=()=>{
+    verify?.();
+    return nativeDesktop?projectNative(method,args,blob,verify):projectStore(method,args,blob,verify);
+  };
   const job=projects.queue.then(run,run);projects.queue=job.catch(()=>{});return job;
 }

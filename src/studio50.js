@@ -70,7 +70,7 @@ function openStudio50(page='home',id=null){
   if(!t&&['edit','assistant'].includes(page))return toast('请先录制或导入音轨。');
   const pageHtml=page==='edit'?editMarkup46(t):page==='assistant'?assistMarkup48(t):page==='engine'?engineMarkup50():page==='layout'?settings50():home50(t);
   const nav=Object.entries(stations50).map(([key,[name,glyph]])=>'<button data-do50="'+key+'" aria-pressed="'+(key===page)+'">'+icon(glyph)+name+'</button>').join('');
-  modal('合拍工作站','<div id="studio50"><div class="s50Bar"><div class="s50Version">STUDIO　/　7.0.0</div>'+trackSelect50(t,'s50Track')+
+  modal('合拍工作站','<div id="studio50"><div class="s50Bar"><div class="s50Version">STUDIO　/　7.1.0</div>'+trackSelect50(t,'s50Track')+
     '<button class="chip" data-do50="dock">'+icon('expand')+'快捷面板</button></div><div class="s50Body"><div class="s50Nav">'+nav+'</div>'+
     '<div id="s50View">'+pageHtml+'</div></div><div class="s50Foot"><output id="s50Message" role="status"></output><button class="primary" id="s50Done">完成</button></div></div>',true);
   const s=studio50={page,id:t?.id,abort:new AbortController(),owner:projects.session};
@@ -86,7 +86,7 @@ function openStudio50(page='home',id=null){
   if(page==='home')status(t?.guide?'已选参考轨。录制或导入自己的人声后可进行诊断与修音。':live47?'实时 VST3 仅供回放。请渲染到新轨后再导出。':'更换顶部音轨后即可为该轨选择工具。');
 }
 // The local delta also supports older shared HTML shells.
-const brand70=$('studioHome50'),version70='7.0.0'.split('.').slice(0,2).join('.');
+const brand70=$('studioHome50'),version70='7.1.0'.split('.').slice(0,2).join('.');
 brand70.setAttribute('aria-label','合拍 '+version70+' 工作站');
 if(brand70.querySelector('small'))brand70.querySelector('small').textContent='工作站 '+version70;
 brand70.onclick=()=>openStudio50();

@@ -359,11 +359,14 @@ function bindAssist48(t,status=()=>{}){
 }
 async function assistantMcp48(tool,args,fields,verify){
   if(tool==='hepai_assistant_apply'){
-    fields('session','planId','confirm','steps');verify();mcpCanEdit();
-    if(args.confirm!==true)throw Error('请先确认计划及步骤编号。');
+    fields('session','planId','confirm','steps','all');verify();mcpCanEdit();
+    if(args.confirm!==true||('all' in args&&(args.all!==true||'steps' in args)))
+      throw Error('确认后请选择步骤编号或 all=true，两者只能选一项。');
     const plan=mcpLocal.plan48;
     if(!plan||plan.id!==args.planId||plan.grant!==mcpLocal.session)throw Error('请用本次授权重新预览制作计划。');
-    const result=assistantApply48(plan,args.steps,true);mcpLocal.plan48=null;return result;
+    if(args.all&&plan.steps.some(s=>s.error))throw Error('部分步骤存在错误，请单独选择可执行的步骤。');
+    const ids=args.all?plan.steps.filter(s=>s.goal!=='diagnose').map(s=>s.id):args.steps;
+    const result=assistantApply48(plan,ids,true);mcpLocal.plan48=null;return result;
   }
   const diagnose=tool==='hepai_vocal_diagnose';
   if(diagnose)fields('session','trackId','start','end');else fields('session','trackId','start','end','request');

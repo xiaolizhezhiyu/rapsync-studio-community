@@ -13,12 +13,12 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly:AssemblyTitle("RapSync 合拍")]
 [assembly:AssemblyProduct("RapSync")]
-[assembly:AssemblyVersion("7.0.0.0")]
-[assembly:AssemblyFileVersion("7.0.0.0")]
+[assembly:AssemblyVersion("7.1.0.0")]
+[assembly:AssemblyFileVersion("7.1.0.0")]
 
 static class RapSync {
     internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RapSyncCommunity");
-    internal static string Deps{get{return Path.Combine(ProfileRoot,"desktop-runtime","7.0.0");}}
+    internal static string Deps{get{return Path.Combine(ProfileRoot,"desktop-runtime","7.1.0");}}
     internal static string ProfileRoot{get{return Verify?CheckPath+"-test":Root;}}
     internal static readonly string CheckPath=Path.Combine(Path.GetTempPath(),"RapSync-check-"+Process.GetCurrentProcess().Id);
     internal static bool Verify,ProbeMcp,ProbeLibrary;
@@ -74,9 +74,58 @@ static class RapSync {
     }
 }
 
-sealed class RapSyncForm:Form {
+// Keep the WinForms adapter in charge of controller visibility and bounds.
+// A minimized top-level HWND can move to (-32000,-32000) without changing
+// its child's location. Re-publish the final frame on the next UI turn so
+// WebView2 refreshes the compositor and its accessibility coordinate origin.
+sealed class StudioSurface71:WebView2 {
+    internal void SyncFrame(){
+        if(IsDisposed||!IsHandleCreated||!Visible)return;
+        base.OnSizeChanged(EventArgs.Empty);
+        Invalidate(true);
+    }
+}
+class StudioWindow71:Form {
+    const int WM_SIZE=0x0005,WM_SHOWWINDOW=0x0018,WM_DISPLAYCHANGE=0x007e;
+    const int WM_EXITSIZEMOVE=0x0232,WM_DPICHANGED=0x02e0,SIZE_MINIMIZED=1;
+    protected readonly StudioSurface71 view=new StudioSurface71();
+    bool minimized71,refreshQueued71,refocus71;
+    protected override void WndProc(ref Message m){
+        base.WndProc(ref m);
+        if(view==null||IsDisposed||Disposing||view.IsDisposed||!IsHandleCreated)return;
+        if(m.Msg==WM_SIZE&&m.WParam.ToInt64()==SIZE_MINIMIZED){
+            if(!minimized71){
+                minimized71=true;refocus71=view.ContainsFocus;
+                view.Visible=false;
+            }
+            return;
+        }
+        if(!(minimized71&&(m.Msg==WM_SIZE||m.Msg==WM_SHOWWINDOW))&&
+           m.Msg!=WM_DPICHANGED&&m.Msg!=WM_DISPLAYCHANGE&&m.Msg!=WM_EXITSIZEMOVE)return;
+        if(refreshQueued71)return;
+        refreshQueued71=true;
+        try{BeginInvoke(new Action(RefreshSurface71));}
+        catch(InvalidOperationException){refreshQueued71=false;}
+    }
+    void RefreshSurface71(){
+        refreshQueued71=false;
+        if(IsDisposed||Disposing||view.IsDisposed||!IsHandleCreated||!Visible||
+           WindowState==FormWindowState.Minimized||ClientSize.Width<=0||ClientSize.Height<=0)return;
+        bool restore=minimized71;
+        minimized71=false;
+        if(restore)view.Visible=true;
+        PerformLayout();
+        view.SyncFrame();
+        // The WebView2 WinForms control subscribes to this form's
+        // LocationChanged to call NotifyParentWindowPositionChanged.
+        base.OnLocationChanged(EventArgs.Empty);
+        if(restore&&refocus71&&ActiveForm==this&&view.CanFocus&&!view.ContainsFocus)view.Focus();
+        refocus71=false;
+    }
+}
+
+sealed class RapSyncForm:StudioWindow71 {
     const string Page="https://rapsync.local/RapSync.html";
-    readonly WebView2 view=new WebView2();
     readonly System.Windows.Forms.Timer watch=new System.Windows.Forms.Timer{Interval=400};
     DesktopAudio audio;
     DesktopProjects projects;

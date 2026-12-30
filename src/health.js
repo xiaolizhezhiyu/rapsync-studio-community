@@ -87,14 +87,15 @@ function healthDescription(row,deep){
 }
 // Keep the source project and editor session untouched. Only a selected local
 // revision may be read. Never pass its id or revision token into Save.
-async function healthRestoreCopy(item,version){
-  const {meta,blob}=await projectIO('OpenVersion',{id:item.id,expected:item.updated,version,localOnly:true});
+async function healthRestoreCopy(item,version,{name,verify}={}){
+  const {meta,blob}=await projectIO('OpenVersion',{id:item.id,expected:item.updated,version,localOnly:true},null,verify);
+  verify?.();
   await readProjectData(blob);
   const {artist,tracks,duration,coverId,bpm,takes,latencyMs,mixName,songId,songTitle}=meta;
   const copy=await labeledProjectBlob(blob,item);
-  const saved=await projectIO('Save',{name:projectTitle('恢复 · '+item.name),artist,tracks,duration,coverId,
+  const saved=await projectIO('Save',{name:name||projectTitle('恢复 · '+item.name),artist,tracks,duration,coverId,
     bpm,takes,latencyMs,mixName,songId,songTitle,tags:item.tags,favorite:item.favorite,size:copy.size,
-    kind:'copy',note:'从 '+projectTimeLabel(version)+' 恢复'},copy);
+    kind:'copy',note:'从 '+projectTimeLabel(version)+' 恢复'},copy,verify);
   rememberLocal(saved);
   const checked=await projectIO('Audit',{id:saved.id,expected:saved.updated,deep:true});
   if(checked.status!=='ok')throw Error('副本已创建，但未通过复查。原项目保留，请重新体检。');

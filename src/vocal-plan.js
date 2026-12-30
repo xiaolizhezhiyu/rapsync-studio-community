@@ -200,10 +200,10 @@ function vocalCurve(param,segments,when,from,rate,read){
 }
 // When converting to a DIY rack the editor starts at the current passage.
 // Editing the rack takes priority. Reverting reveals the original plan.
-function vocalRackSnapshot(t){
-  const p=selectedVoice(t),fx=safeFX(state.fx);
+function vocalRackSnapshot(t,at=state.time){
+  const p=selectedVoice(t,at),fx=safeFX(state.fx);
   if(!p||!followsVocalPlan(t))return {p,fx};
-  const source=vocalRowAt(state.time),row={...source,...vocalValues(source,t.singer)};
+  const source=vocalRowAt(at),row={...source,...vocalValues(source,t.singer)};
   for(const k of ['tone','control','space','echo'])if(fx[k]!==-36)fx[k]=clamp(fx[k]+row[k],...fxLimits[k]);
   fx.width=clamp(fx.width*row.width/100,...fxLimits.width);
   return {p,fx,row};

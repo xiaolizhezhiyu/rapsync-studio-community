@@ -1,5 +1,7 @@
 # 验证社区版
 
+[7.1 社区版验收范围与复测命令](compatibility71.md)包含 MCP 混音、权限、工程恢复与两个旧版本的导入测试。
+
 在仓库根目录先运行以下命令。音频测试使用合成数值，不依赖外部歌曲或个人曲库。
 
 ~~~sh
@@ -37,7 +39,7 @@ node tests/live-failover.cjs
 按[快速开始](../README.md)构建桌面版后，执行以下 PowerShell 命令。程序用隔离配置检查空白工程、录音轨、导入面板、曲库和 Windows 桥接。请检查输出中的 ok 是否为 true。
 
 ~~~powershell
-$app = (Resolve-Path -LiteralPath 'desktop/build/6.1.4/合拍.exe').Path
+$app = (Resolve-Path -LiteralPath 'desktop/build/7.1.0/合拍.exe').Path
 $test = Start-Process -FilePath $app -ArgumentList '--self-test' -WindowStyle Hidden -PassThru -Wait
 Get-Content -LiteralPath (Join-Path $env:TEMP "RapSync-check-$($test.Id).json") -Raw -Encoding UTF8
 ~~~

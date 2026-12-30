@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 248" width="1120" height="248" role="img" aria-labelledby="title detail">
+  <title id="title">合拍 7.1 · MCP 混音闭环</title>
+  <desc id="detail">Windows 本机 MCP 从 25 个工具扩展到 43 个。选中一句人声，试调效果链，叠加伴奏对比，确认写入后复测。</desc>
+  <defs>
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2=".6" gradientUnits="objectBoundingBox">
+      <stop stop-color="#222a36"/><stop offset=".6" stop-color="#181e29"/><stop offset="1" stop-color="#172526"/>
+    </linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="39" y1="85" x2="1081" y2="85">
+      <stop stop-color="#85d4f7"/><stop offset=".43" stop-color="#a59af7"/><stop offset=".75" stop-color="#72d5c4"/><stop offset="1" stop-color="#c5f773"/>
+    </linearGradient>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+      .tiny{font:600 13px "Segoe UI",Arial,sans-serif;letter-spacing:2.4px}
+      .name{font-weight:700;font-size:22px;fill:#f2f6f9}
+      .note{font-size:16px;fill:#bbc8d6}
+      .icon{stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .step{animation:light 8s ease-in-out infinite}
+      .b{animation-delay:2s}.c{animation-delay:4s}.d{animation-delay:6s}
+      .runner{stroke-dasharray:82 1050;animation:travel 8s linear infinite}
+      @keyframes travel{from{stroke-dashoffset:87}to{stroke-dashoffset:-1045}}
+      @keyframes light{0%,28%,100%{opacity:.3}8%,20%{opacity:1}}
+      @media(prefers-reduced-motion:reduce){.step,.runner{animation:none}.runner{display:none}}
+    </style>
+  </defs>
+  <rect x="1" y="1" rx="22" width="1118" height="246" fill="url(#deck)" stroke="#3c4752"/>
+  <rect x="36" y="26" width="83" height="32" rx="8" fill="#c5f877"/>
+  <text x="77.5" y="49" fill="#182115" font-size="20" font-weight="750" text-anchor="middle">7.1</text>
+  <text x="135" y="52" fill="#f5f8fc" font-size="31" font-weight="750">MCP 混音闭环</text>
+  <text x="912" y="48" class="tiny" fill="#b9c9d5" text-anchor="end">WINDOWS  /</text>
+  <text x="1080" y="50" fill="#c5f877" font-size="22" font-weight="700" text-anchor="end">25 → 43 个工具</text>
+  <path d="M39 85H1081" stroke="url(#line)" stroke-width="2" opacity=".55"/>
+  <path d="M39 85H1081" stroke="#d8ffe8" stroke-width="3" class="runner" stroke-linecap="round"/>
+  <g transform="translate(39 0)">
+    <circle cx="9" cy="85" r="10" fill="#85d4f7" opacity=".3" class="step"/><circle cx="9" cy="85" r="4.4" fill="#88dbff"/>
+    <g class="icon" stroke="#8edaff"><path d="M2 131v9m7-16v23m7-29v35m7-26v17m7-22v27m7-15v3"/><path d="M-1 116h7m25 39h8" stroke-width="1.6"/></g>
+    <text x="56" y="144" class="name">选中一句</text>
+    <text y="191" class="note">锁定录音和参考人声</text>
+    <text y="218" class="tiny" fill="#88dbff">01   /   SELECT</text>
+  </g>
+  <g transform="translate(310 0)">
+    <circle cx="9" cy="85" r="10" fill="#b6a5ff" opacity=".3" class="step b"/><circle cx="9" cy="85" r="4.4" fill="#b6a5ff"/>
+    <g class="icon" stroke="#b6a5ff"><path d="M3 118v9m0 9v16m15-34v20m0 9v5m15-34v3m0 9v22"/><rect x="-1" y="127" width="8" height="9" rx="3"/><rect x="14" y="138" width="8" height="9" rx="3"/><rect x="29" y="121" width="8" height="9" rx="3"/></g>
+    <text x="54" y="144" class="name">试调效果链</text>
+    <text y="191" class="note">修音、气口和音色一起预览</text>
+    <text y="218" class="tiny" fill="#b6a5ff">02   /   PREVIEW</text>
+  </g>
+  <g transform="translate(581 0)">
+    <circle cx="9" cy="85" r="10" fill="#74e2cd" opacity=".3" class="step c"/><circle cx="9" cy="85" r="4.4" fill="#74e2cd"/>
+    <g fill="#78e0ca"><rect y="118" width="37" height="6" rx="3"/><rect y="128" width="24" height="6" rx="3" opacity=".55"/><rect y="140" width="34" height="6" rx="3"/><rect y="150" width="30" height="6" rx="3" opacity=".55"/></g>
+    <text x="55" y="144" class="name">同段 A/B</text>
+    <text y="191" class="note">叠加伴奏，检查响度与峰值</text>
+    <text y="218" class="tiny" fill="#78e0ca">03   /   COMPARE</text>
+  </g>
+  <g transform="translate(852 0)">
+    <circle cx="9" cy="85" r="10" fill="#c5f877" opacity=".3" class="step d"/><circle cx="9" cy="85" r="4.4" fill="#c5f877"/>
+    <g class="icon" stroke="#c5f877"><circle cx="18" cy="136" r="17"/><path d="m10 136 6 6 11-13"/></g>
+    <text x="54" y="144" class="name">写入后复测</text>
+    <text y="191" class="note">核对预览，支持整组撤回</text>
+    <text y="218" class="tiny" fill="#c5f877">04   /   VERIFY</text>
+  </g>
+</svg>

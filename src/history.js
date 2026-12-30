@@ -102,7 +102,7 @@ function historyRestore(snap){
   try{
     pause();stopSources();
     const keepURL=state.photoURL,keepClipURL=state.clip?.url;
-    if(snap.localSession&&snap.localSession!==projects.session){mcpLeaveProject();projects.session=snap.localSession;}
+    if(snap.localSession&&snap.localSession!==projects.session){mcpLeaveProject(snap.localSession);projects.session=snap.localSession;}
     Object.assign(state,{
       freeTimeline:!!snap.freeTimeline,demo:snap.demo,title:snap.title,artist:snap.artist,bpm:snap.bpm,duration:snap.duration,level:snap.level,muted:snap.muted,
       key:snap.key,scale:snap.scale,keySource:snap.keySource,keyConfidence:snap.keyConfidence,keyMap65:snap.keyMap65||null,raw:snap.raw,

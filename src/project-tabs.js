@@ -115,7 +115,7 @@ function dropParkedProject(id){
 function tabLoadSnapshot(t,data){
   const s=data.snap.localSession;
   tabDesk.active=t;t.session=s;
-  if(projects.session!==s)mcpLeaveProject();
+  if(projects.session!==s)mcpLeaveProject(s);
   projects.session=s;state.time=data.time;
   Object.assign(state,data.transport);room.prev={...data.prev};
   Object.assign(editHistory,{past:data.past.slice(),future:data.future.slice(),pending:null});
@@ -172,7 +172,7 @@ async function tabFlush(){
   await flushLocalProject();
   if(tabHasChanges(projects.session))throw Error(projects.session.error||'自动保存未完成，请稍后再试。');
 }
-async function switchProjectTab(next,closing=false){
+async function switchProjectTab(next,closing=false,verify=null){
   const old=tabDesk.active;
   if(!next||next===old||!next.saved||!tabDesk.tabs.includes(next)||projectTabBusy())return false;
   if($('panel').open&&!$('plHome'))return false;
@@ -183,6 +183,7 @@ async function switchProjectTab(next,closing=false){
     const ok=await localTask(async()=>{
       try{
         await tabFlush();
+        verify?.();
         backup=captureProjectTab();
         clearTabRuntime();tabHideRoom();changed=true;
         tabLoadSnapshot(next,target);

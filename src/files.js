@@ -115,9 +115,14 @@ async function deliveryWav66(audio,float=false){
   return new Blob(chunks,{type:'audio/wav'});
 }
 async function mixAudio(start=0,end=state.duration,excludeGuides=false,report=null,mode='linked'){
-  const tracks=state.tracks.filter(t=>!excludeGuides||!t.guide);
+  return mixTracks71(state.tracks.filter(t=>!excludeGuides||!t.guide),start,end,report,mode);
+}
+// Candidate mixes use the exact same buses, timeline, pre-roll and delivery
+// meter as exports, without ever swapping the live project or touching playback.
+async function mixTracks71(tracks,start,end,report=null,mode='linked',assertCurrent=null){
   const cfg=mix40SideConfig(null),{audible:audible64,routed,side:activeTracks}=planTracks70(tracks,cfg);
   await prepareBatch70(routed);
+  assertCurrent?.();
   const frames=Math.max(1,Math.round((end-start)*48000)),first=Math.round(start*48000);
   const busTail=mix40Lead();
   let lead=busTail,alignment=busTail?128:1;
@@ -154,9 +159,23 @@ async function mixAudio(start=0,end=state.duration,excludeGuides=false,report=nu
   const mix=skip?ctx.createBuffer(2,frames,48000):rendered;
   if(skip)for(let i=0;i<2;i++)mix.copyToChannel(rendered.getChannelData(i).subarray(skip),i);
   const ceiling=cfg?.on?mix40Safe(cfg).ceiling:-1;
+  assertCurrent?.();
   return finishMix66(mix,ceiling,mode,report,delayTask);
 }
-const delayTask=()=>new Promise(resolve=>setTimeout(resolve,0));
+// A hidden WebView batches zero-delay timers. A long export or MCP analysis
+// would otherwise wait for successive background timer ticks between chunks.
+// Post one ordinary task per yield so the host can still deliver cancel,
+// permission and status events. Neither port is kept between chunks.
+const delayTask=()=>new Promise(resolve=>{
+  if(typeof document==='undefined'||!document.hidden||typeof MessageChannel!=='function'){
+    setTimeout(resolve,0);return;
+  }
+  const {port1,port2}=new MessageChannel();
+  port1.onmessage=()=>{
+    port1.onmessage=null;port1.close();port2.close();resolve();
+  };
+  port2.postMessage(0);
+});
 const crcTable=Array.from({length:256},(_,k)=>{
   let v=k;for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xedb88320:0);
   return v>>>0;

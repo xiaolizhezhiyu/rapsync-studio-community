@@ -9,19 +9,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Windows-x64.zip"><img src="docs/showcase/windows.svg" width="161" alt="下载 Windows x64 免安装版"></a>&nbsp;
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Web.zip"><img src="docs/showcase/web.svg" width="111" alt="下载单文件网页版"></a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.1.0/RapSync-Community-7.1.0-Windows-x64.zip"><img src="docs/showcase/windows.svg" width="161" alt="下载 Windows x64 免安装版"></a>&nbsp;
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.1.0/RapSync-Community-7.1.0-Web.zip"><img src="docs/showcase/web.svg" width="111" alt="下载单文件网页版"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v7.0.0"><strong>v7.0.0</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张动图</strong></a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a>
+  <a href="https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/tag/v7.1.0"><strong>v7.1.0</strong></a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#功能图鉴"><strong>120 张动图</strong></a> &nbsp;·&nbsp; <a href="#制作指南">制作指南</a>
 </p>
 
 <p align="center">
-  <strong>7.0　从第一个音符到最后一条分轨</strong><br>
-  钢琴卷帘 · 八路鼓机 · 采样器 · 八种虚拟乐器 · 25 个本机 MCP 工具<br>
-  <a href="docs/workstation70.md">打开编曲与工作站指南</a>　·　<a href="docs/compatibility70.md">查看兼容性与测试范围</a>
+  <a href="docs/mcp71.md"><img src="docs/showcase/mcp71.svg" width="100%" alt="7.1 MCP 混音闭环。Windows 版从 25 个工具升级到 43 个，支持选中一句、试调效果链、同段 A/B、写入后复测。"></a>
 </p>
+
+### 7.1 主打更新 · MCP 现在能把混音从预览做到复测
+
+**Windows 版的本机 MCP 从 25 个工具扩展到 43 个。** 连上支持 MCP 的 AI 客户端后，试着这样说。
+
+> 只处理第二遍副歌。把换气声压轻一点，保留尾音的滑音。拿同一段参考人声做 A/B，再叠上伴奏检查峰值。先给我看对比，等我确认后再写入。
+
+合拍会在本机渲染候选。对已比较的方案，写入后会再测一次响度、真峰值和频段偏差，告诉你轨道结果是否与预览一致。整组改动可以一次撤回。**MCP 默认关闭，不通过接口传输音频。** 网页版也能直接使用「混音复测」。
+
+[连接 MCP 与试用指令](docs/mcp71.md)　·　[看实测界面](docs/mcp71.md#复测结果怎么看)　·　[逐音修正与气口](docs/mcp-vocal71.md)　·　[工程快照与恢复](docs/mcp-project71.md)　·　[兼容性与验证](docs/compatibility71.md)
+
+<br>
 
 <p align="center">
   <a href="#studio-record"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/chapter-record-still.webp"><img src="docs/showcase/chapter-record-motion.webp" width="32%" alt="01 录音与剪辑"></picture></a>
@@ -220,10 +230,14 @@
 
 | 下载版本 | 打开方式 |
 | :--- | :--- |
-| [Windows x64 免安装版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Windows-x64.zip) | 解压后双击 `合拍.exe`。需要 WebView2 Runtime。 |
-| [单文件网页版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/RapSync-Community-7.0.0-Web.zip) | 解压后用 Edge 或 Chrome 打开 `合拍.html`。 |
+| [Windows x64 免安装版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.1.0/RapSync-Community-7.1.0-Windows-x64.zip) | 解压后双击 `合拍.exe`。需要 WebView2 Runtime。 |
+| [单文件网页版](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.1.0/RapSync-Community-7.1.0-Web.zip) | 解压后用 Edge 或 Chrome 打开 `合拍.html`。 |
 
-Windows 版暂未做数字签名。可以通过 [SHA-256 校验文件](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.0.0/SHA256SUMS.txt) 核对下载包。其他版本见[发行记录](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases)。
+Windows 版暂未做数字签名。可以通过 [SHA-256 校验文件](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases/download/v7.1.0/SHA256SUMS.txt) 核对下载包。其他版本见[发行记录](https://github.com/xiaolizhezhiyu/rapsync-studio-community/releases)。
+
+### 升级后连接 MCP
+
+解压新版 Windows 程序，进入「我的项目 → 音频分析 · MCP → 连接 AI 客户端」，复制适合你客户端的配置。已有 7.0 配置的用户请核对程序路径，重启旧的 MCP 进程并刷新工具列表。先选「只读」试用。需要写入时选「允许编辑」，重新读取工程并生成候选。
 
 ### 录第一段人声
 
@@ -242,7 +256,7 @@ python -m pip install Pillow
 python tools/build.py
 ```
 
-用 Edge 或 Chrome 打开 `desktop/build/7.0.0/合拍.html`。安装依赖后，网页构建可离线完成。
+用 Edge 或 Chrome 打开 `desktop/build/7.1.0/合拍.html`。安装依赖后，网页构建可离线完成。
 
 **Windows 桌面版**
 
@@ -251,7 +265,7 @@ python tools/build.py
 ```powershell
 .\tools\prepare_webview2.ps1
 python tools/build.py --desktop
-& '.\desktop\build\7.0.0\合拍.exe'
+& '.\desktop\build\7.1.0\合拍.exe'
 ```
 
 第一条命令只需运行一次。脚本会从 NuGet 获取固定版本的 SDK 并核对散列。已有对应安装包时，可以传入 `-Package` 参数指定路径。
@@ -286,6 +300,8 @@ python -m http.server 8765 --bind 127.0.0.1
 
 | 制作环节 | 指南 |
 | :--- | :--- |
+| MCP 7.1 | [同段对比与写入复测](docs/mcp71.md) · [人声精修](docs/mcp-vocal71.md) · [工程管理](docs/mcp-project71.md) |
+| 编曲 | [钢琴卷帘、八路鼓机与采样器](docs/workstation70.md) |
 | 录音 | [循环录制与选句](docs/session39.md) · [设备校准与局部对齐](docs/timing61.md) |
 | 修音 | [音准与滑音](docs/tune44.md) · [人声诊断](docs/vocal49.md) · [声音档案](docs/voice60.md) |
 | 编排 | [片段、拉伸与分组](docs/edit46.md) · [和声与叠唱](docs/creative41.md) · [说唱特效](docs/lab45.md) |
